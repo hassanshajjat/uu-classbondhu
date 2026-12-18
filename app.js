@@ -37,13 +37,14 @@ const FORUM_NOTIFY_MARKER = "uu-forum-notify-v1"; // WhatsApp-like forum + attac
 const FORUM_UI_MARKER = "uu-forum-ui-v2"; // bottom-pinned scroll, inline poll bubbles, CR pin
 const POLL_HIGHLIGHT_MARKER = "uu-poll-highlight-v1"; // poll question + main titles big/bold/highlighted
 const INAPP_UPDATE_MARKER = "uu-inapp-update-v1"; // auto web update + in-app APK updater, no reinstall
+const NOTIFY_RELIABLE_MARKER = "uu-notify-reliable-v1"; // background notification status + guided Redmi setup
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and AUTO-APPLY the update when it
    differs from APP_VERSION (uu-inapp-update-v1), so a forgotten bump
    means no auto-update. */
-const APP_VERSION = "uu-inapp-update-v1";
+const APP_VERSION = "uu-notify-reliable-v1";
 const APP_RELEASE_DATE = "2026-12-18";
 /* uu-forum-notify-v1: board/notification/poll fallback poll when the
    Realtime websocket is unavailable (10s; forum itself polls at 3s
@@ -572,7 +573,48 @@ const STRINGS = {
       "alerts arrive immediately while the app is open; a fully " +
       "closed web app cannot receive them, so the Android app is the " +
       "reliable choice for class alerts. Your own messages never " +
-      "notify you.",
+      "notify you. If alerts only arrive when you open the app, open " +
+      "the ⋮ menu: “Notification status” shows exactly what is off " +
+      "(permission, ⚡ instant, battery, background service) with a " +
+      "fix button for each — on Redmi/Xiaomi the battery must be " +
+      "“No restrictions” and Autostart on.",
+    // Notification reliability status (uu-notify-reliable-v1)
+    notifyStatusTitle: "Notification status",
+    notifyStatusPermission: "Notification permission",
+    notifyStatusInstant: "⚡ Instant on (~1 minute)",
+    notifyStatusBattery: "Battery unrestricted",
+    notifyStatusService: "Background service running",
+    notifyStatusLastCheck: "Last background check",
+    notifyStatusNever: "not yet",
+    notifyResultOk: "worked",
+    notifyResultNoNetwork: "no network",
+    notifyResultNoPermission: "no permission",
+    notifyResultDisabled: "off",
+    notifyResultError: "error",
+    notifyFixAllow: "Allow",
+    notifyFixTurnOn: "Turn on",
+    notifyFixRestart: "Restart",
+    notifyTimingNote:
+      "⚡ on ≈ 1 minute · ⚡ off ≈ up to 15 minutes · " +
+      "permission off = no phone notifications.",
+    notifyBatteryHelp:
+      "Redmi/Xiaomi phones stop background apps to save battery, so " +
+      "alerts only arrive when the app is opened. Allow “unrestricted” " +
+      "battery for UU ClassBondhu in the screen that opens " +
+      "(or Settings → Apps → UU ClassBondhu → Battery → No restrictions).",
+    notifyAutostart: "Redmi/Xiaomi autostart",
+    notifyAutostartHelp:
+      "On Redmi/Xiaomi, also turn on Autostart for UU ClassBondhu " +
+      "(Settings → Apps → Permissions → Autostart), or the phone may " +
+      "not restart notifications after a reboot.",
+    notifyPromptText:
+      "🔔 Turn on notifications so class cancellations and forum " +
+      "messages reach you even when the app is closed.",
+    notifyPromptButton: "Turn on notifications",
+    notifyPromptLater: "Later",
+    notifyRestarted:
+      "Background notifications restarted. The status in the ⋮ menu " +
+      "shows whether everything is working.",
     forumNotificationTitle: "Discussion forum",
     noticeNotificationTitle: "UU ClassBondhu notice",
     pollNotificationTitle: "New poll",
@@ -1128,7 +1170,48 @@ const STRINGS = {
       "প্রায় ১৫ মিনিট অন্তর যাচাই করে। ইনস্টল করা ওয়েব অ্যাপে (PWA) অ্যাপ " +
       "খোলা থাকলে খবর সঙ্গে সঙ্গে আসে; পুরোপুরি বন্ধ ওয়েব অ্যাপে আসে " +
       "না, তাই ক্লাসের খবরের জন্য Android অ্যাপই নির্ভরযোগ্য। নিজের পাঠানো " +
-      "মেসেজের নোটিফিকেশন আপনি পাবেন না।",
+      "মেসেজের নোটিফিকেশন আপনি পাবেন না। অ্যাপ খুললেই শুধু নোটিফিকেশন " +
+      "এলে ⋮ মেনু খুলুন: “নোটিফিকেশনের অবস্থা” দেখিয়ে দেবে ঠিক কোনটা " +
+      "বন্ধ আছে (অনুমতি, ⚡ তাৎক্ষণিক, ব্যাটারি, ব্যাকগ্রাউন্ড সার্ভিস) " +
+      "আর প্রতিটার ঠিক করার বাটন থাকবে — Redmi/Xiaomi ফোনে ব্যাটারি " +
+      "“No restrictions” আর Autostart চালু রাখতে হবে।",
+    // নোটিফিকেশন নির্ভরযোগ্যতা স্ট্যাটাস (uu-notify-reliable-v1)
+    notifyStatusTitle: "নোটিফিকেশনের অবস্থা",
+    notifyStatusPermission: "নোটিফিকেশনের অনুমতি",
+    notifyStatusInstant: "⚡ তাৎক্ষণিক চালু (প্রায় ১ মিনিট)",
+    notifyStatusBattery: "ব্যাটারি সীমাহীন (No restrictions)",
+    notifyStatusService: "ব্যাকগ্রাউন্ড সার্ভিস চলছে",
+    notifyStatusLastCheck: "শেষ ব্যাকগ্রাউন্ড যাচাই",
+    notifyStatusNever: "এখনো হয়নি",
+    notifyResultOk: "ঠিকমতো হয়েছে",
+    notifyResultNoNetwork: "নেটওয়ার্ক ছিল না",
+    notifyResultNoPermission: "অনুমতি নেই",
+    notifyResultDisabled: "বন্ধ ছিল",
+    notifyResultError: "সমস্যা হয়েছে",
+    notifyFixAllow: "অনুমতি দিন",
+    notifyFixTurnOn: "চালু করুন",
+    notifyFixRestart: "আবার চালু করুন",
+    notifyTimingNote:
+      "⚡ চালু ≈ ১ মিনিট · ⚡ বন্ধ ≈ সর্বোচ্চ ১৫ মিনিট · " +
+      "অনুমতি বন্ধ = ফোনে নোটিফিকেশন আসবে না।",
+    notifyBatteryHelp:
+      "Redmi/Xiaomi ফোন ব্যাটারি বাঁচাতে ব্যাকগ্রাউন্ড অ্যাপ বন্ধ করে দেয়, " +
+      "তাই অ্যাপ খুললেই শুধু নোটিফিকেশন আসে। যে স্ক্রিন খুলবে সেখানে " +
+      "UU ClassBondhu-এর ব্যাটারি “No restrictions” করে দিন " +
+      "(অথবা Settings → Apps → UU ClassBondhu → Battery → No restrictions)।",
+    notifyAutostart: "Redmi/Xiaomi Autostart",
+    notifyAutostartHelp:
+      "Redmi/Xiaomi ফোনে UU ClassBondhu-এর Autostart-ও চালু রাখুন " +
+      "(Settings → Apps → Permissions → Autostart), নাহলে ফোন রিস্টার্টের " +
+      "পর নোটিফিকেশন নিজে থেকে চালু নাও হতে পারে।",
+    notifyPromptText:
+      "🔔 নোটিফিকেশন চালু করুন, তাহলে অ্যাপ বন্ধ থাকলেও ক্লাস বাতিল " +
+      "আর ফোরামের মেসেজের খবর পৌঁছে যাবে।",
+    notifyPromptButton: "নোটিফিকেশন চালু করুন",
+    notifyPromptLater: "পরে",
+    notifyRestarted:
+      "ব্যাকগ্রাউন্ড নোটিফিকেশন আবার চালু করা হয়েছে। সব ঠিক আছে কিনা " +
+      "⋮ মেনুর অবস্থা দেখে বুঝতে পারবেন।",
     forumNotificationTitle: "ডিসকাশন ফোরাম",
     noticeNotificationTitle: "UU ClassBondhu নোটিশ",
     pollNotificationTitle: "নতুন পোল",
@@ -1546,6 +1629,7 @@ if (typeof window !== "undefined") {
       if (which === "instant") {
         setInstantNotificationsPreference(true);
         setFlash("success", t("instantNotificationsEnabled"));
+        guidedBatteryStep(); // uu-notify-reliable-v1: Redmi battery next
       } else {
         setFlash("success", t("updateNotificationsEnabled"));
       }
@@ -1644,7 +1728,12 @@ async function toggleInstantNotifications() {
     try { bridge.setInstantEnabled(true); } catch (err) { return "denied"; }
     setInstantNotificationsPreference(true);
     setUpdateNotificationsPreference(true); // instant implies update
-    return instantNotificationsState() === "on" ? "on" : "pending";
+    if (instantNotificationsState() === "on") {
+      pendingNotificationToggle = null;
+      guidedBatteryStep(); // uu-notify-reliable-v1: permission already ok
+      return "on";
+    }
+    return "pending";
   }
   const api = notificationApi();
   if (!api || typeof api.requestPermission !== "function") {
@@ -1666,6 +1755,179 @@ async function toggleInstantNotifications() {
   }
   setInstantNotificationsPreference(true);
   return "on-web";
+}
+
+
+/* ------------------------------------------------------------------ */
+/* uu-notify-reliable-v1: background-notification self-diagnosis.     */
+/* "Notifications only arrive when I open the app" (Redmi/MIUI       */
+/* especially) is almost always one of: permission off, ⚡ instant   */
+/* off, battery optimization killing background checks, or the       */
+/* foreground service dead after swipe-kill/reboot. The ⋮ menu now   */
+/* shows each check ✓/✕ with a fix button, turning ⚡ on walks       */
+/* permission → battery exemption → service start, and a one-time    */
+/* gentle prompt offers setup on first open. Native side: 15-min     */
+/* job whenever enabled, boot/update/swipe-kill restart, heartbeat.  */
+/* ------------------------------------------------------------------ */
+
+const NOTIFY_PROMPT_DISMISSED_KEY =
+  "uu-classbondhu-notify-prompt-dismissed-v1";
+
+/* Parsed native status, or null outside the Android APK. */
+function notificationStatus() {
+  const bridge = androidNotificationBridge();
+  if (!bridge || typeof bridge.getNotificationStatus !== "function") {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(bridge.getNotificationStatus());
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch (err) { return null; }
+}
+
+function notificationsSetUp(status) {
+  return !!(status && status.permission && status.instantEnabled &&
+    status.batteryExempt && status.serviceRunning);
+}
+
+function notifyResultLabel(result) {
+  const key = {
+    "ok": "notifyResultOk",
+    "no-network": "notifyResultNoNetwork",
+    "no-permission": "notifyResultNoPermission",
+    "disabled": "notifyResultDisabled",
+    "error": "notifyResultError",
+  }[result];
+  return key ? t(key) : (result || "");
+}
+
+/* Rows for the status panel: {key, ok, label, detail, fix, fixLabel}.
+   Pure given a status object, so it is smoke-testable. */
+function notifyStatusRows(status) {
+  if (!status) return [];
+  const lastCheck = Number(status.lastCheckAt) > 0
+    ? new Date(Number(status.lastCheckAt)).toLocaleString(
+        lang === "bn" ? "bn-BD" : "en-GB",
+        { day: "numeric", month: "short", hour: "numeric",
+          minute: "2-digit" }) +
+      (status.lastCheckResult
+        ? " · " + notifyResultLabel(status.lastCheckResult) : "")
+    : t("notifyStatusNever");
+  return [
+    { key: "permission", ok: !!status.permission,
+      label: t("notifyStatusPermission"),
+      fix: "notify-fix-permission", fixLabel: t("notifyFixAllow") },
+    { key: "instant", ok: !!status.instantEnabled,
+      label: t("notifyStatusInstant"),
+      fix: "notify-fix-instant", fixLabel: t("notifyFixTurnOn") },
+    { key: "battery", ok: !!status.batteryExempt,
+      label: t("notifyStatusBattery"),
+      fix: "notify-fix-battery", fixLabel: t("notifyFixAllow") },
+    { key: "service", ok: !!status.serviceRunning,
+      label: t("notifyStatusService"),
+      fix: "notify-fix-service", fixLabel: t("notifyFixRestart") },
+    { key: "lastCheck", ok: Number(status.lastCheckAt) > 0 &&
+        status.lastCheckResult === "ok",
+      label: t("notifyStatusLastCheck"), detail: lastCheck,
+      fix: "notify-fix-service", fixLabel: t("notifyFixRestart") },
+  ];
+}
+
+/* ⋮ menu panel (Android APK only; the web/PWA has no background
+   service to diagnose). Each ✕ row carries its fix button. */
+function notificationStatusHtml() {
+  const status = notificationStatus();
+  if (!status) return "";
+  const rows = notifyStatusRows(status).map((row) =>
+    '<div class="notify-status-row' + (row.ok ? " is-ok" : " is-bad") +
+    '"><span class="notify-status-mark" aria-hidden="true">' +
+    (row.ok ? "✓" : "✕") + '</span><span class="notify-status-label">' +
+    esc(row.label) +
+    (row.detail
+      ? '<span class="notify-status-detail">' + esc(row.detail) +
+        "</span>"
+      : "") +
+    "</span>" +
+    (row.ok ? ""
+      : '<button type="button" class="btn btn-small notify-fix-btn" ' +
+        'data-action="' + row.fix + '">' + esc(row.fixLabel) +
+        "</button>") +
+    "</div>").join("");
+  return '<div class="notify-status" role="group" aria-label="' +
+    esc(t("notifyStatusTitle")) + '">' +
+    '<div class="notify-status-title">🔔 ' +
+    esc(t("notifyStatusTitle")) + "</div>" + rows +
+    '<div class="notify-status-row">' +
+    '<span class="notify-status-mark" aria-hidden="true">•</span>' +
+    '<span class="notify-status-label">' + esc(t("notifyAutostart")) +
+    '<span class="notify-status-detail">' +
+    esc(t("notifyAutostartHelp")) + "</span></span>" +
+    '<button type="button" class="btn btn-small notify-fix-btn" ' +
+    'data-action="notify-fix-autostart">' + esc(t("notifyFixAllow")) +
+    "</button></div>" +
+    '<p class="notify-status-note">' + esc(t("notifyTimingNote")) +
+    "</p></div>";
+}
+
+/* Guided setup step after ⚡ turns on: Redmi/MIUI battery exemption.
+   Explains first (flash), then opens the system request. No-op when
+   already exempt or outside the APK. */
+function guidedBatteryStep() {
+  const bridge = androidNotificationBridge();
+  const status = notificationStatus();
+  if (!bridge || !status || status.batteryExempt ||
+      typeof bridge.openBatterySettings !== "function") {
+    return false;
+  }
+  setFlash("info", t("notifyBatteryHelp"));
+  try { bridge.openBatterySettings(); } catch (err) { return false; }
+  return true;
+}
+
+function notifyPromptDismissed() {
+  try { return localStorage.getItem(NOTIFY_PROMPT_DISMISSED_KEY) === "1"; }
+  catch (err) { return false; }
+}
+
+function dismissNotifyPrompt() {
+  try { localStorage.setItem(NOTIFY_PROMPT_DISMISSED_KEY, "1"); }
+  catch (err) { /* ignore */ }
+  renderNotifyPromptBanner();
+}
+
+/* One-time gentle first-open prompt (APK only, dismissible, never
+   nags again): notifications not set up → offer the guided flow. */
+function renderNotifyPromptBanner() {
+  let banner = document.getElementById("notifyPromptBanner");
+  const status = notificationStatus();
+  const show = !!status && !notificationsSetUp(status) &&
+    !notifyPromptDismissed() && !updatePending();
+  if (!show) { if (banner) banner.remove(); return; }
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "notifyPromptBanner";
+    banner.className = "install-banner notify-prompt-banner";
+    banner.setAttribute("role", "region");
+    document.body.appendChild(banner);
+  }
+  banner.innerHTML =
+    '<span class="install-banner-text">' + esc(t("notifyPromptText")) +
+    "</span>" +
+    '<button type="button" class="btn btn-small" ' +
+    'data-action="notify-prompt-enable">' +
+    esc(t("notifyPromptButton")) + "</button>" +
+    '<button type="button" class="icon-btn" ' +
+    'data-action="notify-prompt-dismiss" aria-label="' +
+    esc(t("notifyPromptLater")) + '">✕</button>';
+}
+
+/* Native shell calls this on resume (back from battery/autostart
+   settings): refresh the panel + prompt with the new state. */
+if (typeof window !== "undefined") {
+  window.__uuNotificationStatusRefresh = () => {
+    if (menuOpen) renderMenu();
+    renderNotifyPromptBanner();
+  };
 }
 
 /* Seen-id store: { primed:{forum,notice,poll}, forum:[ids], ... }.
@@ -5299,6 +5561,7 @@ function menuHtml() {
     item("menu-update", "🔄", t("checkUpdates")) +
     updateNotificationsMenuItem() +
     instantNotificationsMenuItem() +
+    notificationStatusHtml() +
     item("menu-about", "ℹ️", t("about"));
 }
 
@@ -6414,6 +6677,7 @@ function render() {
   syncIdentityToBridge(); // uu-forum-notify-v1: native background checks
   renderInstallBanner(); // uu-pwa-app-v1: keep banner language current
   renderUpdateBanner(); // uu-mobile-theme-update-v1: same for update banner
+  renderNotifyPromptBanner(); // uu-notify-reliable-v1: one-time setup offer
   document.documentElement.lang = lang === "bn" ? "bn" : "en";
   document.title = lang === "bn" ? "ইউইউ ক্লাসবন্ধু" : "UU ClassBondhu";
   document.getElementById("skipLink").textContent = t("skip");
@@ -6776,6 +7040,63 @@ document.addEventListener("click", async (event) => {
       setFlash("info", t("instantNotificationsNotSupported"));
     }
     render(); // menu stays open; state pill + flash both update
+  } else if (action === "notify-fix-permission") {
+    const bridge = androidNotificationBridge();
+    pendingNotificationToggle = "instant";
+    if (bridge && typeof bridge.requestNotificationPermission ===
+        "function") {
+      try { bridge.requestNotificationPermission(); } catch (err) { /* ignore */ }
+    }
+  } else if (action === "notify-fix-instant" ||
+      action === "notify-prompt-enable") {
+    dismissNotifyPrompt();
+    /* Prompt can show for battery/service even when ⚡ is already
+       on — never toggle it off from the setup flow. */
+    if (action === "notify-prompt-enable" &&
+        instantNotificationsState() === "on") {
+      const bridge = androidNotificationBridge();
+      if (bridge && typeof bridge.restartBackground === "function") {
+        try { bridge.restartBackground(); } catch (err) { /* ignore */ }
+      }
+      if (!guidedBatteryStep()) {
+        setFlash("success", t("notifyRestarted"));
+      }
+      render();
+      return;
+    }
+    const result = await toggleInstantNotifications();
+    if (result === "on") {
+      setFlash("success", t("instantNotificationsEnabled"));
+    } else if (result === "denied") {
+      setFlash("info", t("instantNotificationsBlocked"));
+    } else if (result === "off") {
+      setFlash("success", t("instantNotificationsDisabled"));
+    }
+    render();
+  } else if (action === "notify-fix-battery") {
+    setFlash("info", t("notifyBatteryHelp"));
+    const bridge = androidNotificationBridge();
+    if (bridge && typeof bridge.openBatterySettings === "function") {
+      try { bridge.openBatterySettings(); } catch (err) { /* ignore */ }
+    }
+    render();
+  } else if (action === "notify-fix-autostart") {
+    setFlash("info", t("notifyAutostartHelp"));
+    const bridge = androidNotificationBridge();
+    if (bridge && typeof bridge.openAutostartSettings === "function") {
+      try { bridge.openAutostartSettings(); } catch (err) { /* ignore */ }
+    }
+    render();
+  } else if (action === "notify-fix-service") {
+    const bridge = androidNotificationBridge();
+    if (bridge && typeof bridge.restartBackground === "function") {
+      try { bridge.restartBackground(); } catch (err) { /* ignore */ }
+    }
+    setFlash("success", t("notifyRestarted"));
+    render();
+    setTimeout(() => { if (menuOpen) renderMenu(); }, 2500);
+  } else if (action === "notify-prompt-dismiss") {
+    dismissNotifyPrompt();
   } else if (action === "flash-dismiss") {
     const el = document.getElementById("flashNotice");
     if (el) el.remove();
@@ -7461,7 +7782,11 @@ if (typeof module !== "undefined" && module.exports) {
     },
     setMenuOpenForTest: (open) => { menuOpen = open; },
     getRemoteVersionMismatch: () => remoteVersionMismatch,
-    FORUM_NOTIFY_MARKER, instantNotificationsState,
+    FORUM_NOTIFY_MARKER, NOTIFY_RELIABLE_MARKER, notificationStatus,
+    notifyStatusRows, notificationStatusHtml, notificationsSetUp,
+    guidedBatteryStep, renderNotifyPromptBanner, dismissNotifyPrompt,
+    notifyPromptDismissed, NOTIFY_PROMPT_DISMISSED_KEY,
+    instantNotificationsState,
     toggleInstantNotifications, instantNotificationsMenuItem,
     phoneNotificationsConsented, showPhoneNotification,
     handleNewForumMessages, handleNewNoticeNotifications, handleNewPolls,

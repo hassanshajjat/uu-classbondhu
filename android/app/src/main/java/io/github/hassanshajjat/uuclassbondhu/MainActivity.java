@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.ViewGroup;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -110,13 +111,15 @@ public class MainActivity extends Activity {
         // APK from inside the app, over the old install.
         webView.addJavascriptInterface(new AppUpdateBridge(),
                 "UUAndroidUpdate");
-        // uu-forum-notify-v1: keep the background notification check
-        // scheduled, restart instant mode if it was on, and check
-        // right away so opening the app surfaces anything missed.
+        // uu-forum-notify-v1 + uu-notify-reliable-v1: keep the
+        // background check scheduled, restart instant mode if it was
+        // on but MIUI killed it, and check right away so opening the
+        // app surfaces anything missed. (Background delivery itself
+        // must not depend on this — see BootReceiver + status panel.)
         if (UpdateNotifications.anyNotificationsEnabled(this)) {
-            UpdateNotifications.schedule(this);
-            InstantNotificationService.start(this);
-            new Thread(() -> UpdateNotifications.checkAll(this, true),
+            UpdateNotifications.ensureBackground(this);
+            new Thread(() -> UpdateNotifications.checkAll(
+                    this, true, "app-open"),
                     "uu-notification-check-open").start();
         }
 
@@ -258,6 +261,88 @@ public class MainActivity extends Activity {
                     MainActivity.this, studentId, lang, isCr);
         }
 
+        /** uu-notify-reliable-v1: JSON status for the ⋮ panel
+         *  (permission / instant / battery / service / last check). */
+        @JavascriptInterface
+        public String getNotificationStatus() {
+            return UpdateNotifications.statusJson(MainActivity.this);
+        }
+
+        /** uu-notify-reliable-v1: status-panel fix button. */
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            if (Build.VERSION.SDK_INT >= 33
+                    && !UpdateNotifications.permissionGranted(
+                            MainActivity.this)) {
+                runOnUiThread(() -> requestPermissions(
+                        new String[]{
+                                android.Manifest.permission
+                                        .POST_NOTIFICATIONS},
+                        NOTIFICATION_PERMISSION_REQUEST));
+            }
+        }
+
+        /** uu-notify-reliable-v1: guided flow step — ask Android to
+         *  exempt the app from battery optimization (Redmi/MIUI
+         *  otherwise kills background checks), with settings
+         *  fallbacks when the direct request is unavailable. */
+        @JavascriptInterface
+        public void openBatterySettings() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 23
+                        && !UpdateNotifications.batteryExempt(
+                                MainActivity.this)) {
+                    try {
+                        Intent intent = new Intent(Settings
+                                .ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                        intent.setData(Uri.parse("package:"
+                                + getPackageName()));
+                        startActivity(intent);
+                        return;
+                    } catch (Exception ignored) {
+                        // Fall through to the settings list.
+                    }
+                    try {
+                        startActivity(new Intent(Settings
+                                .ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                        return;
+                    } catch (Exception ignored) {
+                        // Fall through to app details.
+                    }
+                }
+                openAppDetailsSettings();
+            });
+        }
+
+        /** uu-notify-reliable-v1: MIUI/HyperOS autostart switch —
+         *  without it Redmi may never restart the service after a
+         *  reboot/swipe-kill. Falls back to app details settings. */
+        @JavascriptInterface
+        public void openAutostartSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent();
+                    intent.setComponent(new android.content.ComponentName(
+                            "com.miui.securitycenter",
+                            "com.miui.permcenter.autostart"
+                                    + ".AutoStartManagementActivity"));
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                    openAppDetailsSettings();
+                }
+            });
+        }
+
+        /** uu-notify-reliable-v1: status-panel fix button — restart
+         *  job/service now and run one check immediately. */
+        @JavascriptInterface
+        public void restartBackground() {
+            UpdateNotifications.ensureBackground(MainActivity.this);
+            new Thread(() -> UpdateNotifications.checkAll(
+                    MainActivity.this, true, "manual"),
+                    "uu-notification-check-manual").start();
+        }
+
         /** uu-forum-notify-v1: the open web app announces a new item;
          *  post the phone notification natively (deduped by id
          *  against the background checks). */
@@ -266,6 +351,17 @@ public class MainActivity extends Activity {
                                   String body) {
             UpdateNotifications.notifyMessage(
                     MainActivity.this, kind, id, title, body);
+        }
+    }
+
+    private void openAppDetailsSettings() {
+        try {
+            Intent intent = new Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+        } catch (Exception ignored) {
+            // No settings app reachable; the web guidance text remains.
         }
     }
 
@@ -298,6 +394,16 @@ public class MainActivity extends Activity {
         // uu-inapp-update-v1: returning from the unknown-apps
         // settings screen continues a downloaded update by itself.
         ApkUpdater.resumePendingInstall(this, this::reportApkUpdateStatus);
+        // uu-notify-reliable-v1: returning from battery/autostart
+        // settings (or just reopening) heals a killed service and
+        // refreshes the ⋮ status panel with the new state.
+        UpdateNotifications.ensureBackground(this);
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "window.__uuNotificationStatusRefresh && "
+                            + "window.__uuNotificationStatusRefresh()",
+                    null);
+        }
     }
 
     @Override
@@ -314,8 +420,7 @@ public class MainActivity extends Activity {
             // Master off also turns instant mode off.
             UpdateNotifications.setEnabled(this, false);
         } else {
-            UpdateNotifications.schedule(this);
-            InstantNotificationService.start(this);
+            UpdateNotifications.ensureBackground(this);
         }
         if (webView != null) {
             webView.evaluateJavascript(

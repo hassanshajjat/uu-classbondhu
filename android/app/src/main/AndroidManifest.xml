@@ -22,6 +22,13 @@
          Android the first time. -->
     <uses-permission
         android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- uu-notify-reliable-v1: brief wake lock during a background
+         check, and the battery-optimization exemption request the
+         guided setup opens (Redmi/MIUI otherwise kills checks, so
+         alerts only arrived when the app was opened). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
         android:label="@string/app_name"
@@ -63,5 +70,19 @@
             android:name=".InstantNotificationService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- uu-notify-reliable-v1: restart background notifications
+             after reboot, app update, or swipe-kill restart alarm.
+             No-op unless the student enabled notifications. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="io.github.hassanshajjat.uuclassbondhu.RESTART_NOTIFICATIONS" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

@@ -60,8 +60,9 @@ a notification whenever an update is published — in
     permission to also receive a **phone notification** when a new
     version is available (at most once per release; tapping it opens
     the app). This works in the Android app (uu-apk-notification-v1:
-    the native shell checks for new releases in the background about
-    every 6 hours), the installed web app (PWA) and supported browsers.
+    the native shell checks in the background about every 15 minutes —
+    uu-notify-reliable-v1 dropped the old 6-hour interval), the
+    installed web app (PWA) and supported browsers.
     Permission is only ever requested when the toggle is tapped, never
     on load. **Since uu-forum-notify-v1 this same consent also covers
     forum-message, CR-notice and poll phone notifications** — see
@@ -155,15 +156,29 @@ a notification whenever an update is published — in
   fallback 3–10 s); **Android app, ⚡ Instant notifications on** ≈
   within about a minute even when closed (foreground service checking
   ~every 45 s, small persistent shade note, a little extra battery,
-  default off); **Android app, update notifications only** = background
-  check about every 6 hours (about every 15 minutes — Android's
-  minimum — when instant mode is on); **installed web app (PWA) closed**
+  default off); **Android app, ⚡ off but update notifications on** =
+  background check about every 15 minutes (Android's minimum), so
+  alerts land within ~15 minutes; **permission off** = no phone
+  notifications at all; **installed web app (PWA) closed**
   cannot receive alerts (that needs a push server) — install the APK
   and enable instant notifications for reliable delivery. Turn
   notifications on from **⋮ → আপডেটের নোটিফিকেশন** and/or
   **⋮ → ⚡ তাৎক্ষণিক নোটিফিকেশন**; permission is requested only on tap.
   ফোরামের মেসেজ, CR-এর নোটিশ ও পোলের নোটিফিকেশন পেতে Android অ্যাপে
   তাৎক্ষণিক নোটিফিকেশন চালু রাখুন।
+  **Reliability (uu-notify-reliable-v1):** if alerts only arrive when
+  the app is opened — classic Redmi/MIUI battery killing — open
+  **⋮ → নোটিফিকেশনের অবস্থা / Notification status**: permission,
+  ⚡ instant, battery unrestricted, background service and last
+  background check, each ✕ with a fix button. Turning ⚡ on walks
+  permission → battery exemption → service start. On Redmi/Xiaomi
+  also set **Settings → Apps → UU ClassBondhu → Battery →
+  No restrictions** and **Settings → Apps → Permissions →
+  Autostart → UU ClassBondhu on**. The service is sticky, restarts
+  after reboot/app-update/swipe-kill, checks immediately when
+  connectivity returns, and the 15-minute job revives it if killed.
+  অ্যাপ খুললেই শুধু নোটিফিকেশন এলে ⋮ মেনুর “নোটিফিকেশনের অবস্থা”
+  দেখুন — কোনটা বন্ধ আছে সেখানে ঠিক করার বাটনসহ দেখা যাবে।
 - **Premium design + ⋮ menu** — gradient header/hero, soft-shadow rounded
   cards, countdown chips, polished tabs and an icon bottom navigation
   (icon + short label per tab, never truncated), dark mode via

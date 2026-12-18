@@ -1908,3 +1908,29 @@ code {
   .list-item .title { font-size: 1.05rem; }
   .poll-question { padding: 0.5rem 0.62rem; }
 }
+
+/* uu-notify-reliable-v1: notification-status checklist in the ⋮ menu */
+.notify-status {
+  margin: 0.35rem 0.2rem 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+.notify-status-title { font-weight: 800; font-size: 0.9rem; margin-bottom: 0.45rem; }
+.notify-status-row {
+  display: flex; align-items: flex-start; gap: 0.5rem;
+  padding: 0.28rem 0; font-size: 0.86rem;
+}
+.notify-status-mark { flex: none; width: 1.1rem; text-align: center; font-weight: 800; }
+.notify-status-row.is-ok .notify-status-mark { color: var(--accent-dark); }
+.notify-status-row.is-bad .notify-status-mark { color: #c2410c; }
+.notify-status-label { flex: 1; min-width: 0; font-weight: 600; }
+.notify-status-detail {
+  display: block; font-weight: 400; font-size: 0.78rem;
+  color: var(--muted); margin-top: 0.1rem;
+}
+.notify-fix-btn { flex: none; }
+.notify-status-note {
+  margin: 0.45rem 0 0; font-size: 0.78rem; color: var(--muted);
+}

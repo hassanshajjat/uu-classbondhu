@@ -12,6 +12,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.PowerManager;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -40,8 +41,9 @@ import java.util.regex.Pattern;
  * messages, CR notices and polls:
  *  - either notification toggle on = consent for phone alerts;
  *  - background job checks about every 15 minutes (Android's minimum
- *    periodic interval) when instant mode is on, every 6 hours when
- *    only update notifications are on;
+ *    periodic interval) whenever either toggle is on
+ *    (uu-notify-reliable-v1: the old 6-hour update-only interval made
+ *    forum/notice alerts effectively never arrive closed-app);
  *  - instant mode additionally runs {@link InstantNotificationService},
  *    a foreground service checking about every 45 seconds, so alerts
  *    land within about a minute even with the app closed (small
@@ -65,6 +67,16 @@ final class UpdateNotifications {
     static final String KEY_STUDENT_ID = "student_id";
     static final String KEY_LANG = "lang";
     static final String KEY_IS_CR = "is_cr";
+    /* uu-notify-reliable-v1: self-diagnosis for the ⋮ status panel —
+       when the last background check ran, how it went, and whether
+       the instant foreground service is actually alive. Seen-id and
+       primed flags are never reset by an update, so history never
+       re-alerts after reinstall/update. */
+    static final String KEY_LAST_CHECK_AT = "last_check_at";
+    static final String KEY_LAST_CHECK_RESULT = "last_check_result";
+    static final String KEY_LAST_CHECK_SOURCE = "last_check_source";
+    static final String KEY_SERVICE_RUNNING = "service_running";
+    static final String KEY_SERVICE_HEARTBEAT = "service_heartbeat";
 
     static final String KIND_FORUM = "forum";
     static final String KIND_NOTICE = "notice";
@@ -77,9 +89,10 @@ final class UpdateNotifications {
     private static final String CHANNEL_FORUM = "uu_forum";
     private static final String CHANNEL_NOTICES = "uu_notices";
     private static final String CHANNEL_POLLS = "uu_polls";
-    private static final long CHECK_INTERVAL_INSTANT_MS = 15L * 60L * 1000L;
-    private static final long CHECK_INTERVAL_UPDATE_ONLY_MS =
-            6L * 60L * 60L * 1000L;
+    /* uu-notify-reliable-v1: 15 minutes (Android's periodic minimum)
+       whenever notifications are enabled at all — instant mode adds
+       the ~45s foreground service on top for ~1-minute delivery. */
+    private static final long CHECK_INTERVAL_MS = 15L * 60L * 1000L;
 
     private static final String VERSION_URL =
             "https://hassanshajjat.github.io/uu-classbondhu/version.json";
@@ -205,12 +218,9 @@ final class UpdateNotifications {
         if (scheduler == null) {
             return;
         }
-        long interval = isInstantEnabled(context)
-                ? CHECK_INTERVAL_INSTANT_MS
-                : CHECK_INTERVAL_UPDATE_ONLY_MS;
         JobInfo job = new JobInfo.Builder(JOB_ID,
                 new ComponentName(context, UpdateCheckJobService.class))
-                .setPeriodic(interval)
+                .setPeriodic(CHECK_INTERVAL_MS)
                 .setPersisted(true)
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .build();
@@ -223,6 +233,96 @@ final class UpdateNotifications {
         if (scheduler != null) {
             scheduler.cancel(JOB_ID);
         }
+    }
+
+    /* ---------------- uu-notify-reliable-v1: reliability ---------------- */
+
+    /** True when Android battery optimization will not throttle/kill
+     *  the background checks. MIUI/HyperOS (Redmi) kills aggressively
+     *  without this exemption — the main "only on app open" cause. */
+    static boolean batteryExempt(Context context) {
+        if (Build.VERSION.SDK_INT < 23) {
+            return true;
+        }
+        PowerManager power = (PowerManager) context.getSystemService(
+                Context.POWER_SERVICE);
+        return power == null || power.isIgnoringBatteryOptimizations(
+                context.getPackageName());
+    }
+
+    static void setServiceRunning(Context context, boolean running) {
+        prefs(context).edit()
+                .putBoolean(KEY_SERVICE_RUNNING, running)
+                .putLong(KEY_SERVICE_HEARTBEAT,
+                        running ? System.currentTimeMillis() : 0L)
+                .apply();
+    }
+
+    static void recordServiceHeartbeat(Context context) {
+        prefs(context).edit()
+                .putBoolean(KEY_SERVICE_RUNNING, true)
+                .putLong(KEY_SERVICE_HEARTBEAT, System.currentTimeMillis())
+                .apply();
+    }
+
+    /** Alive = flagged running with a heartbeat in the last 2.5 min
+     *  (the service ticks about every 45 seconds). A stale flag means
+     *  MIUI/the system killed it after all. */
+    static boolean serviceRunning(Context context) {
+        SharedPreferences prefs = prefs(context);
+        if (!prefs.getBoolean(KEY_SERVICE_RUNNING, false)) {
+            return false;
+        }
+        long heartbeat = prefs.getLong(KEY_SERVICE_HEARTBEAT, 0L);
+        return System.currentTimeMillis() - heartbeat < 150000L;
+    }
+
+    static void recordCheck(Context context, String source,
+                            String result) {
+        prefs(context).edit()
+                .putLong(KEY_LAST_CHECK_AT, System.currentTimeMillis())
+                .putString(KEY_LAST_CHECK_SOURCE, source)
+                .putString(KEY_LAST_CHECK_RESULT, result)
+                .apply();
+    }
+
+    /** Restart everything that should be running: persisted 15-min
+     *  job always (when enabled), instant service when instant is on.
+     *  Called on app open/resume, boot, package replaced and from
+     *  the status panel's fix button — a killed service heals on the
+     *  next of those instead of staying dead. */
+    static void ensureBackground(Context context) {
+        if (!anyNotificationsEnabled(context)) {
+            return;
+        }
+        schedule(context);
+        if (isInstantEnabled(context)) {
+            InstantNotificationService.start(context);
+        }
+    }
+
+    /** JSON for the web app's ⋮ notification-status panel. */
+    static String statusJson(Context context) {
+        SharedPreferences prefs = prefs(context);
+        JSONObject status = new JSONObject();
+        try {
+            status.put("permission", permissionGranted(context));
+            status.put("instantEnabled", isInstantEnabled(context));
+            status.put("updateEnabled", isEnabled(context));
+            status.put("batteryExempt", batteryExempt(context));
+            status.put("serviceRunning", serviceRunning(context));
+            status.put("lastCheckAt",
+                    prefs.getLong(KEY_LAST_CHECK_AT, 0L));
+            status.put("lastCheckResult",
+                    prefs.getString(KEY_LAST_CHECK_RESULT, ""));
+            status.put("lastCheckSource",
+                    prefs.getString(KEY_LAST_CHECK_SOURCE, ""));
+            status.put("manufacturer",
+                    Build.MANUFACTURER == null ? "" : Build.MANUFACTURER);
+        } catch (Exception ignored) {
+            // Status is diagnostic only; empty JSON still renders.
+        }
+        return status.toString();
     }
 
     /* ------------------------- channels ------------------------- */
@@ -458,33 +558,36 @@ final class UpdateNotifications {
         }
     }
 
-    /** Version check (job, instant service, app open). */
-    static void checkForUpdate(Context context) {
+    /** Version check (job, instant service, app open).
+     *  Returns true when the server answered. */
+    static boolean checkForUpdate(Context context) {
         if (!anyNotificationsEnabled(context)) {
-            return;
+            return false;
         }
         try {
             String body = httpGet(
                     VERSION_URL + "?t=" + System.currentTimeMillis(), false);
             if (body == null) {
-                return;
+                return false;
             }
             Matcher matcher = VERSION_PATTERN.matcher(body);
             if (!matcher.find()) {
-                return;
+                return false;
             }
             String remoteVersion = matcher.group(1);
             String knownVersion = prefs(context)
                     .getString(KEY_KNOWN_VERSION, null);
             if (knownVersion == null) {
                 setKnownVersion(context, remoteVersion);
-                return;
+                return true;
             }
             if (!remoteVersion.equals(knownVersion)) {
                 notifyUpdateAvailable(context, remoteVersion);
             }
+            return true;
         } catch (Exception ignored) {
             // Offline/server hiccup: next scheduled check retries.
+            return false;
         }
     }
 
@@ -521,11 +624,14 @@ final class UpdateNotifications {
      * First pass per kind primes silently. Own items never notify.
      * More than three new forum messages collapse into one summary.
      */
-    static void checkForMessages(Context context) {
+    /** Returns how many of the three feeds answered (-1 = skipped:
+     *  notifications off or permission missing). */
+    static int checkForMessages(Context context) {
         if (!anyNotificationsEnabled(context)
                 || !permissionGranted(context)) {
-            return;
+            return -1;
         }
+        int answered = 0;
         boolean bn = bangla(context);
         String myId = prefs(context).getString(KEY_STUDENT_ID, "");
         boolean isCr = prefs(context).getBoolean(KEY_IS_CR, false);
@@ -537,6 +643,7 @@ final class UpdateNotifications {
                     + "?select=id,name,message,student_id,created_at"
                     + "&order=created_at.desc&limit=20", true);
             if (body != null) {
+                answered++;
                 JSONArray rows = new JSONArray(body);
                 List<JSONObject> fresh = collectFresh(context, KIND_FORUM,
                         rows);
@@ -589,6 +696,7 @@ final class UpdateNotifications {
                         + "?select=id,kind,message_en,message_bn,created_at"
                         + "&order=created_at.desc&limit=20", true);
                 if (body != null) {
+                    answered++;
                     List<JSONObject> fresh = collectFresh(context,
                             KIND_NOTICE, new JSONArray(body));
                     for (int i = fresh.size() - 1; i >= 0; i--) {
@@ -611,6 +719,7 @@ final class UpdateNotifications {
                         + "/rest/v1/notifications?select=id"
                         + "&order=created_at.desc&limit=20", true);
                 if (body != null) {
+                    answered++;
                     collectFresh(context, KIND_NOTICE, new JSONArray(body));
                 }
             } catch (Exception ignored) {
@@ -625,6 +734,7 @@ final class UpdateNotifications {
                     + "?select=id,location,question,created_by,created_at"
                     + "&order=created_at.desc&limit=20", true);
             if (body != null) {
+                answered++;
                 List<JSONObject> fresh = collectFresh(context, KIND_POLL,
                         new JSONArray(body));
                 for (int i = fresh.size() - 1; i >= 0; i--) {
@@ -646,6 +756,7 @@ final class UpdateNotifications {
         } catch (Exception ignored) {
             // Next check retries.
         }
+        return answered;
     }
 
     /**
@@ -681,11 +792,54 @@ final class UpdateNotifications {
         return fresh;
     }
 
-    /** Full background pass: messages/notices/polls + version. */
+    /** Full background pass: messages/notices/polls + version.
+     *  uu-notify-reliable-v1: brief partial wake lock so MIUI cannot
+     *  freeze the check mid-flight, and the outcome is recorded for
+     *  the ⋮ status panel (last check time + result). */
     static void checkAll(Context context, boolean includeVersion) {
-        checkForMessages(context);
-        if (includeVersion) {
-            checkForUpdate(context);
+        checkAll(context, includeVersion, "background");
+    }
+
+    static void checkAll(Context context, boolean includeVersion,
+                         String source) {
+        if (!anyNotificationsEnabled(context)) {
+            recordCheck(context, source, "disabled");
+            return;
+        }
+        if (!permissionGranted(context)) {
+            recordCheck(context, source, "no-permission");
+            return;
+        }
+        PowerManager.WakeLock wakeLock = null;
+        try {
+            PowerManager power = (PowerManager) context.getSystemService(
+                    Context.POWER_SERVICE);
+            if (power != null) {
+                wakeLock = power.newWakeLock(
+                        PowerManager.PARTIAL_WAKE_LOCK,
+                        "uu-classbondhu:notification-check");
+                wakeLock.setReferenceCounted(false);
+                wakeLock.acquire(60000L); // hard cap, released below
+            }
+        } catch (Exception ignored) {
+            wakeLock = null; // check still runs without it
+        }
+        try {
+            int answered = checkForMessages(context);
+            boolean versionOk = !includeVersion
+                    || checkForUpdate(context);
+            recordCheck(context, source,
+                    answered > 0 || versionOk ? "ok" : "no-network");
+        } catch (Exception ignored) {
+            recordCheck(context, source, "error");
+        } finally {
+            if (wakeLock != null && wakeLock.isHeld()) {
+                try {
+                    wakeLock.release();
+                } catch (Exception ignored) {
+                    // Timeout cap releases it anyway.
+                }
+            }
         }
     }
 }
