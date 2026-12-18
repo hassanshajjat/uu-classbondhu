@@ -94,7 +94,11 @@ a notification whenever an update is published — in
   `profile-photos` bucket) and edit their name. The CR can reset a PIN
   or remove an ID. This is a prototype-grade identity layer: it proves
   section membership only as well as each PIN is kept secret
-- **Polls (home + forum)** — the CR creates **home-page polls** (question,
+- **Polls (home + forum, uu-poll-highlight-v1)** — the poll **question is
+  shown big, bold and highlighted** (accent strip) on the home page and
+  in forum chat bubbles, with creator/time smaller below; notice, alert,
+  deadline and class titles use the same clear headline hierarchy. The
+  CR creates **home-page polls** (question,
   2–6 options) and chooses at creation whether **who voted where is
   shown or hidden** (counts only); publishing a home poll also sends a
   notification. Logged-in students vote once (the vote is final and cannot be changed) with live

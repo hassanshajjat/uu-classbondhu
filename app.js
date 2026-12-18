@@ -35,12 +35,13 @@ const APK_NOTIFICATION_MARKER = "uu-apk-notification-v1"; // native APK update n
 const CLEANUP_MARKER = "uu-cleanup-v1"; // CR one-tap test-data cleanup
 const FORUM_NOTIFY_MARKER = "uu-forum-notify-v1"; // WhatsApp-like forum + attachments + instant notifications
 const FORUM_UI_MARKER = "uu-forum-ui-v2"; // bottom-pinned scroll, inline poll bubbles, CR pin
+const POLL_HIGHLIGHT_MARKER = "uu-poll-highlight-v1"; // poll question + main titles big/bold/highlighted
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and show the update banner when it
    differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-forum-ui-v2";
+const APP_VERSION = "uu-poll-highlight-v1";
 const APP_RELEASE_DATE = "2026-12-18";
 /* uu-forum-notify-v1: board/notification/poll fallback poll when the
    Realtime websocket is unavailable (10s; forum itself polls at 3s
@@ -596,6 +597,10 @@ const STRINGS = {
       "💬 Discussion forum: messages, photos, files and polls all appear " +
       "in one chat stream, newest at the bottom. The CR can pin one " +
       "important message or poll at the top of the forum.",
+    // Poll highlight (uu-poll-highlight-v1): main words stand out
+    headlineHelp:
+      "📌 Poll questions and notice, alert and deadline titles are shown " +
+      "big and bold so the main point is clear at a glance.",
   },
   bn: {
     skip: "মূল অংশে যান",
@@ -1130,6 +1135,10 @@ const STRINGS = {
     forumHelp:
       "💬 ডিসকাশন ফোরাম: মেসেজ, ছবি, ফাইল আর পোল — সব একই চ্যাটে আসে, " +
       "সবশেষটা নিচে থাকে। গুরুত্বপূর্ণ মেসেজ বা পোল CR ফোরামের উপরে পিন করে রাখতে পারেন।",
+    // পোল হাইলাইট (uu-poll-highlight-v1): মূল কথাগুলো বড় করে
+    headlineHelp:
+      "📌 পোলের প্রশ্ন আর নোটিশ, অ্যালার্ট ও ডেডলাইনের টাইটেল বড় ও বোল্ড করে " +
+      "দেখানো হয়, যাতে মূল কথাটা এক নজরেই বোঝা যায়।",
   },
 };
 
@@ -2815,7 +2824,7 @@ function noticeItemHtml(notice, unread) {
   return '<li class="list-item"><div class="grow">' +
     '<div class="title">' + esc(pick(notice, "title")) +
     (unread ? ' <span class="badge badge-room">' + esc(t("unread")) + "</span>" : "") + "</div>" +
-    (pick(notice, "body") ? "<div>" + esc(pick(notice, "body")) + "</div>" : "") +
+    (pick(notice, "body") ? '<div class="item-body">' + esc(pick(notice, "body")) + "</div>" : "") +
     '<div class="meta">' + esc(t("specialFor")) + ": " + esc(fmtDate(notice.date)) +
     "</div></div></li>";
 }
@@ -3552,7 +3561,7 @@ function alertItemHtml(alert) {
   return '<li class="list-item"><div class="grow">' +
     '<div class="title"><span class="badge badge-' + esc(alert.type) + '">' +
     esc(t("alertTypes")[alert.type] || alert.type) + "</span> " + esc(pick(alert, "title")) + "</div>" +
-    (pick(alert, "body") ? "<div>" + esc(pick(alert, "body")) + "</div>" : "") +
+    (pick(alert, "body") ? '<div class="item-body">' + esc(pick(alert, "body")) + "</div>" : "") +
     '<div class="meta">' + esc(fmtDate(alert.date)) + "</div></div></li>";
 }
 
@@ -4576,7 +4585,7 @@ function pollCardHtml(poll, opts) {
     '<div class="poll-head"><span class="poll-icon" aria-hidden="true">📊</span>' +
     '<div class="grow"><div class="poll-question">' + esc(poll.question) +
     "</div>" +
-    '<div class="meta">' + esc(t("pollBy")) + " " + esc(creatorLabel) + " · " +
+    '<div class="meta poll-meta">' + esc(t("pollBy")) + " " + esc(creatorLabel) + " · " +
     esc(fmtDateTime(poll.created_at)) +
     (poll.active ? "" : ' · <span class="badge badge-done">' +
       esc(t("pollClosed")) + "</span>") +
@@ -5183,6 +5192,7 @@ function renderAbout() {
     '<p>' + esc(t("installHelp")) + "</p>" +
     '<p>' + esc(t("notificationsHelp")) + "</p>" +
     '<p>' + esc(t("forumHelp")) + "</p>" +
+    '<p>' + esc(t("headlineHelp")) + "</p>" +
     '<p>' + esc(t("updateHelp")) + "</p>" +
     '<p class="about-version">' + esc(t("appVersion")) + ": " +
     esc(APP_RELEASE_DATE + " · " + APP_VERSION) + "</p>";
@@ -7211,7 +7221,7 @@ if (typeof module !== "undefined" && module.exports) {
     createPoll, votePoll, pollResults, pollCardHtml, homePollsHtml,
     forumPollsHtml: forumStreamHtml, forumStreamHtml, forumStreamItems,
     forumPinnedItem, forumPinnedBarHtml, setForumPinned, forumPollBubbleHtml,
-    FORUM_UI_MARKER, forumNearBottom, pinForumToBottom,
+    FORUM_UI_MARKER, POLL_HIGHLIGHT_MARKER, forumNearBottom, pinForumToBottom,
     avatarHtml, studentsPanelHtml, renderAuth, openAuth,
     openPollCreate, renderPollCreate,
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
