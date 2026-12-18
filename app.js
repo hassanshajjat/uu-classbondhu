@@ -26,6 +26,8 @@ const COUNTDOWN_MARKER = "uu-countdown-seconds-v1"; // live HH:MM:SS deadline co
 const CHAT_CLEAR_MARKER = "uu-chat-clear-v2"; // sent forum text never stays in the box
 const POLL_FINAL_MARKER = "uu-poll-final-v1"; // a cast vote can never be changed
 const PWA_MARKER = "uu-pwa-app-v1"; // installable app + Android APK download
+const MOBILE_THEME_UPDATE_MARKER = "uu-mobile-theme-update-v1"; // phone fit + theme choice + update banner
+const APP_VERSION = "2026-12-18 · uu-mobile-theme-update-v1";
 const SYNC_POLL_MS = 15000;
 
 /* ------------------------------------------------------------------ */
@@ -319,6 +321,22 @@ const STRINGS = {
       "install banner). On iPhone/iPad tap Share → “Add to Home Screen”. " +
       "You can also download the Android APK from the GitHub release: " +
       "github.com/hassanshajjat/uu-classbondhu/releases",
+    menuTheme: "🌙 Theme",
+    themeLight: "Light",
+    themeDark: "Dark",
+    themeAuto: "Auto",
+    checkUpdates: "Check for updates",
+    updateAvailable: "A new update is ready.",
+    updateRefresh: "Refresh",
+    updateDismiss: "Later",
+    upToDate: "You already have the latest version.",
+    updateHelp:
+      "🔄 Updates: the Android APK always loads the live version, so it " +
+      "updates itself — no need to download again. In the installed web " +
+      "app (PWA) a banner appears when a new version is ready; tap " +
+      "Refresh to get it. You can also check any time from ⋮ → " +
+      "“Check for updates”.",
+    appVersion: "App version",
     discussionForum: "Discussion forum",
     about: "About & help",
     aboutTitle: "About UU ClassBondhu",
@@ -710,6 +728,21 @@ const STRINGS = {
       "চাপ দাও (বা ইনস্টল ব্যানার)। iPhone/iPad-এ Share → “Add to Home Screen”। " +
       "Android APK-ও ডাউনলোড করা যাবে GitHub release থেকে: " +
       "github.com/hassanshajjat/uu-classbondhu/releases",
+    menuTheme: "🌙 থিম",
+    themeLight: "হালকা",
+    themeDark: "গাঢ়",
+    themeAuto: "অটো",
+    checkUpdates: "আপডেট চেক করো",
+    updateAvailable: "নতুন আপডেট এসেছে।",
+    updateRefresh: "রিফ্রেশ করো",
+    updateDismiss: "পরে",
+    upToDate: "তুমি সর্বশেষ সংস্করণটাই ব্যবহার করছ।",
+    updateHelp:
+      "🔄 আপডেট: Android APK সবসময় লাইভ সংস্করণটাই চালায়, তাই নিজে " +
+      "নিজেই আপডেট হয় — আবার ডাউনলোড লাগে না। ইনস্টল করা ওয়েব অ্যাপে " +
+      "(PWA) নতুন সংস্করণ এলে ব্যানার দেখাবে; রিফ্রেশ চাপলেই পেয়ে যাবে। " +
+      "যেকোনো সময় ⋮ → “আপডেট চেক করো” থেকেও দেখতে পারো।",
+    appVersion: "অ্যাপের সংস্করণ",
     discussionForum: "আলোচনা ফোরাম",
     about: "সম্পর্কে ও সাহায্য",
     aboutTitle: "ইউইউ ক্লাসবন্ধু সম্পর্কে",
@@ -865,6 +898,56 @@ let lastBoardUpdatedAt = null;
 let menuOpen = false;
 let aboutOpen = false;
 
+/* uu-mobile-theme-update-v1: theme choice Light / Dark / Auto from the
+   ⋮ menu, persisted in localStorage. data-theme on <html> overrides
+   prefers-color-scheme both ways; Auto removes the attribute so the
+   phone's system theme decides. The inline script in index.html applies
+   the saved choice before first paint (no flash). */
+const THEME_KEY = "uu-classbondhu-theme-v1";
+let themeChoice = "auto";
+try {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  if (savedTheme === "light" || savedTheme === "dark") themeChoice = savedTheme;
+} catch (err) { /* private mode: Auto it is */ }
+
+function systemPrefersDark() {
+  try {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  } catch (err) { return false; }
+}
+
+function effectiveTheme() {
+  return themeChoice === "auto"
+    ? (systemPrefersDark() ? "dark" : "light")
+    : themeChoice;
+}
+
+function applyTheme(choice) {
+  if (choice !== "light" && choice !== "dark") choice = "auto";
+  themeChoice = choice;
+  try {
+    if (choice === "auto") localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, choice);
+  } catch (err) { /* preference only */ }
+  const root = document.documentElement;
+  if (choice === "auto") root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", choice);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute("content",
+      effectiveTheme() === "dark" ? "#052a20" : "#0a5c47");
+  }
+  return themeChoice;
+}
+
+try {
+  const schemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  const onSchemeChange = () => { if (themeChoice === "auto") applyTheme("auto"); };
+  if (schemeQuery.addEventListener) schemeQuery.addEventListener("change", onSchemeChange);
+  else if (schemeQuery.addListener) schemeQuery.addListener(onSchemeChange);
+} catch (err) { /* older browser: theme still applies on load */ }
+applyTheme(themeChoice);
+
 /* uu-pwa-app-v1: installable app. Chrome/Edge fire beforeinstallprompt
    when the PWA criteria are met; we keep the event so the ⋮ menu and the
    banner can offer a real install. iOS has no such event — the About
@@ -934,13 +1017,89 @@ window.addEventListener("appinstalled", () => {
 });
 
 /* Register the service worker (app shell only; Supabase is never cached).
-   Guarded to secure contexts so file:// and plain http previews skip it. */
+   Guarded to secure contexts so file:// and plain http previews skip it.
+
+   uu-mobile-theme-update-v1 update flow: a new worker installs and
+   WAITS (sw.js no longer skipWaiting()s on install). We show a banner;
+   tapping Refresh posts SKIP_WAITING and the page reloads once the new
+   worker takes control. The ⋮ menu can also check on demand. The APK
+   needs none of this — it loads the live site, so it is always current. */
+let swRegistration = null;
+let updateBannerDismissed = false;
+let updateReloadPending = false;
+
+function renderUpdateBanner() {
+  let banner = document.getElementById("updateBanner");
+  const waiting = swRegistration && swRegistration.waiting;
+  const show = !!waiting && !updateBannerDismissed;
+  if (!show) { if (banner) banner.remove(); return; }
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "updateBanner";
+    banner.className = "update-banner";
+    banner.setAttribute("role", "region");
+    document.body.appendChild(banner);
+  }
+  banner.innerHTML =
+    '<span class="install-banner-text">🔄 ' + esc(t("updateAvailable")) + "</span>" +
+    '<button type="button" class="btn btn-small" data-action="update-refresh">' +
+    esc(t("updateRefresh")) + "</button>" +
+    '<button type="button" class="icon-btn" data-action="update-dismiss" aria-label="' +
+    esc(t("updateDismiss")) + '">✕</button>';
+}
+
+function applyWaitingUpdate() {
+  const waiting = swRegistration && swRegistration.waiting;
+  if (!waiting) return false;
+  updateReloadPending = true;
+  waiting.postMessage({ type: "SKIP_WAITING" });
+  return true;
+}
+
+async function checkForUpdates() {
+  if (!swRegistration) return "unsupported";
+  try { await swRegistration.update(); } catch (err) { return "unsupported"; }
+  if (swRegistration.waiting) {
+    updateBannerDismissed = false;
+    renderUpdateBanner();
+    return "update-ready";
+  }
+  if (swRegistration.installing) return "installing";
+  return "up-to-date";
+}
+
+function watchServiceWorker(registration) {
+  swRegistration = registration;
+  if (registration.waiting && navigator.serviceWorker.controller) {
+    renderUpdateBanner();
+  }
+  registration.addEventListener("updatefound", () => {
+    const installing = registration.installing;
+    if (!installing) return;
+    installing.addEventListener("statechange", () => {
+      if (installing.state === "installed" &&
+          navigator.serviceWorker.controller) {
+        updateBannerDismissed = false;
+        renderUpdateBanner();
+      }
+    });
+  });
+}
+
 if ("serviceWorker" in navigator &&
     (window.location.protocol === "https:" ||
      window.location.hostname === "localhost" ||
      window.location.hostname === "127.0.0.1")) {
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (updateReloadPending) {
+      updateReloadPending = false;
+      window.location.reload();
+    }
+  });
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => { /* offline shell is a bonus */ });
+    navigator.serviceWorker.register("sw.js")
+      .then(watchServiceWorker)
+      .catch(() => { /* offline shell is a bonus */ });
   });
 }
 let forumOpen = false;
@@ -3469,6 +3628,15 @@ function menuHtml() {
     String(lang === "en") + '">English</button>' +
     '<button type="button" data-action="menu-lang" data-lang="bn" aria-pressed="' +
     String(lang === "bn") + '">বাংলা</button></div></div>' +
+    '<div class="menu-theme"><span class="menu-theme-label">' +
+    esc(t("menuTheme")) + '</span><div class="menu-theme-toggle" role="group" ' +
+    'aria-label="' + esc(t("menuTheme")) + '">' +
+    ["light", "dark", "auto"].map((choice) =>
+      '<button type="button" data-action="menu-theme" data-theme="' + choice +
+      '" aria-pressed="' + String(themeChoice === choice) + '">' +
+      esc(t("theme" + choice[0].toUpperCase() + choice.slice(1))) +
+      "</button>").join("") +
+    "</div></div>" +
     item("menu-student", "🎓", studentSession()
       ? t("profile") + " · " + (studentSession().name || studentSession().student_id)
       : t("studentLoginTitle")) +
@@ -3478,6 +3646,7 @@ function menuHtml() {
     item("menu-forum", "💬", t("discussionForum")) +
     (installPromptEvent && !isStandaloneApp()
       ? item("menu-install", "📲", t("installApp")) : "") +
+    item("menu-update", "🔄", t("checkUpdates")) +
     item("menu-about", "ℹ️", t("about"));
 }
 
@@ -3510,7 +3679,10 @@ function renderAbout() {
     '<div class="sheet-head"><h2>' + esc(t("aboutTitle")) + "</h2>" +
     '<button type="button" class="icon-btn" data-action="close-about" aria-label="' +
     esc(t("close")) + '">✕</button></div><p>' + esc(t("aboutBody")) + "</p>" +
-    '<p>' + esc(t("installHelp")) + "</p>";
+    '<p>' + esc(t("installHelp")) + "</p>" +
+    '<p>' + esc(t("updateHelp")) + "</p>" +
+    '<p class="about-version">' + esc(t("appVersion")) + ": " +
+    esc(APP_VERSION) + "</p>";
 }
 
 function forumSavedName() {
@@ -3897,6 +4069,7 @@ const TAB_KEYS = ["home", "today", "notices", "alerts", "deadlines", "notes", "n
 
 function render() {
   renderInstallBanner(); // uu-pwa-app-v1: keep banner language current
+  renderUpdateBanner(); // uu-mobile-theme-update-v1: same for update banner
   document.documentElement.lang = lang === "bn" ? "bn" : "en";
   document.title = lang === "bn" ? "ইউইউ ক্লাসবন্ধু" : "UU ClassBondhu";
   document.getElementById("skipLink").textContent = t("skip");
@@ -4163,6 +4336,22 @@ document.addEventListener("click", async (event) => {
   if (action === "menu-lang") {
     setMenuOpen(false);
     setLanguage(button.dataset.lang);
+  } else if (action === "menu-theme") {
+    applyTheme(button.dataset.theme);
+    renderMenu(); // stay open so the student sees the theme change
+  } else if (action === "menu-update") {
+    setMenuOpen(false);
+    const result = await checkForUpdates();
+    if (result === "up-to-date" || result === "unsupported") {
+      setFlash("success", t("upToDate"));
+      render();
+    }
+    // "update-ready" shows the banner; "installing" will banner when ready
+  } else if (action === "update-refresh") {
+    applyWaitingUpdate();
+  } else if (action === "update-dismiss") {
+    updateBannerDismissed = true;
+    renderUpdateBanner();
   } else if (action === "menu-panel") {
     setMenuOpen(false);
     view = "panel";
@@ -4746,6 +4935,11 @@ if (typeof module !== "undefined" && module.exports) {
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
     COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
     PWA_MARKER, isStandaloneApp, renderInstallBanner,
+    MOBILE_THEME_UPDATE_MARKER, APP_VERSION,
+    applyTheme, effectiveTheme, checkForUpdates, applyWaitingUpdate,
+    renderUpdateBanner,
+    getThemeChoice: () => themeChoice,
+    setSwRegistrationForTest: (reg) => { swRegistration = reg; },
   };
 }
 

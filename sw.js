@@ -1,4 +1,4 @@
-/* UU ClassBondhu service worker (uu-pwa-app-v1).
+/* UU ClassBondhu service worker (uu-pwa-app-v1, uu-mobile-theme-update-v1).
    Makes the app installable and usable offline for the app shell.
    Strategy: network-first for the shell (HTML/CSS/JS/manifest) so new
    versions arrive immediately, cache fallback when offline; cache-first
@@ -7,7 +7,10 @@
 
 "use strict";
 
-const CACHE_NAME = "uu-pwa-app-v1";
+/* Cache version = release marker: bumping it makes browsers install a
+   new worker, which then WAITS until the student taps Refresh on the
+   update banner (or the ⋮ menu check finds it). */
+const CACHE_NAME = "uu-mobile-theme-update-v1";
 const SHELL = [
   "./",
   "./index.html",
@@ -21,11 +24,19 @@ const SHELL = [
 ];
 
 self.addEventListener("install", (event) => {
+  /* No skipWaiting() here (uu-mobile-theme-update-v1): the new worker
+     waits so the page can show "new update — Refresh" instead of
+     swapping versions silently mid-use. First-ever install has no old
+     worker to wait behind, so it activates immediately as before. */
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL))
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {

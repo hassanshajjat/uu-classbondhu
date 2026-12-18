@@ -1,7 +1,10 @@
 /* UU ClassBondhu — premium mobile-first design, no external assets.
-   System font stack only; dark mode follows prefers-color-scheme. */
+   System font stack only. Theme (uu-mobile-theme-update-v1): Light /
+   Dark / Auto chosen in the ⋮ menu; data-theme on <html> wins over
+   prefers-color-scheme both ways, Auto (no attribute) follows system. */
 
 :root {
+  color-scheme: light;
   --bg: #eef3f1;
   --bg-glow: #dcefe6;
   --surface: #ffffff;
@@ -29,8 +32,11 @@
   --gradient-bright: linear-gradient(135deg, #14b58a, #0e7a5f);
 }
 
+/* Dark palette — keep the two blocks below in sync: system dark (unless
+   the student explicitly picked Light) and explicit Dark choice. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --bg: #0c1512;
     --bg-glow: #12241d;
     --surface: #16211c;
@@ -54,6 +60,31 @@
     --gradient: linear-gradient(135deg, #0d6e54 0%, #084636 55%, #052a20 100%);
   }
 }
+/* Explicit Dark choice from the ⋮ menu (uu-mobile-theme-update-v1) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c1512;
+  --bg-glow: #12241d;
+  --surface: #16211c;
+  --surface-muted: #1c2a23;
+  --surface-raised: #1a2821;
+  --text: #e8f2ec;
+  --muted: #9db4a8;
+  --border: #2a3d33;
+  --accent: #1db98c;
+  --accent-2: #2fd3a5;
+  --accent-dark: #14a37c;
+  --accent-deep: #0a2e24;
+  --accent-soft: #17362b;
+  --amber: #f2b25c;
+  --amber-soft: #3a2c14;
+  --red: #ff8a80;
+  --red-soft: #3d1d1a;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.30);
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.55);
+  --gradient: linear-gradient(135deg, #0d6e54 0%, #084636 55%, #052a20 100%);
+}
 
 * { box-sizing: border-box; }
 
@@ -62,10 +93,22 @@
    hidden attribute, or closed overlays stay visible as a stuck blur. */
 [hidden] { display: none !important; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* uu-mobile-theme-update-v1: decorative glows must never widen the
+     page on a phone (that was the "ratio" breakage — sideways scroll /
+     zoomed-out look). clip (not hidden) keeps position:sticky/fixed
+     and vertical dropdowns working. */
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
+  overflow-x: clip;
+  min-height: 100vh;
+  min-height: 100dvh;
   background:
     radial-gradient(1100px 480px at 50% -180px, var(--bg-glow), transparent 70%),
     var(--bg);
@@ -76,6 +119,9 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
+
+img, video, svg { max-width: 100%; }
+img { height: auto; }
 
 :focus-visible {
   outline: 3px solid var(--accent-2);
@@ -107,15 +153,18 @@ body {
 .app-header {
   background: var(--gradient);
   color: var(--header-text);
-  padding: 1rem 0 0.85rem;
+  /* Notch/status-bar clearance in the installed app (standalone) */
+  padding: calc(1rem + env(safe-area-inset-top)) 0 0.85rem;
   box-shadow: var(--shadow);
   position: relative;
-  overflow: visible;
+  /* Clip the decorative glow sideways; vertical overflow stays visible
+     so the ⋮ dropdown is never cut off. */
+  overflow-x: clip;
 }
 .app-header::after {
   content: "";
   position: absolute;
-  inset: auto -10% -70% auto;
+  inset: auto -120px -70% auto;
   width: 340px; height: 340px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 65%);
@@ -152,16 +201,23 @@ body {
   flex: none;
 }
 
+.brand > div { min-width: 0; }
 .brand h1 {
   font-size: 1.32rem;
   margin: 0;
   line-height: 1.15;
   letter-spacing: -0.01em;
   font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.brand p { margin: 0.1rem 0 0; font-size: 0.86rem; opacity: 0.88; }
+.brand p {
+  margin: 0.1rem 0 0; font-size: 0.86rem; opacity: 0.88;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 
-.header-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+.header-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; flex: none; }
 
 .badge {
   display: inline-block;
@@ -178,7 +234,9 @@ body {
 .badge-room, .badge-time { background: var(--amber-soft); color: var(--amber); }
 .badge-done { background: var(--surface-muted); color: var(--muted); }
 /* uu-countdown-seconds-v1: ticking HH:MM:SS chips keep a steady width */
-.countdown-chip { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.countdown-chip {
+  font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%;
+}
 
 .lang-toggle {
   display: inline-flex;
@@ -230,7 +288,8 @@ body {
   top: calc(100% + 0.55rem);
   right: 0;
   z-index: 70;
-  min-width: 232px;
+  min-width: min(232px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
   background: var(--surface-raised);
   color: var(--text);
   border: 1px solid var(--border);
@@ -300,14 +359,15 @@ body {
 .section-picker { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; }
 .section-picker select {
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 16px;
   font-weight: 600;
   padding: 0.45rem 0.65rem;
   border-radius: 11px;
   border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.96);
-  color: #14231c;
-  max-width: 70vw;
+  background: var(--surface);
+  color: var(--text);
+  max-width: min(70vw, 16rem);
+  min-width: 0;
   box-shadow: var(--shadow-sm);
 }
 
@@ -316,7 +376,9 @@ body {
 .container {
   max-width: 960px;
   margin: 0 auto;
-  padding: 1.1rem 1rem 7rem;
+  padding: 1.1rem max(1rem, env(safe-area-inset-right))
+    calc(7rem + env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
 }
 
 .notice {
@@ -403,7 +465,10 @@ body {
   pointer-events: none;
 }
 .hero-card .meta { color: rgba(255, 255, 255, 0.88); }
-.hero-card .big { font-size: 1.45rem; font-weight: 800; margin: 0.25rem 0; letter-spacing: -0.01em; }
+.hero-card .big {
+  font-size: 1.45rem; font-weight: 800; margin: 0.25rem 0;
+  letter-spacing: -0.01em; overflow-wrap: anywhere;
+}
 
 .list { list-style: none; margin: 0; padding: 0; }
 .list-item {
@@ -416,7 +481,7 @@ body {
 }
 .list-item:last-child { border-bottom: 0; }
 .list-item .grow { flex: 1; min-width: 0; }
-.list-item .title { font-weight: 700; }
+.list-item .title { font-weight: 700; overflow-wrap: anywhere; }
 .meta { color: var(--muted); font-size: 0.87rem; }
 .done-text { text-decoration: line-through; color: var(--muted); }
 
@@ -491,7 +556,9 @@ form .field { margin-bottom: 0.85rem; }
 form label { display: block; font-weight: 650; font-size: 0.9rem; margin-bottom: 0.32rem; }
 form input, form select, form textarea {
   font: inherit;
+  font-size: 16px; /* <16px makes phone browsers zoom in on focus */
   width: 100%;
+  max-width: 100%;
   padding: 0.62rem 0.8rem;
   border: 1.5px solid var(--border);
   border-radius: 13px;
@@ -516,6 +583,7 @@ form textarea { min-height: 4.2rem; resize: vertical; }
 .search-box { margin-bottom: 1rem; }
 .search-box input {
   font: inherit;
+  font-size: 16px;
   width: 100%;
   padding: 0.72rem 0.95rem;
   border: 1.5px solid var(--border);
@@ -595,6 +663,7 @@ a { color: var(--accent-dark); }
   color: var(--text);
   width: 100%;
   max-width: 640px;
+  max-height: 92vh;
   max-height: 92dvh;
   border-radius: 24px 24px 0 0;
   box-shadow: var(--shadow-lg);
@@ -750,6 +819,7 @@ a { color: var(--accent-dark); }
 .quick-room { display: flex; gap: 0.4rem; margin-top: 0.45rem; flex-wrap: wrap; }
 .quick-room input {
   font: inherit;
+  font-size: 16px;
   padding: 0.4rem 0.65rem;
   border: 1.5px solid var(--border);
   border-radius: 10px;
@@ -781,6 +851,7 @@ a { color: var(--accent-dark); }
 .pdf-row label { font-weight: 600; font-size: 0.85rem; display: block; }
 .pdf-row input, .pdf-row select {
   font: inherit;
+  font-size: 16px;
   width: 100%;
   padding: 0.5rem 0.65rem;
   border: 1.5px solid var(--border);
@@ -799,7 +870,7 @@ a { color: var(--accent-dark); }
   cursor: zoom-in;
 }
 .note-thumb img, .note-thumb-img {
-  max-width: 220px;
+  max-width: min(220px, 100%);
   max-height: 160px;
   border-radius: 14px;
   border: 1px solid var(--border);
@@ -825,6 +896,7 @@ a { color: var(--accent-dark); }
   padding: 1rem;
   max-width: min(920px, 96vw);
   max-height: 92vh;
+  max-height: 92dvh;
   overflow: auto;
   box-shadow: var(--shadow-lg);
 }
@@ -957,7 +1029,7 @@ code {
   background: linear-gradient(90deg, rgba(20,181,138,0.28), rgba(20,181,138,0.14));
 }
 .poll-option-label, .poll-option-count { position: relative; z-index: 1; }
-.poll-option-label { overflow-wrap: anywhere; }
+.poll-option-label { overflow-wrap: anywhere; min-width: 0; }
 .poll-option-count { font-weight: 800; color: var(--accent-dark); white-space: nowrap; }
 .poll-voters {
   display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem;
@@ -1027,4 +1099,116 @@ code {
 .install-banner-text { flex: 1; min-width: 0; }
 @media (min-width: 720px) {
   .install-banner { left: auto; width: min(26rem, calc(100vw - 7rem)); }
+}
+
+/* ---------- uu-mobile-theme-update-v1 ----------
+   Phone fitting (dvh + safe areas, no sideways overflow), theme choice
+   in the ⋮ menu, and the PWA update banner. */
+
+/* Theme row in the ⋮ menu (same pattern as the language row) */
+.menu-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.5rem 0.7rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.4rem;
+}
+.menu-theme-label { font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+.menu-theme-toggle {
+  display: inline-flex;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  padding: 3px;
+}
+.menu-theme-toggle button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.menu-theme-toggle button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Update banner: sits above the install banner/FAB, below sheets */
+.update-banner {
+  position: fixed; left: 0.8rem; right: 5.6rem;
+  bottom: calc(9.7rem + env(safe-area-inset-bottom));
+  z-index: 56; display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.65rem 0.8rem; border-radius: var(--radius-sm);
+  background: var(--accent-deep); color: #fff;
+  border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  font-size: 0.9rem;
+}
+.update-banner .icon-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #fff;
+}
+@media (min-width: 720px) {
+  .update-banner {
+    left: auto; width: min(26rem, calc(100vw - 7rem));
+    bottom: calc(5.6rem + env(safe-area-inset-bottom));
+  }
+}
+
+.about-version { color: var(--muted); font-size: 0.85rem; }
+
+@media (max-width: 719px) {
+  /* Forum takes the whole phone screen: composer stays pinned at the
+     bottom (above the gesture bar; dvh shrinks with the keyboard on
+     supporting browsers) and only the message list scrolls. */
+  .sheet-overlay { align-items: stretch; }
+  .sheet {
+    max-height: 100vh;
+    max-height: 100dvh;
+    padding-left: max(1.15rem, env(safe-area-inset-left));
+    padding-right: max(1.15rem, env(safe-area-inset-right));
+  }
+  .forum-sheet {
+    height: 100vh;
+    height: 100dvh;
+    border-radius: 0;
+    padding-top: calc(1.15rem + env(safe-area-inset-top));
+  }
+  .chat-scroll { min-height: 0; overscroll-behavior: contain; }
+  .chat-bubble-wrap { max-width: 82%; }
+  .forum-form { flex: none; }
+  .auth-sheet, .poll-sheet, .about-sheet { align-self: flex-end; }
+  .about-sheet { overflow-y: auto; }
+  /* Bottom nav: even split, labels shrink instead of overflowing */
+  .tab-nav button { flex: 1 1 0; min-width: 0; overflow: hidden;
+    text-overflow: ellipsis; }
+  .card { padding: 1rem; }
+  .hero-card { padding: 1.1rem 1.05rem; }
+  .hero-card .big { font-size: 1.28rem; }
+  .list-item { gap: 0.6rem; }
+  .time-chip { font-size: 0.78rem; padding: 0.26rem 0.55rem; }
+  .update-banner { bottom: calc(9.7rem + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 380px) {
+  .header-inner { padding: 0 0.75rem; gap: 0.5rem; }
+  .brand { gap: 0.55rem; }
+  .brand h1 { font-size: 1.02rem; }
+  .brand p { font-size: 0.78rem; }
+  .menu-button { width: 39px; height: 39px; }
+  .container {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+  .tab-nav button { font-size: 0.72rem; padding: 0.5rem 0.3rem; }
+  .btn { padding: 0.6rem 0.85rem; }
+  .poll-card { padding: 0.85rem 0.8rem; }
+  .forum-send-btn { padding: 0.72rem 0.85rem; }
 }

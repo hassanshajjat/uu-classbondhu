@@ -34,6 +34,14 @@ notices and receives a notification whenever the CR makes a change — in
   Chrome on Android and tap **⋮ → Install app** (or the install banner) —
   it lands on the home screen and opens fullscreen like a real app, with
   automatic updates. On iPhone/iPad: **Share → Add to Home Screen**.
+- **🔄 Updates:** the APK always loads the live version, so it updates
+  itself — no need to download again. In the installed web app (PWA), a
+  "নতুন আপডেট এসেছে — রিফ্রেশ করো / Update available — Refresh" banner
+  appears when a new version is ready; you can also check any time from
+  the app's **⋮ → Check for updates**. The app version is shown in
+  **⋮ → About & help**.
+- **🌙 Theme:** Light / Dark / Auto (follows the phone) from the app's
+  **⋮ menu**; the choice is remembered on the device.
 
 > Student-built prototype. Not an official Uttara University service.
 > It complements (does not replace) the university's My UU portal and LMS:
