@@ -41,7 +41,7 @@ notices and receives a notification whenever the CR makes a change — in
 - **Polls (home + forum)** — the CR creates **home-page polls** (question,
   2–6 options) and chooses at creation whether **who voted where is
   shown or hidden** (counts only); publishing a home poll also sends a
-  notification. Logged-in students vote (one vote, changeable) with live
+  notification. Logged-in students vote once (the vote is final and cannot be changed) with live
   result bars and percentages. The **discussion forum has polls too**:
   any logged-in student can create one there, with the same show/hide
   voters choice. The CR can close or delete any poll

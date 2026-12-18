@@ -228,8 +228,10 @@ create policy "polls deleted by CR only"
   using (true);
 
 -- 8) Poll votes -------------------------------------------------------------
--- One vote per student per poll (primary key); students may change
--- their vote (public insert + update). Only the CR can delete votes.
+-- One FINAL vote per student per poll (primary key, uu-poll-final-v1):
+-- public insert only, NO update policy, so a cast vote cannot be
+-- changed. Only the CR can delete votes. On an existing database the
+-- drop below removes the old update policy.
 create table if not exists public.poll_votes (
   poll_id uuid not null references public.polls (id) on delete cascade,
   student_id text not null,
@@ -250,11 +252,9 @@ create policy "votes cast by students"
   on public.poll_votes for insert
   with check (true);
 
+-- uu-poll-final-v1: votes are final — drop the old change-vote policy
+-- and do not recreate it.
 drop policy if exists "votes changed by students" on public.poll_votes;
-create policy "votes changed by students"
-  on public.poll_votes for update
-  using (true)
-  with check (true);
 
 drop policy if exists "votes deleted by CR only" on public.poll_votes;
 create policy "votes deleted by CR only"

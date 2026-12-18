@@ -24,6 +24,7 @@ const SUPABASE_PHOTOS_BUCKET = "profile-photos";
 const FEATURE_MARKER = "uu-students-polls-v1"; // student login + profile + polls
 const COUNTDOWN_MARKER = "uu-countdown-seconds-v1"; // live HH:MM:SS deadline countdowns
 const CHAT_CLEAR_MARKER = "uu-chat-clear-v2"; // sent forum text never stays in the box
+const POLL_FINAL_MARKER = "uu-poll-final-v1"; // a cast vote can never be changed
 const SYNC_POLL_MS = 15000;
 
 /* ------------------------------------------------------------------ */
@@ -411,6 +412,7 @@ const STRINGS = {
     confirmDeletePoll: "Delete this poll and its votes?",
     pollBy: "by",
     pollYourVote: "Your vote",
+    pollVoteFinal: "You've voted — votes can't be changed",
     forumPollsTitle: "Forum polls",
     noPolls: "No polls yet.",
     homePollsHelp: "Vote with your university ID. You can change your vote.",
@@ -792,6 +794,7 @@ const STRINGS = {
     confirmDeletePoll: "এই পোল ও এর ভোট মুছে ফেলবে?",
     pollBy: "দিয়েছেন",
     pollYourVote: "তোমার ভোট",
+    pollVoteFinal: "ভোট দেওয়া হয়ে গেছে — বদলানো যাবে না",
     forumPollsTitle: "ফোরামের পোল",
     noPolls: "এখনো কোনো পোল নেই।",
     homePollsHelp: "বিশ্ববিদ্যালয় আইডি দিয়ে ভোট দাও। ভোট বদলাতেও পারবে।",
@@ -2606,7 +2609,7 @@ function viewPanel() {
 /* publicly so PIN/name/photo can be set without an account, so it     */
 /* proves section membership only as well as the PIN is kept secret.   */
 /* Polls: CR creates home polls, logged-in students create forum       */
-/* polls; one vote per student, changeable; the creator chooses at     */
+/* polls; one FINAL vote per student (uu-poll-final-v1); creator picks */
 /* creation whether voter names are shown or only counts.              */
 /* ------------------------------------------------------------------ */
 
@@ -2945,9 +2948,11 @@ function pollCardHtml(poll) {
             esc(st.name || v.student_id) + "</span>";
         }).join("") + "</div>"
       : "";
+    // uu-poll-final-v1: once voted, every option locks; choice stays marked.
     return '<button type="button" class="poll-option' + (mine ? " mine" : "") +
       '" data-action="poll-vote" data-poll="' + esc(poll.id) +
-      '" data-index="' + i + '"' + (poll.active ? "" : " disabled") + ">" +
+      '" data-index="' + i + '" aria-pressed="' + (mine ? "true" : "false") + '"' +
+      (poll.active && !myVote ? "" : " disabled") + ">" +
       '<span class="poll-option-fill" style="width:' + percents[i] + '%"></span>' +
       '<span class="poll-option-label">' + esc(option) +
       (mine ? ' <span class="badge badge-type">' + esc(t("pollYourVote")) +
@@ -2978,7 +2983,8 @@ function pollCardHtml(poll) {
     '<div class="poll-options">' + optionsHtml + "</div>" +
     '<div class="meta poll-total">' + esc(num(total)) + " " +
     esc(total === 1 ? t("pollVoteWord") : t("pollVotesWord")) +
-    (session ? "" : " · " + esc(t("loginToVote"))) + "</div>" +
+    (myVote ? " · " + esc(t("pollVoteFinal"))
+      : session ? "" : " · " + esc(t("loginToVote"))) + "</div>" +
     crActions + "</article>";
 }
 
@@ -3074,23 +3080,51 @@ async function createPoll(location, question, options, showVoters) {
 async function votePoll(pollId, optionIndex) {
   const session = studentSession();
   if (!session) return { status: "login-required" };
+  // uu-poll-final-v1: a cast vote is final — refuse any second/change
+  // vote client-side, even if this is called directly.
+  const existing = pollVotesServer.find((v) => v.poll_id === pollId &&
+    v.student_id === session.student_id);
+  if (existing) return { status: "already-voted", vote: existing };
+  const poll = (pollsServer || []).find((p) => p.id === pollId);
+  if (poll && !poll.active) return { status: "closed" };
   const vote = {
     poll_id: pollId,
     student_id: session.student_id,
     option_index: Number(optionIndex),
   };
-  // Optimistic local update so the bar moves instantly.
-  pollVotesServer = pollVotesServer
-    .filter((v) => !(v.poll_id === pollId &&
-      v.student_id === session.student_id))
-    .concat([Object.assign({}, vote, { created_at: new Date().toISOString() })]);
+  // Optimistic local update so the bar moves instantly (and locks).
+  const optimistic = Object.assign({}, vote,
+    { created_at: new Date().toISOString() });
+  pollVotesServer = pollVotesServer.concat([optimistic]);
   fetchPolls._signature = null;
-  const response = await sbFetch("/rest/v1/poll_votes", {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify(vote),
-  });
-  if (!response.ok) throw new Error("vote " + response.status);
+  let response;
+  try {
+    // Insert-only: no upsert, so the (poll_id, student_id) primary key
+    // makes a second vote impossible server-side too.
+    response = await sbFetch("/rest/v1/poll_votes", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify(vote),
+    });
+  } catch (err) {
+    pollVotesServer = pollVotesServer.filter((v) => v !== optimistic);
+    fetchPolls._signature = null;
+    throw err;
+  }
+  if (response.status === 409) {
+    // Already voted (e.g. from another device): refresh to the real
+    // final state instead of showing an error.
+    try { await fetchPolls(); } catch (err) { /* keep locked locally */ }
+    fetchPolls._signature = null;
+    const mine = pollVotesServer.find((v) => v.poll_id === pollId &&
+      v.student_id === session.student_id);
+    return { status: "already-voted", vote: mine || vote };
+  }
+  if (!response.ok) {
+    pollVotesServer = pollVotesServer.filter((v) => v !== optimistic);
+    fetchPolls._signature = null;
+    throw new Error("vote " + response.status);
+  }
   return { status: "ok", vote };
 }
 
@@ -4601,7 +4635,7 @@ if (typeof module !== "undefined" && module.exports) {
     forumPollsHtml, avatarHtml, studentsPanelHtml, renderAuth, openAuth,
     openPollCreate, renderPollCreate,
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
-    COUNTDOWN_MARKER, CHAT_CLEAR_MARKER,
+    COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
   };
 }
 

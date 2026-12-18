@@ -945,6 +945,8 @@ code {
 .poll-option:active:not(:disabled) { transform: scale(0.99); }
 .poll-option:disabled { cursor: default; opacity: 0.85; }
 .poll-option.mine { border-color: var(--accent); }
+/* uu-poll-final-v1: locked options after voting; own choice stays clear */
+.poll-option.mine:disabled { opacity: 1; }
 .poll-option-fill {
   position: absolute; inset: 0 auto 0 0;
   background: var(--accent-soft);
