@@ -342,3 +342,94 @@ a { color: var(--accent-dark); }
   }
   .brand h1 { font-size: 1.1rem; }
 }
+
+/* ---------- Special notices, forum, PDF review, note pictures ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.special-banner { border-left-color: var(--accent); background: var(--accent-soft); }
+.special-card { border-left: 5px solid var(--accent); }
+.special-card h2 { font-size: 1.05rem; }
+
+.quick-room { display: flex; gap: 0.4rem; margin-top: 0.45rem; flex-wrap: wrap; }
+.quick-room input {
+  font: inherit;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 8rem;
+}
+
+.forum-list .forum-message.is-reply { padding-left: 1.4rem; }
+.forum-actions { margin-top: 0.4rem; }
+.quote {
+  background: var(--surface-muted);
+  border-left: 3px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  margin: 0.3rem 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.pdf-row {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  align-items: end;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.pdf-row label { font-weight: 600; font-size: 0.85rem; display: block; }
+.pdf-row input, .pdf-row select {
+  font: inherit;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-top: 0.25rem;
+}
+
+.note-thumb {
+  display: block;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-top: 0.5rem;
+  cursor: zoom-in;
+}
+.note-thumb img, .note-thumb-img {
+  max-width: 220px;
+  max-height: 160px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(10, 20, 15, 0.82);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.lightbox-inner {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1rem;
+  max-width: min(920px, 96vw);
+  max-height: 92vh;
+  overflow: auto;
+}
+.lightbox-inner img { max-width: 100%; height: auto; display: block; border-radius: 8px; }
+
+.tab-nav .badge { vertical-align: middle; }

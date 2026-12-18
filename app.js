@@ -26,8 +26,10 @@ const STRINGS = {
     tabs: {
       today: "Today",
       alerts: "CR alerts",
+      notices: "Special notices",
       deadlines: "Deadlines",
       notes: "Notes",
+      forum: "Discussion",
       teachers: "Teachers",
       panel: "CR panel",
     },
@@ -53,6 +55,7 @@ const STRINGS = {
     },
     deadlineTypes: {
       assignment: "Assignment",
+      lab: "Lab report",
       quiz: "Quiz",
       exam: "Exam",
       presentation: "Presentation",
@@ -157,6 +160,78 @@ const STRINGS = {
       "and demo data will not come back.",
     confirmClearDemo: "Clear all demo data now?",
     demoCleared: "Demo data cleared. This board now shows only real entries.",
+    // Routine PDF, special notices, forum, student login, note pictures
+    tomorrowSpecial: "Tomorrow / special notice",
+    noSpecial: "No special notice for tomorrow or later yet.",
+    specialFor: "For",
+    unread: "unread",
+    markAllRead: "Mark all as read",
+    notificationsNote:
+      "These are in-app notifications in this browser. True push notifications to every student's phone need a backend server.",
+    manageNotices: "Tomorrow / special notices",
+    addNotice: "Post a special notice",
+    noticeDateHelp: "Defaults to tomorrow. It appears as a banner and in the notifications list.",
+    routinePdf: "Import routine from university PDF",
+    routinePdfHelp:
+      "Upload the routine PDF once. The app reads the text in this browser and shows an editable review table — check every row, set each classroom, then save. Saving updates this section's weekly routine and the board then shows each day automatically.",
+    pdfFile: "Routine PDF file",
+    readPdf: "Read PDF",
+    pdfReading: "Reading the PDF…",
+    pdfNoFile: "Choose a routine PDF first.",
+    pdfParseFailed:
+      "No routine rows could be read from this PDF. It may be a scanned image. Add the rows manually in the review table below, or enter classes one by one.",
+    pdfRowsFound: "routine rows found. Please review and correct them before saving.",
+    reviewRoutine: "Review imported routine",
+    replaceRoutine: "Replace this section's current routine",
+    addRow: "Add a row",
+    removeRow: "Remove",
+    saveRoutine: "Save routine",
+    routineSaved: "Routine saved. The board now shows each day automatically.",
+    routinePdfRecord: "Last routine PDF",
+    roomHelp: "Classrooms are not fixed, so the CR sets the room for each class.",
+    quickRoom: "Set today's room",
+    roomUpdated: "Room updated for today.",
+    roomTba: "Room to be announced by the CR",
+    forumTitle: "Section discussion forum",
+    forumIntro:
+      "Log in with your university ID, select your section, and chat with your section. In this static GitHub copy messages are stored only in this browser, so they are not shared across devices yet — the shared forum needs the backend version.",
+    studentLogin: "Student login",
+    studentRegister: "Create student account",
+    universityId: "University ID",
+    yourName: "Your name",
+    appPassword: "App password",
+    neverMyUu:
+      "Use a separate password for this app only. Never use your My UU password here.",
+    createAccount: "Create account",
+    studentLoginButton: "Log in",
+    logout: "Log out",
+    loggedInAs: "Logged in as",
+    idExists: "An account with this university ID already exists. Please log in.",
+    idInvalid: "Enter a valid university ID (letters, numbers and hyphens).",
+    wrongStudentLogin: "Wrong university ID or password.",
+    accountCreated: "Student account created. Welcome to your section forum.",
+    writeMessage: "Write a message",
+    postMessage: "Post",
+    reply: "Reply",
+    replyingTo: "Replying to",
+    cancelReply: "Cancel reply",
+    noMessages: "No messages in this section forum yet. Start the discussion!",
+    pinned: "Pinned",
+    pin: "Pin",
+    unpin: "Unpin",
+    crBadge: "CR",
+    forumModeration: "As CR you can pin or delete forum messages here.",
+    notePicture: "Class note picture (optional)",
+    notePictureHelp:
+      "For students who missed the class: upload a photo of the class notes. The picture is resized in this browser before saving.",
+    viewPicture: "View picture",
+    downloadPicture: "Download picture",
+    close: "Close",
+    removePicture: "Remove current picture",
+    imageTooLarge: "That picture is too large to store in this browser. Please choose a smaller image.",
+    imageInvalid: "Please choose an image file.",
+    storageFull: "Browser storage is full. Delete some note pictures or old entries and try again.",
+    classDate: "Class date",
     emptyList: "Nothing here yet.",
   },
   bn: {
@@ -176,8 +251,10 @@ const STRINGS = {
     tabs: {
       today: "আজকে",
       alerts: "সিআর সতর্কবার্তা",
+      notices: "বিশেষ বিজ্ঞপ্তি",
       deadlines: "সময়সীমা",
       notes: "নোট",
+      forum: "আলোচনা",
       teachers: "শিক্ষক",
       panel: "সিআর প্যানেল",
     },
@@ -203,6 +280,7 @@ const STRINGS = {
     },
     deadlineTypes: {
       assignment: "অ্যাসাইনমেন্ট",
+      lab: "ল্যাব রিপোর্ট",
       quiz: "কুইজ",
       exam: "পরীক্ষা",
       presentation: "উপস্থাপনা",
@@ -305,6 +383,77 @@ const STRINGS = {
       "এবং ডেমো তথ্য আর ফিরে আসবে না।",
     confirmClearDemo: "এখনই সব ডেমো তথ্য মুছে ফেলবেন?",
     demoCleared: "ডেমো তথ্য মুছে ফেলা হয়েছে। এই বোর্ডে এখন শুধু আসল তথ্য দেখা যাবে।",
+    tomorrowSpecial: "আগামীকাল / বিশেষ বিজ্ঞপ্তি",
+    noSpecial: "আগামীকাল বা পরের জন্য এখনো কোনো বিশেষ বিজ্ঞপ্তি নেই।",
+    specialFor: "তারিখ",
+    unread: "অপঠিত",
+    markAllRead: "সব পঠিত হিসেবে চিহ্নিত করুন",
+    notificationsNote:
+      "এগুলো এই ব্রাউজারের ভেতরের বিজ্ঞপ্তি। সব শিক্ষার্থীর ফোনে সত্যিকারের পুশ বিজ্ঞপ্তি পাঠাতে ব্যাকএন্ড সার্ভার প্রয়োজন।",
+    manageNotices: "আগামীকাল / বিশেষ বিজ্ঞপ্তি",
+    addNotice: "বিশেষ বিজ্ঞপ্তি প্রকাশ করুন",
+    noticeDateHelp: "তারিখ হিসেবে আগামীকাল ধরা হয়েছে। এটি ব্যানার ও বিজ্ঞপ্তির তালিকায় দেখা যাবে।",
+    routinePdf: "বিশ্ববিদ্যালয়ের PDF থেকে রুটিন যোগ করুন",
+    routinePdfHelp:
+      "রুটিনের PDF একবার আপলোড করুন। অ্যাপটি এই ব্রাউজারেই লেখা পড়ে সম্পাদনাযোগ্য যাচাইয়ের টেবিল দেখাবে — প্রতিটি সারি দেখে ঠিক করুন, প্রতিটি ক্লাসের কক্ষ নির্ধারণ করুন, তারপর সংরক্ষণ করুন। সংরক্ষণ করলে এই সেকশনের সাপ্তাহিক রুটিন হালনাগাদ হবে এবং বোর্ডে প্রতিদিনের রুটিন নিজে থেকেই দেখা যাবে।",
+    pdfFile: "রুটিনের PDF ফাইল",
+    readPdf: "PDF পড়ুন",
+    pdfReading: "PDF পড়া হচ্ছে…",
+    pdfNoFile: "প্রথমে রুটিনের একটি PDF বেছে নিন।",
+    pdfParseFailed:
+      "এই PDF থেকে রুটিনের কোনো সারি পড়া যায়নি। এটি স্ক্যান করা ছবি হতে পারে। নিচের যাচাইয়ের টেবিলে নিজে সারি যোগ করুন, অথবা একে একে ক্লাস যোগ করুন।",
+    pdfRowsFound: "টি রুটিনের সারি পাওয়া গেছে। সংরক্ষণের আগে দেখে ঠিক করে নিন।",
+    reviewRoutine: "যোগ করা রুটিন যাচাই করুন",
+    replaceRoutine: "এই সেকশনের বর্তমান রুটিন বদলে ফেলুন",
+    addRow: "সারি যোগ করুন",
+    removeRow: "সরান",
+    saveRoutine: "রুটিন সংরক্ষণ করুন",
+    routineSaved: "রুটিন সংরক্ষিত হয়েছে। বোর্ডে এখন প্রতিদিনের রুটিন নিজে থেকেই দেখা যাবে।",
+    routinePdfRecord: "সর্বশেষ রুটিন PDF",
+    roomHelp: "ক্লাসের কক্ষ নির্দিষ্ট নয়, তাই প্রতিটি ক্লাসের কক্ষ সিআর নির্ধারণ করবেন।",
+    quickRoom: "আজকের কক্ষ নির্ধারণ করুন",
+    roomUpdated: "আজকের জন্য কক্ষ হালনাগাদ হয়েছে।",
+    roomTba: "কক্ষ সিআর জানিয়ে দেবেন",
+    forumTitle: "সেকশনের আলোচনা ফোরাম",
+    forumIntro:
+      "বিশ্ববিদ্যালয়ের আইডি দিয়ে লগইন করুন, নিজের সেকশন বেছে নিন এবং সেকশনের সবার সঙ্গে আলোচনা করুন। এই স্থির GitHub সংস্করণে বার্তা শুধু এই ব্রাউজারেই থাকে, তাই এখনো বিভিন্ন ডিভাইসে ভাগ হয় না — সবার জন্য একই ফোরামের জন্য ব্যাকএন্ড সংস্করণ প্রয়োজন।",
+    studentLogin: "শিক্ষার্থী লগইন",
+    studentRegister: "শিক্ষার্থীর অ্যাকাউন্ট তৈরি করুন",
+    universityId: "বিশ্ববিদ্যালয়ের আইডি",
+    yourName: "আপনার নাম",
+    appPassword: "অ্যাপের পাসওয়ার্ড",
+    neverMyUu:
+      "শুধু এই অ্যাপের জন্য আলাদা পাসওয়ার্ড ব্যবহার করুন। এখানে কখনোই My UU-এর পাসওয়ার্ড ব্যবহার করবেন না।",
+    createAccount: "অ্যাকাউন্ট তৈরি করুন",
+    studentLoginButton: "লগইন করুন",
+    logout: "লগআউট করুন",
+    loggedInAs: "লগইন করেছেন",
+    idExists: "এই বিশ্ববিদ্যালয় আইডি দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।",
+    idInvalid: "সঠিক বিশ্ববিদ্যালয় আইডি দিন (অক্ষর, সংখ্যা ও হাইফেন)।",
+    wrongStudentLogin: "ভুল বিশ্ববিদ্যালয় আইডি অথবা পাসওয়ার্ড।",
+    accountCreated: "শিক্ষার্থীর অ্যাকাউন্ট তৈরি হয়েছে। আপনার সেকশনের ফোরামে স্বাগতম।",
+    writeMessage: "বার্তা লিখুন",
+    postMessage: "প্রকাশ করুন",
+    reply: "উত্তর দিন",
+    replyingTo: "উত্তর দিচ্ছেন",
+    cancelReply: "উত্তর বাতিল করুন",
+    noMessages: "এই সেকশনের ফোরামে এখনো কোনো বার্তা নেই। আলোচনা শুরু করুন!",
+    pinned: "পিন করা",
+    pin: "পিন করুন",
+    unpin: "পিন সরান",
+    crBadge: "সিআর",
+    forumModeration: "সিআর হিসেবে আপনি এখানে ফোরামের বার্তা পিন বা মুছে ফেলতে পারবেন।",
+    notePicture: "ক্লাস নোটের ছবি (ঐচ্ছিক)",
+    notePictureHelp:
+      "যারা ক্লাসে আসতে পারেননি তাদের জন্য ক্লাস নোটের ছবি আপলোড করুন। সংরক্ষণের আগে ছবিটি এই ব্রাউজারেই ছোট করা হবে।",
+    viewPicture: "ছবি দেখুন",
+    downloadPicture: "ছবি ডাউনলোড করুন",
+    close: "বন্ধ করুন",
+    removePicture: "বর্তমান ছবি সরান",
+    imageTooLarge: "এই ছবিটি এই ব্রাউজারে সংরক্ষণের জন্য খুব বড়। ছোট একটি ছবি বেছে নিন।",
+    imageInvalid: "অনুগ্রহ করে একটি ছবির ফাইল বেছে নিন।",
+    storageFull: "ব্রাউজারের সংরক্ষণ পূর্ণ হয়ে গেছে। কিছু নোটের ছবি বা পুরোনো তথ্য মুছে আবার চেষ্টা করুন।",
+    classDate: "ক্লাসের তারিখ",
     emptyList: "এখানে এখনো কিছু নেই।",
   },
 };
@@ -324,12 +473,19 @@ const DATA_KEY = "uu-classbondhu-data-v1";
 const LANG_KEY = "uu-classbondhu-lang-v1";
 const AUTH_KEY = "uu-classbondhu-auth-v1";
 const SESSION_KEY = "uu-classbondhu-cr-unlocked";
+const STUDENT_SESSION_KEY = "uu-classbondhu-student-id";
+const READ_NOTICES_KEY = "uu-classbondhu-read-notices-v1";
+const MAX_NOTE_IMAGE_CHARS = 750000; // ~0.75 MB data URL guard for localStorage
 
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "bn"; // Bangla default
 let view = "today";
 let flash = null; // { kind: "success" | "error", text }
 let searchQuery = "";
-const editing = { classes: null, alerts: null, deadlines: null, resources: null, teachers: null };
+const editing = { classes: null, alerts: null, deadlines: null, resources: null, teachers: null, notices: null };
+let pdfReviewRows = null; // editable rows parsed from an uploaded routine PDF
+let pdfFileMeta = null; // { name } of the PDF being reviewed
+let replyToId = null;
+let lightboxResourceId = null;
 
 function uid() {
   if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -391,6 +547,8 @@ function seedDemoData() {
     deadlines: [
       { id: uid(), sectionId, type: "assignment", course: "CSE 315", due: daysFromNow(2), done: false, demo: true,
         titleEn: "Database design assignment", titleBn: "ডেটাবেস নকশার অ্যাসাইনমেন্ট" },
+      { id: uid(), sectionId, type: "lab", course: "CSE 316", due: daysFromNow(3), done: false, demo: true,
+        titleEn: "Database lab report", titleBn: "ডেটাবেস ল্যাব রিপোর্ট" },
       { id: uid(), sectionId, type: "quiz", course: "CSE 317", due: daysFromNow(4), done: false, demo: true,
         titleEn: "Quiz on routing protocols", titleBn: "রাউটিং প্রোটোকলের উপর কুইজ" },
       { id: uid(), sectionId, type: "presentation", course: "CSE 319", due: daysFromNow(7), done: false, demo: true,
@@ -408,6 +566,20 @@ function seedDemoData() {
       { id: uid(), sectionId, type: "note", course: "CSE 315", link: "", demo: true,
         titleEn: "Normalization explained with examples", titleBn: "উদাহরণসহ নরমালাইজেশন ব্যাখ্যা" },
     ],
+    notices: [
+      { id: uid(), sectionId, date: daysFromNow(1), demo: true, createdAt: Date.now(),
+        titleEn: "Special: bring lab report draft tomorrow",
+        titleBn: "বিশেষ: আগামীকাল ল্যাব রিপোর্টের খসড়া আনুন",
+        bodyEn: "Tomorrow the teacher will check the draft of the database lab report in class.",
+        bodyBn: "আগামীকাল শিক্ষক ক্লাসে ডেটাবেস ল্যাব রিপোর্টের খসড়া দেখবেন।" },
+    ],
+    forumMessages: [
+      { id: uid(), sectionId, authorName: "Demo Student", authorId: "DEMO-001", demo: true,
+        body: "Assalamu alaikum everyone. Does anyone have today's class note?",
+        bodyBn: "আসসালামু আলাইকুম সবাইকে। আজকের ক্লাস নোট কারো কাছে আছে কি?",
+        parentId: null, pinned: false, createdAt: Date.now() - 3600000 },
+    ],
+    students: [],
     teachers: [
       { id: uid(), sectionId, day: 0, start: "12:30", end: "13:30", room: "712", demo: true,
         nameEn: "Dr. Farhana Rahman", nameBn: "ড. ফারহানা রহমান",
@@ -427,7 +599,7 @@ function loadData() {
     const raw = localStorage.getItem(DATA_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.sections)) return parsed;
+      if (parsed && Array.isArray(parsed.sections)) return normalizeData(parsed);
     }
   } catch (err) { /* fall through to seed */ }
   const seeded = seedDemoData();
@@ -437,8 +609,21 @@ function loadData() {
 
 let data = loadData();
 
+function normalizeData(parsed) {
+  ["sections", "classes", "alerts", "deadlines", "resources", "teachers",
+   "notices", "forumMessages", "students"].forEach((key) => {
+    if (!Array.isArray(parsed[key])) parsed[key] = [];
+  });
+  return parsed;
+}
+
 function saveData() {
-  localStorage.setItem(DATA_KEY, JSON.stringify(data));
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(data));
+    return true;
+  } catch (err) {
+    return false;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -521,17 +706,465 @@ function daysUntil(iso) {
   return Math.round((due - today) / 86400000);
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Rooms, special notices, student accounts                            */
+/* ------------------------------------------------------------------ */
+
+/* Rooms are not fixed: the CR sets a base room in the routine and can
+   override it for today only from the board. */
+function effectiveRoom(cls, date) {
+  const today = localISODate(date || new Date());
+  if (cls.roomOverride && cls.roomOverride.date === today && cls.roomOverride.room) {
+    return cls.roomOverride.room;
+  }
+  return cls.room || "";
+}
+
+function sortedNotices() {
+  return itemsFor("notices").slice().sort((a, b) =>
+    a.date.localeCompare(b.date) || (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+function readNoticeIds() {
+  try {
+    const raw = localStorage.getItem(READ_NOTICES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) { return []; }
+}
+
+function unreadNotices() {
+  const read = readNoticeIds();
+  const today = localISODate(new Date());
+  return sortedNotices().filter((n) => n.date >= today && !read.includes(n.id));
+}
+
+function markNoticesRead(ids) {
+  const merged = Array.from(new Set(readNoticeIds().concat(ids)));
+  try { localStorage.setItem(READ_NOTICES_KEY, JSON.stringify(merged)); } catch (err) { /* ignore */ }
+}
+
+function tomorrowNotice() {
+  const tomorrow = daysFromNow(1);
+  const upcoming = sortedNotices().filter((n) => n.date >= localISODate(new Date()));
+  return upcoming.find((n) => n.date === tomorrow) || upcoming[0] || null;
+}
+
+function noticeItemHtml(notice, unread) {
+  return '<li class="list-item"><div class="grow">' +
+    '<div class="title">' + esc(pick(notice, "title")) +
+    (unread ? ' <span class="badge badge-room">' + esc(t("unread")) + "</span>" : "") + "</div>" +
+    (pick(notice, "body") ? "<div>" + esc(pick(notice, "body")) + "</div>" : "") +
+    '<div class="meta">' + esc(t("specialFor")) + ": " + esc(fmtDate(notice.date)) +
+    "</div></div></li>";
+}
+
+function viewNotices() {
+  if (!currentSection()) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
+  const notices = sortedNotices();
+  const unread = unreadNotices();
+  const unreadIds = unread.map((n) => n.id);
+  return '<div class="card"><div class="toolbar"><h2 style="margin:0">' +
+    esc(t("tomorrowSpecial")) + "</h2>" +
+    (unread.length
+      ? '<span class="badge badge-room">' + esc(num(unread.length)) + " " + esc(t("unread")) +
+        '</span><span class="spacer"></span>' +
+        '<button type="button" class="btn btn-secondary btn-small" data-action="mark-notices-read">' +
+        esc(t("markAllRead")) + "</button>"
+      : "") +
+    "</div>" +
+    (notices.length
+      ? '<ul class="list">' + notices.map((n) => noticeItemHtml(n, unreadIds.includes(n.id))).join("") + "</ul>"
+      : '<div class="empty">' + esc(t("noSpecial")) + "</div>") +
+    '<p class="meta">' + esc(t("notificationsNote")) + "</p></div>";
+}
+
+function currentStudent() {
+  const id = sessionStorage.getItem(STUDENT_SESSION_KEY);
+  if (!id) return null;
+  return data.students.find((st) => st.universityId === id) || null;
+}
+
+function normalizeUniversityId(value) {
+  return String(value || "").trim().toUpperCase();
+}
+
+function validUniversityId(value) {
+  return /^[A-Z0-9][A-Z0-9-]{2,31}$/.test(normalizeUniversityId(value));
+}
+
+async function hashWithSalt(salt, password) {
+  return hashPassword(salt, password);
+}
+
+function fmtDateTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleString(lang === "bn" ? "bn-BD" : "en-GB",
+    { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+
+function forumMessagesForSection() {
+  return itemsFor("forumMessages").slice().sort((a, b) =>
+    (b.pinned - a.pinned) || (a.createdAt - b.createdAt));
+}
+
+function viewForum() {
+  const sec = currentSection();
+  if (!sec) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
+  const student = currentStudent();
+  let html = '<div class="card"><h2>' + esc(t("forumTitle")) + " · " + esc(sectionLabel(sec)) +
+    "</h2><p>" + esc(t("forumIntro")) + "</p>";
+
+  if (!student) {
+    html += '<div class="notice notice-security">' + esc(t("neverMyUu")) + "</div>" +
+      '<div class="grid grid-2"><div><h3>' + esc(t("studentLogin")) + "</h3>" +
+      '<form id="studentLoginForm">' +
+      fieldHtml("slId", t("universityId"), textInput("slId", "universityId", "", 'required maxlength="32" autocomplete="username"')) +
+      fieldHtml("slPassword", t("appPassword"),
+        '<input id="slPassword" name="password" type="password" required autocomplete="current-password">') +
+      '<button type="submit" class="btn">' + esc(t("studentLoginButton")) + "</button></form></div>" +
+      "<div><h3>" + esc(t("studentRegister")) + "</h3>" +
+      '<form id="studentRegisterForm">' +
+      fieldHtml("srName", t("yourName"), textInput("srName", "name", "", 'required maxlength="80" autocomplete="name"')) +
+      fieldHtml("srId", t("universityId"), textInput("srId", "universityId", "", 'required maxlength="32" autocomplete="username"')) +
+      fieldHtml("srPassword", t("appPassword"),
+        '<input id="srPassword" name="password" type="password" required minlength="6" autocomplete="new-password">') +
+      fieldHtml("srConfirm", t("confirmPassword"),
+        '<input id="srConfirm" name="confirm" type="password" required minlength="6" autocomplete="new-password">') +
+      '<button type="submit" class="btn">' + esc(t("createAccount")) + "</button></form></div></div></div>";
+    return html;
+  }
+
+  const messages = forumMessagesForSection();
+  const byId = {};
+  messages.forEach((m) => { byId[m.id] = m; });
+  const replyTarget = replyToId ? byId[replyToId] : null;
+  html += '<div class="toolbar"><span class="meta">' + esc(t("loggedInAs")) + ": <strong>" +
+    esc(student.name) + "</strong> (" + esc(num(student.universityId)) + ")</span>" +
+    '<span class="spacer"></span>' +
+    '<button type="button" class="btn btn-secondary btn-small" data-action="student-logout">' +
+    esc(t("logout")) + "</button></div>";
+  if (isUnlocked()) html += '<p class="meta">' + esc(t("forumModeration")) + "</p>";
+
+  html += messages.length
+    ? '<ul class="list forum-list">' + messages.map((m) => {
+        const parent = m.parentId ? byId[m.parentId] : null;
+        const body = lang === "bn" && m.bodyBn ? m.bodyBn : m.body;
+        const canDelete = isUnlocked() || m.authorId === student.universityId;
+        return '<li class="list-item forum-message' + (m.parentId ? " is-reply" : "") +
+          '"><div class="grow">' +
+          '<div class="meta"><strong>' + esc(m.authorName) + "</strong> · " +
+          esc(num(m.authorId)) + " · " + esc(fmtDateTime(m.createdAt)) +
+          (m.pinned ? ' <span class="badge badge-type">📌 ' + esc(t("pinned")) + "</span>" : "") +
+          "</div>" +
+          (parent
+            ? '<div class="quote">' + esc(parent.authorName) + ": " +
+              esc((lang === "bn" && parent.bodyBn ? parent.bodyBn : parent.body).slice(0, 120)) + "</div>"
+            : "") +
+          "<div>" + esc(body) + "</div>" +
+          '<div class="row-actions forum-actions">' +
+          '<button type="button" class="btn btn-secondary btn-small" data-action="forum-reply" data-id="' +
+          esc(m.id) + '">' + esc(t("reply")) + "</button>" +
+          (isUnlocked()
+            ? '<button type="button" class="btn btn-secondary btn-small" data-action="forum-pin" data-id="' +
+              esc(m.id) + '">' + esc(m.pinned ? t("unpin") : t("pin")) + "</button>"
+            : "") +
+          (canDelete
+            ? '<button type="button" class="btn btn-danger btn-small" data-action="forum-delete" data-id="' +
+              esc(m.id) + '">' + esc(t("delete")) + "</button>"
+            : "") +
+          "</div></div></li>";
+      }).join("") + "</ul>"
+    : '<div class="empty">' + esc(t("noMessages")) + "</div>";
+
+  html += (replyTarget
+      ? '<div class="notice notice-security">' + esc(t("replyingTo")) + " " +
+        esc(replyTarget.authorName) + ': “' +
+        esc((lang === "bn" && replyTarget.bodyBn ? replyTarget.bodyBn : replyTarget.body).slice(0, 120)) +
+        '” <button type="button" class="btn btn-secondary btn-small" data-action="forum-cancel-reply">' +
+        esc(t("cancelReply")) + "</button></div>"
+      : "") +
+    '<form id="forumPostForm"><div class="field"><label for="forumBody">' +
+    esc(t("writeMessage")) + '</label><textarea id="forumBody" name="body" required maxlength="1000"></textarea></div>' +
+    '<button type="submit" class="btn">' + esc(t("postMessage")) + "</button></form></div>";
+  return html;
+}
+
+/* ------------------------------------------------------------------ */
+/* Routine PDF import (dependency-free, best effort)                   */
+/*                                                                     */
+/* Reads text-showing operators from PDF content streams, inflating    */
+/* FlateDecode streams with DecompressionStream when available.        */
+/* Scanned/image PDFs yield no text; the CR then uses the editable     */
+/* review table manually. No external library or CDN is used.          */
+/* ------------------------------------------------------------------ */
+
+function decodePdfString(raw) {
+  let out = "";
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === "\\" && i + 1 < raw.length) {
+      const next = raw[++i];
+      if (next === "n") out += "\n";
+      else if (next === "r") out += "\r";
+      else if (next === "t") out += "\t";
+      else if (next >= "0" && next <= "7") {
+        let oct = next;
+        while (oct.length < 3 && raw[i + 1] >= "0" && raw[i + 1] <= "7") oct += raw[++i];
+        out += String.fromCharCode(parseInt(oct, 8));
+      } else out += next;
+    } else out += ch;
+  }
+  return out;
+}
+
+function decodePdfHex(hex) {
+  const clean = hex.replace(/\s+/g, "");
+  const bytes = [];
+  for (let i = 0; i + 1 < clean.length; i += 2) bytes.push(parseInt(clean.substr(i, 2), 16));
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    let out = "";
+    for (let i = 2; i + 1 < bytes.length; i += 2) out += String.fromCharCode((bytes[i] << 8) | bytes[i + 1]);
+    return out;
+  }
+  return bytes.map((b) => String.fromCharCode(b)).join("");
+}
+
+function extractTextFromContentStream(content) {
+  const pieces = [];
+  const tokenRe = /\((?:\\.|[^\\()])*\)\s*Tj|\[(?:[^\]]|\](?!\s*TJ))*\]\s*TJ|<([0-9A-Fa-f\s]+)>\s*Tj|T\*|[-0-9.]+\s+[-0-9.]+\s+T[dD]/g;
+  let match;
+  while ((match = tokenRe.exec(content)) !== null) {
+    const token = match[0];
+    if (token.endsWith("Tj") && token.startsWith("(")) {
+      pieces.push(decodePdfString(token.slice(1, token.lastIndexOf(")"))));
+      pieces.push("\n");
+    } else if (token.endsWith("TJ")) {
+      const inner = token.slice(1, token.lastIndexOf("]"));
+      const parts = [];
+      const partRe = /\((?:\\.|[^\\()])*\)|<([0-9A-Fa-f\s]+)>|(-?\d+(?:\.\d+)?)/g;
+      let part;
+      while ((part = partRe.exec(inner)) !== null) {
+        if (part[0].startsWith("(")) parts.push(decodePdfString(part[0].slice(1, -1)));
+        else if (part[1]) parts.push(decodePdfHex(part[1]));
+        else if (part[2] && Number(part[2]) < -120) parts.push(" ");
+      }
+      pieces.push(parts.join(""));
+      pieces.push("\n");
+    } else if (match[1]) {
+      pieces.push(decodePdfHex(match[1]));
+      pieces.push("\n");
+    } else {
+      pieces.push("\n");
+    }
+  }
+  return pieces.join("");
+}
+
+async function inflatePdfStream(bytes) {
+  if (typeof DecompressionStream === "undefined") return null;
+  for (const format of ["deflate", "deflate-raw"]) {
+    try {
+      const stream = new Blob([bytes]).stream()
+        .pipeThrough(new DecompressionStream(format));
+      const buffer = await new Response(stream).arrayBuffer();
+      return new Uint8Array(buffer);
+    } catch (err) { /* try next format */ }
+  }
+  return null;
+}
+
+function bytesToLatin1(bytes) {
+  let out = "";
+  const chunk = 8192;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return out;
+}
+
+async function extractPdfText(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const raw = bytesToLatin1(bytes);
+  const texts = [];
+  const streamRe = /stream\r?\n/g;
+  let match;
+  while ((match = streamRe.exec(raw)) !== null) {
+    const start = match.index + match[0].length;
+    const end = raw.indexOf("endstream", start);
+    if (end === -1) break;
+    let slice = bytes.subarray(start, end);
+    // Trim trailing newline before endstream.
+    while (slice.length && (slice[slice.length - 1] === 10 || slice[slice.length - 1] === 13)) {
+      slice = slice.subarray(0, slice.length - 1);
+    }
+    const inflated = await inflatePdfStream(slice);
+    const content = bytesToLatin1(inflated || slice);
+    if (content.includes("Tj") || content.includes("TJ")) {
+      texts.push(extractTextFromContentStream(content));
+    }
+    streamRe.lastIndex = end + 9;
+  }
+  return texts.join("\n");
+}
+
+const DAY_ALIASES = [
+  [0, ["sunday", "sun", "রবিবার"]],
+  [1, ["monday", "mon", "সোমবার"]],
+  [2, ["tuesday", "tue", "tues", "মঙ্গলবার"]],
+  [3, ["wednesday", "wed", "বুধবার"]],
+  [4, ["thursday", "thu", "thur", "thurs", "বৃহস্পতিবার"]],
+  [5, ["friday", "fri", "শুক্রবার"]],
+  [6, ["saturday", "sat", "শনিবার"]],
+];
+
+function findDayInText(text) {
+  const lower = " " + String(text).toLowerCase() + " ";
+  for (const [day, aliases] of DAY_ALIASES) {
+    for (const alias of aliases) {
+      if (lower.includes(" " + alias + " ") || lower.includes(" " + alias + ":") ||
+          lower.includes(" " + alias + ",") || lower.includes(alias)) {
+        if (alias.length > 3 || new RegExp("\\b" + alias + "\\b").test(lower)) return day;
+      }
+    }
+  }
+  return null;
+}
+
+function normalizePdfTime(value) {
+  const m = String(value).trim().match(/^(\d{1,2})[:.](\d{2})\s*(am|pm)?$/i);
+  if (!m) return "";
+  let hour = Number(m[1]);
+  const minute = m[2];
+  const suffix = (m[3] || "").toLowerCase();
+  if (suffix === "pm" && hour < 12) hour += 12;
+  if (suffix === "am" && hour === 12) hour = 0;
+  if (!suffix && hour >= 1 && hour <= 6) hour += 12; // class routines: 1:00 means 13:00
+  return String(hour).padStart(2, "0") + ":" + minute;
+}
+
+/* Best-effort routine parser: one row per course code, inheriting the
+   most recently seen day and time range. The CR reviews every row. */
+function parseRoutineText(text) {
+  const rows = [];
+  let currentDay = null;
+  let currentStart = "";
+  let currentEnd = "";
+  const timeRangeRe = /(\d{1,2}[:.]\d{2}\s*(?:am|pm)?)\s*(?:-|–|—|to)\s*(\d{1,2}[:.]\d{2}\s*(?:am|pm)?)/i;
+  const codeRe = /\b([A-Za-z]{2,4})\s*-?\s*(\d{3,4}[A-Za-z]?)\b/g;
+
+  String(text || "").split(/\r?\n/).forEach((rawLine) => {
+    const line = rawLine.replace(/\s+/g, " ").trim();
+    if (!line) return;
+    const day = findDayInText(line);
+    if (day !== null) currentDay = day;
+    const timeMatch = line.match(timeRangeRe);
+    if (timeMatch) {
+      currentStart = normalizePdfTime(timeMatch[1]);
+      currentEnd = normalizePdfTime(timeMatch[2]);
+    }
+    let codeMatch;
+    codeRe.lastIndex = 0;
+    let foundInLine = false;
+    while ((codeMatch = codeRe.exec(line)) !== null) {
+      // Skip room-like or year-like matches without a plausible course prefix.
+      const prefix = codeMatch[1].toUpperCase();
+      if (["ROOM", "TIME", "DATE", "YEAR"].includes(prefix)) continue;
+      foundInLine = true;
+      const code = prefix + " " + codeMatch[2].toUpperCase();
+      let rest = line.slice(codeMatch.index + codeMatch[0].length);
+      let room = "";
+      const roomMatch = rest.match(/\b(?:room|rm|lab)\s*[:#-]?\s*([A-Za-z0-9-]{1,12})/i) ||
+        line.match(/\b(?:room|rm)\s*[:#-]?\s*([A-Za-z0-9-]{1,12})/i);
+      if (roomMatch) {
+        room = (/lab/i.test(roomMatch[0]) && !/^\d/.test(roomMatch[1]) ? "Lab " : "") + roomMatch[1];
+        rest = rest.replace(roomMatch[0], " ");
+      }
+      rest = rest.replace(timeRangeRe, " ").replace(/\s+/g, " ").trim();
+      let teacher = "";
+      const teacherMatch = rest.match(/\b((?:Dr|Mr|Ms|Mrs|Prof)\.?\s+[A-Za-z][A-Za-z .'-]{2,60})$/);
+      if (teacherMatch) {
+        teacher = teacherMatch[1].trim();
+        rest = rest.slice(0, teacherMatch.index).trim();
+      }
+      rows.push({
+        day: currentDay != null ? currentDay : 0,
+        start: currentStart || "09:00",
+        end: currentEnd || "10:30",
+        code,
+        title: rest.replace(/^[-–—:|,]+/, "").trim(),
+        teacher,
+        room,
+      });
+    }
+    void foundInLine;
+  });
+  // De-duplicate identical rows (headers/footers repeat course codes).
+  const seen = new Set();
+  return rows.filter((row) => {
+    const key = [row.day, row.start, row.end, row.code, row.room].join("|");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/* Resize/compress a note picture before localStorage; size-guarded. */
+function processNoteImage(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || "")) { reject(new Error("invalid")); return; }
+    if (file.size > 12 * 1024 * 1024) { reject(new Error("too-large")); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let maxDim = 1400;
+      let quality = 0.78;
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL("image/jpeg", quality);
+        if (dataUrl.length <= MAX_NOTE_IMAGE_CHARS) { resolve(dataUrl); return; }
+        maxDim = Math.round(maxDim * 0.75);
+        quality = Math.max(0.45, quality - 0.12);
+      }
+      reject(new Error("too-large"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("invalid")); };
+    img.src = url;
+  });
+}
+
+function noteImageFits(dataUrl) {
+  return typeof dataUrl === "string" && dataUrl.length <= MAX_NOTE_IMAGE_CHARS;
+}
+
 /* ------------------------------------------------------------------ */
 /* Board views                                                         */
 /* ------------------------------------------------------------------ */
 
-function classItemHtml(cls, showDay) {
+function classItemHtml(cls, showDay, quickRoom) {
   const dayText = showDay ? DAY_NAMES[lang][cls.day] + " · " : "";
+  const room = effectiveRoom(cls);
+  const roomText = room ? " · " + esc(t("room")) + " " + esc(num(room))
+    : " · " + esc(t("roomTba"));
+  const quick = quickRoom && isUnlocked()
+    ? '<form class="quick-room" data-class-id="' + esc(cls.id) + '">' +
+      '<label class="sr-only" for="qr-' + esc(cls.id) + '">' + esc(t("quickRoom")) + "</label>" +
+      '<input id="qr-' + esc(cls.id) + '" name="room" value="' + esc(room) +
+      '" maxlength="24" placeholder="' + esc(t("room")) + '">' +
+      '<button type="submit" class="btn btn-secondary btn-small">' + esc(t("quickRoom")) +
+      "</button></form>"
+    : "";
   return '<li class="list-item">' +
     '<div class="time-chip">' + esc(fmtTime(cls.start)) + "<br>" + esc(fmtTime(cls.end)) + "</div>" +
     '<div class="grow"><div class="title">' + esc(num(cls.code)) + " — " + esc(pick(cls, "title")) + "</div>" +
-    '<div class="meta">' + esc(dayText) + esc(pick(cls, "teacher")) +
-    (cls.room ? " · " + esc(t("room")) + " " + esc(num(cls.room)) : "") + "</div></div></li>";
+    '<div class="meta">' + esc(dayText) + esc(pick(cls, "teacher")) + roomText + "</div>" +
+    quick + "</div></li>";
 }
 
 function nextClassInfo(now) {
@@ -594,7 +1227,7 @@ function viewToday() {
       " · " + esc(t("endsIn")) + " " + esc(fmtDuration((info.running.end - now) / 60000)) + "</div>" +
       '<div class="big">' + esc(num(cls.code)) + " — " + esc(pick(cls, "title")) + "</div>" +
       '<div class="meta">' + esc(fmtTime(cls.start)) + " – " + esc(fmtTime(cls.end)) +
-      (cls.room ? " · " + esc(t("room")) + " " + esc(num(cls.room)) : "") +
+      (effectiveRoom(cls) ? " · " + esc(t("room")) + " " + esc(num(effectiveRoom(cls))) : " · " + esc(t("roomTba"))) +
       " · " + esc(pick(cls, "teacher")) + "</div></div>";
   } else if (info.upcoming) {
     const cls = info.upcoming.cls;
@@ -604,7 +1237,7 @@ function viewToday() {
       " · " + esc(t("startsIn")) + " " + esc(fmtDuration((info.upcoming.start - now) / 60000)) + "</div>" +
       '<div class="big">' + esc(num(cls.code)) + " — " + esc(pick(cls, "title")) + "</div>" +
       '<div class="meta">' + esc(dayLabel) + esc(fmtTime(cls.start)) + " – " + esc(fmtTime(cls.end)) +
-      (cls.room ? " · " + esc(t("room")) + " " + esc(num(cls.room)) : "") +
+      (effectiveRoom(cls) ? " · " + esc(t("room")) + " " + esc(num(effectiveRoom(cls))) : " · " + esc(t("roomTba"))) +
       " · " + esc(pick(cls, "teacher")) + "</div></div>";
   } else {
     hero = '<div class="card empty">' + esc(t("noUpcoming")) + "</div>";
@@ -614,7 +1247,7 @@ function viewToday() {
     .filter((c) => c.day === now.getDay())
     .sort((a, b) => minutesOf(a.start) - minutesOf(b.start));
   const todayHtml = todays.length
-    ? '<ul class="list">' + todays.map((c) => classItemHtml(c, false)).join("") + "</ul>"
+    ? '<ul class="list">' + todays.map((c) => classItemHtml(c, false, true)).join("") + "</ul>"
     : '<div class="empty">' + esc(t("noClassToday")) + "</div>";
 
   const upcoming = sortedDeadlines().filter((d) => !d.done).slice(0, 3);
@@ -622,7 +1255,13 @@ function viewToday() {
     ? '<ul class="list">' + upcoming.map((d) => deadlineItemHtml(d, false)).join("") + "</ul>"
     : '<div class="empty">' + esc(t("noDeadlines")) + "</div>";
 
-  return hero +
+  const special = tomorrowNotice();
+  const specialHtml = special
+    ? '<div class="card special-card"><h2>🔔 ' + esc(t("tomorrowSpecial")) + "</h2>" +
+      '<ul class="list">' + noticeItemHtml(special, unreadNotices().some((n) => n.id === special.id)) +
+      "</ul></div>"
+    : "";
+  return hero + specialHtml +
     '<div class="grid grid-2">' +
     '<div class="card"><h2>' + esc(t("todayTitle")) + " · " +
     esc(now.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB",
@@ -692,12 +1331,26 @@ function notesListHtml() {
     '<li class="list-item"><div class="grow">' +
     '<div class="title">' + esc(pick(r, "title")) + "</div>" +
     '<div class="meta"><span class="badge badge-type">' +
-    esc(t("resourceTypes")[r.type] || r.type) + "</span> " + esc(num(r.course)) + "</div></div>" +
+    esc(t("resourceTypes")[r.type] || r.type) + "</span> " + esc(num(r.course)) +
+    (r.date ? " · " + esc(t("classDate")) + ": " + esc(fmtDate(r.date)) : "") + "</div>" +
+    (r.image
+      ? '<button type="button" class="note-thumb" data-action="view-note-image" data-id="' +
+        esc(r.id) + '" aria-label="' + esc(t("viewPicture")) + '">' +
+        '<img src="' + esc(r.image) + '" alt="' + esc(pick(r, "title")) + '"></button>'
+      : "") +
+    "</div>" +
+    '<div class="row-actions">' +
+    (r.image
+      ? '<button type="button" class="btn btn-secondary btn-small" data-action="view-note-image" data-id="' +
+        esc(r.id) + '">' + esc(t("viewPicture")) + "</button>" +
+        '<a class="btn btn-secondary btn-small" href="' + esc(r.image) +
+        '" download="class-note.jpg">' + esc(t("downloadPicture")) + "</a>"
+      : "") +
     (r.link
       ? '<a class="btn btn-secondary btn-small" href="' + esc(r.link) +
         '" target="_blank" rel="noopener noreferrer">' + esc(t("openLink")) + "</a>"
       : "") +
-    "</li>").join("") + "</ul>";
+    "</div></li>").join("") + "</ul>";
 }
 
 function viewNotes() {
@@ -706,7 +1359,22 @@ function viewNotes() {
     '<div class="search-box"><label for="notesSearch">' + esc(t("searchLabel")) + "</label>" +
     '<input id="notesSearch" type="search" value="' + esc(searchQuery) +
     '" placeholder="' + esc(t("searchPlaceholder")) + '"></div>' +
-    '<div id="notesResults">' + notesListHtml() + "</div></div>";
+    '<div id="notesResults">' + notesListHtml() + "</div></div>" + lightboxHtml();
+}
+
+function lightboxHtml() {
+  if (!lightboxResourceId) return "";
+  const r = data.resources.find((item) => item.id === lightboxResourceId);
+  if (!r || !r.image) return "";
+  return '<div class="lightbox" role="dialog" aria-modal="true" aria-label="' +
+    esc(pick(r, "title")) + '"><div class="lightbox-inner">' +
+    '<div class="toolbar"><strong>' + esc(pick(r, "title")) + "</strong>" +
+    '<span class="spacer"></span>' +
+    '<a class="btn btn-secondary btn-small" href="' + esc(r.image) +
+    '" download="class-note.jpg">' + esc(t("downloadPicture")) + "</a>" +
+    '<button type="button" class="btn btn-secondary btn-small" data-action="close-lightbox">' +
+    esc(t("close")) + "</button></div>" +
+    '<img src="' + esc(r.image) + '" alt="' + esc(pick(r, "title")) + '"></div></div>';
 }
 
 function viewTeachers() {
@@ -872,7 +1540,18 @@ function resourceFormHtml() {
     fieldHtml("rfCourse", t("courseCode"), textInput("rfCourse", "course", item.course, 'required maxlength="24" placeholder="CSE 317"')) +
     fieldHtml("rfType", t("type"),
       '<select id="rfType" name="type">' + typeOptions(t("resourceTypes"), item.type || "note") + "</select>") +
+    fieldHtml("rfDate", t("classDate"),
+      textInput("rfDate", "date", item.date || localISODate(new Date()), 'type="date"')) +
     fieldHtml("rfLink", t("link"), textInput("rfLink", "link", item.link, 'type="url" maxlength="500" placeholder="https://…"'), true) +
+    '<div class="field full"><label for="rfImage">' + esc(t("notePicture")) + "</label>" +
+    '<input id="rfImage" name="image" type="file" accept="image/*">' +
+    '<div class="meta">' + esc(t("notePictureHelp")) + "</div>" +
+    (item.image
+      ? '<img class="note-thumb-img" src="' + esc(item.image) + '" alt="">' +
+        '<label class="checkbox-row"><input type="checkbox" name="removeImage" value="1"> ' +
+        esc(t("removePicture")) + "</label>"
+      : "") +
+    "</div>" +
     "</div>" + formButtons("resources") + "</form>";
 }
 
@@ -886,6 +1565,55 @@ function teacherFormHtml() {
     fieldHtml("tfEnd", t("endTime"), textInput("tfEnd", "end", item.end || "13:30", 'type="time" required')) +
     fieldHtml("tfNote", t("note"), textInput("tfNote", "note", pick(item, "note"), 'maxlength="160"'), true) +
     "</div>" + formButtons("teachers") + "</form>";
+}
+
+
+function noticeFormHtml() {
+  const item = editingItem("notices") || {};
+  return '<form id="noticeForm"><div class="form-grid">' +
+    fieldHtml("nfDate", t("date"),
+      textInput("nfDate", "date", item.date || daysFromNow(1), 'type="date" required')) +
+    fieldHtml("nfTitle", t("title"), textInput("nfTitle", "title", pick(item, "title"), 'required maxlength="160"'), true) +
+    fieldHtml("nfBody", t("message"),
+      '<textarea id="nfBody" name="body" maxlength="600">' + esc(pick(item, "body")) + "</textarea>", true) +
+    "</div>" + formButtons("notices") + "</form>";
+}
+
+function pdfReviewHtml() {
+  if (!pdfReviewRows) return "";
+  const rows = pdfReviewRows.map((row, i) =>
+    '<div class="pdf-row" data-row="' + i + '">' +
+    '<label>' + esc(t("day")) + '<select name="day">' + dayOptions(row.day) + "</select></label>" +
+    '<label>' + esc(t("courseCode")) + '<input name="code" value="' + esc(row.code) + '" maxlength="24"></label>' +
+    '<label>' + esc(t("title")) + '<input name="title" value="' + esc(row.title) + '" maxlength="160"></label>' +
+    '<label>' + esc(t("teacher")) + '<input name="teacher" value="' + esc(row.teacher) + '" maxlength="120"></label>' +
+    '<label>' + esc(t("startTime")) + '<input name="start" type="time" value="' + esc(row.start) + '"></label>' +
+    '<label>' + esc(t("endTime")) + '<input name="end" type="time" value="' + esc(row.end) + '"></label>' +
+    '<label>' + esc(t("room")) + '<input name="room" value="' + esc(row.room) + '" maxlength="24"></label>' +
+    '<button type="button" class="btn btn-danger btn-small" data-action="pdf-remove-row" data-index="' +
+    i + '">' + esc(t("removeRow")) + "</button></div>").join("");
+  return '<form id="pdfReviewForm"><h3>' + esc(t("reviewRoutine")) + "</h3>" +
+    '<p class="meta">' + esc(t("roomHelp")) + "</p>" + rows +
+    '<div class="row-actions">' +
+    '<button type="button" class="btn btn-secondary" data-action="pdf-add-row">' +
+    esc(t("addRow")) + "</button></div>" +
+    '<label class="checkbox-row"><input type="checkbox" name="replace" value="1" checked> ' +
+    esc(t("replaceRoutine")) + "</label>" +
+    '<div class="row-actions"><button type="submit" class="btn">' +
+    esc(t("saveRoutine")) + "</button></div></form>";
+}
+
+function routinePdfHtml(sec) {
+  const record = sec && sec.routinePdfName
+    ? '<p class="meta">' + esc(t("routinePdfRecord")) + ": " + esc(sec.routinePdfName) +
+      (sec.routinePdfDate ? " · " + esc(fmtDate(sec.routinePdfDate)) : "") + "</p>"
+    : "";
+  return '<div class="panel-section card"><h2>' + esc(t("routinePdf")) + "</h2>" +
+    "<p>" + esc(t("routinePdfHelp")) + "</p>" + record +
+    '<form id="pdfImportForm"><div class="field"><label for="pdfFile">' +
+    esc(t("pdfFile")) + '</label><input id="pdfFile" name="pdf" type="file" accept="application/pdf,.pdf"></div>' +
+    '<button type="submit" class="btn">' + esc(t("readPdf")) + "</button></form>" +
+    pdfReviewHtml() + "</div>";
 }
 
 function lockedPanelHtml() {
@@ -931,6 +1659,16 @@ function viewPanel() {
     "</div>";
 
   if (!sec) return html + '<div class="card empty">' + esc(t("noSection")) + "</div>";
+
+  html += routinePdfHtml(sec);
+
+  html += '<div class="panel-section card"><h2>' + esc(t("manageNotices")) + "</h2>" +
+    "<p class=\"meta\">" + esc(t("noticeDateHelp")) + "</p>" +
+    "<h3>" + esc(t("addNotice")) + "</h3>" + noticeFormHtml() +
+    panelListHtml("notices", (n) => ({
+      title: pick(n, "title"),
+      meta: fmtDate(n.date),
+    })) + "</div>";
 
   html += '<div class="panel-section card"><h2>' + esc(t("manageClasses")) + "</h2>" +
     "<h3>" + esc(t("addClass")) + "</h3>" + classFormHtml() +
@@ -993,7 +1731,7 @@ function viewPanel() {
 /* Rendering                                                           */
 /* ------------------------------------------------------------------ */
 
-const TAB_KEYS = ["today", "alerts", "deadlines", "notes", "teachers", "panel"];
+const TAB_KEYS = ["today", "notices", "alerts", "deadlines", "notes", "forum", "teachers", "panel"];
 
 function render() {
   document.documentElement.lang = lang === "bn" ? "bn" : "en";
@@ -1028,17 +1766,28 @@ function render() {
   document.getElementById("tabNav").innerHTML = TAB_KEYS.map((key) =>
     '<button type="button" data-action="tab" data-view="' + key + '"' +
     (view === key ? ' aria-current="page"' : "") + ">" +
-    esc(t("tabs")[key]) + (key === "panel" && !isUnlocked() ? " 🔒" : "") + "</button>").join("");
+    esc(t("tabs")[key]) + (key === "panel" && !isUnlocked() ? " 🔒" : "") +
+    (key === "notices" && unreadNotices().length
+      ? ' <span class="badge badge-cancel">' + esc(num(unreadNotices().length)) + "</span>" : "") +
+    "</button>").join("");
 
   const banner = document.getElementById("alertBanner");
   const latest = view === "today" ? sortedAlerts()[0] : null;
-  banner.innerHTML = latest
-    ? '<div class="alert-banner"><strong>' + esc(t("latestAlert")) + ": " +
-      esc(pick(latest, "title")) + "</strong>" +
-      (pick(latest, "body") ? "<div>" + esc(pick(latest, "body")) + "</div>" : "") +
-      '<div class="meta">' + esc(t("alertTypes")[latest.type] || latest.type) +
-      " · " + esc(fmtDate(latest.date)) + "</div></div>"
-    : "";
+  const special = view === "today" ? tomorrowNotice() : null;
+  banner.innerHTML =
+    (special
+      ? '<div class="alert-banner special-banner"><strong>🔔 ' + esc(t("tomorrowSpecial")) +
+        ": " + esc(pick(special, "title")) + "</strong>" +
+        (pick(special, "body") ? "<div>" + esc(pick(special, "body")) + "</div>" : "") +
+        '<div class="meta">' + esc(fmtDate(special.date)) + "</div></div>"
+      : "") +
+    (latest
+      ? '<div class="alert-banner"><strong>' + esc(t("latestAlert")) + ": " +
+        esc(pick(latest, "title")) + "</strong>" +
+        (pick(latest, "body") ? "<div>" + esc(pick(latest, "body")) + "</div>" : "") +
+        '<div class="meta">' + esc(t("alertTypes")[latest.type] || latest.type) +
+        " · " + esc(fmtDate(latest.date)) + "</div></div>"
+      : "");
 
   const flashHtml = flash
     ? '<div class="notice notice-' + esc(flash.kind) + '" role="status">' + esc(flash.text) + "</div>"
@@ -1047,7 +1796,9 @@ function render() {
 
   const views = {
     today: viewToday,
+    notices: viewNotices,
     alerts: viewAlerts,
+    forum: viewForum,
     deadlines: viewDeadlines,
     notes: viewNotes,
     teachers: viewTeachers,
@@ -1103,6 +1854,21 @@ function validLink(link) {
   } catch (err) { return false; }
 }
 
+function syncPdfReviewFromDom() {
+  if (!pdfReviewRows) pdfReviewRows = [];
+  document.querySelectorAll(".pdf-row").forEach((rowEl, i) => {
+    const get = (name) => {
+      const input = rowEl.querySelector('[name="' + name + '"]');
+      return input ? input.value.trim() : "";
+    };
+    pdfReviewRows[i] = {
+      day: Number(get("day") || 0), code: get("code"), title: get("title"),
+      teacher: get("teacher"), start: get("start") || "09:00",
+      end: get("end") || "10:30", room: get("room"),
+    };
+  });
+}
+
 /* ------------------------------------------------------------------ */
 /* Events                                                              */
 /* ------------------------------------------------------------------ */
@@ -1118,6 +1884,10 @@ function setLanguage(next) {
 
 document.getElementById("sectionSelect").addEventListener("change", (event) => {
   data.selectedSectionId = event.target.value;
+  replyToId = null;
+  pdfReviewRows = null;
+  const student = currentStudent();
+  if (student) student.sectionId = data.selectedSectionId;
   Object.keys(editing).forEach((key) => { editing[key] = null; });
   saveData();
   render();
@@ -1163,15 +1933,59 @@ document.addEventListener("click", (event) => {
     saveData();
     setFlash("success", t("deleted"));
     render();
+  } else if (action === "mark-notices-read") {
+    markNoticesRead(sortedNotices().map((n) => n.id));
+    render();
+  } else if (action === "view-note-image") {
+    lightboxResourceId = button.dataset.id;
+    render();
+  } else if (action === "close-lightbox") {
+    lightboxResourceId = null;
+    render();
+  } else if (action === "student-logout") {
+    sessionStorage.removeItem(STUDENT_SESSION_KEY);
+    replyToId = null;
+    render();
+  } else if (action === "forum-reply") {
+    replyToId = button.dataset.id;
+    render();
+    const box = document.getElementById("forumBody");
+    if (box) box.focus();
+  } else if (action === "forum-cancel-reply") {
+    replyToId = null;
+    render();
+  } else if (action === "forum-pin") {
+    if (!isUnlocked()) return;
+    const msg = data.forumMessages.find((m) => m.id === button.dataset.id);
+    if (msg) { msg.pinned = !msg.pinned; saveData(); render(); }
+  } else if (action === "forum-delete") {
+    const student = currentStudent();
+    const msg = data.forumMessages.find((m) => m.id === button.dataset.id);
+    if (!msg || !(isUnlocked() || (student && msg.authorId === student.universityId))) return;
+    if (!window.confirm(t("confirmDelete"))) return;
+    data.forumMessages = data.forumMessages.filter((m) => m.id !== msg.id);
+    if (replyToId === msg.id) replyToId = null;
+    saveData();
+    setFlash("success", t("deleted"));
+    render();
+  } else if (action === "pdf-add-row") {
+    syncPdfReviewFromDom();
+    pdfReviewRows.push({ day: 0, start: "09:00", end: "10:30", code: "", title: "", teacher: "", room: "" });
+    render();
+  } else if (action === "pdf-remove-row") {
+    syncPdfReviewFromDom();
+    pdfReviewRows.splice(Number(button.dataset.index), 1);
+    render();
   } else if (action === "lock") {
     sessionStorage.removeItem(SESSION_KEY);
     render();
   } else if (action === "delete-section") {
     const sec = currentSection();
     if (!sec || !window.confirm(t("confirmDeleteSection"))) return;
-    ["classes", "alerts", "deadlines", "resources", "teachers"].forEach((collection) => {
-      data[collection] = data[collection].filter((item) => item.sectionId !== sec.id);
-    });
+    ["classes", "alerts", "deadlines", "resources", "teachers", "notices", "forumMessages"]
+      .forEach((collection) => {
+        data[collection] = data[collection].filter((item) => item.sectionId !== sec.id);
+      });
     data.sections = data.sections.filter((s) => s.id !== sec.id);
     data.selectedSectionId = data.sections.length ? data.sections[0].id : null;
     saveData();
@@ -1179,7 +1993,8 @@ document.addEventListener("click", (event) => {
     render();
   } else if (action === "clear-demo") {
     if (!window.confirm(t("confirmClearDemo"))) return;
-    ["sections", "classes", "alerts", "deadlines", "resources", "teachers"].forEach((collection) => {
+    ["sections", "classes", "alerts", "deadlines", "resources", "teachers", "notices", "forumMessages"]
+      .forEach((collection) => {
       data[collection] = data[collection].filter((item) => !item.demo);
     });
     data.demo = false;
@@ -1205,6 +2020,113 @@ document.addEventListener("submit", async (event) => {
         title: values.title, course: values.course, type: values.type,
         due: values.due, done: false,
       })) setFlash("success", t("saved"));
+      render();
+    } else if (form.classList && form.classList.contains("quick-room")) {
+      if (!isUnlocked()) return;
+      const cls = data.classes.find((c) => c.id === form.dataset.classId);
+      if (cls) {
+        cls.roomOverride = { date: localISODate(new Date()), room: values.room };
+        cls.demo = false;
+        saveData();
+        setFlash("success", t("roomUpdated"));
+      }
+      render();
+    } else if (form.id === "noticeForm") {
+      const existing = editingItem("notices");
+      upsert("notices", {
+        date: values.date, title: values.title, body: values.body,
+        createdAt: existing ? existing.createdAt : Date.now(),
+      });
+      setFlash("success", t("saved")); render();
+    } else if (form.id === "pdfImportForm") {
+      const fileInput = form.querySelector('input[name="pdf"]');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) { setFlash("error", t("pdfNoFile")); render(); return; }
+      setFlash("success", t("pdfReading")); render();
+      try {
+        const text = await extractPdfText(await file.arrayBuffer());
+        const rows = parseRoutineText(text);
+        pdfFileMeta = { name: file.name };
+        pdfReviewRows = rows.length ? rows
+          : [{ day: 0, start: "09:00", end: "10:30", code: "", title: "", teacher: "", room: "" }];
+        setFlash(rows.length ? "success" : "error",
+          rows.length ? num(rows.length) + " " + t("pdfRowsFound") : t("pdfParseFailed"));
+      } catch (err) {
+        pdfFileMeta = { name: file.name };
+        pdfReviewRows = [{ day: 0, start: "09:00", end: "10:30", code: "", title: "", teacher: "", room: "" }];
+        setFlash("error", t("pdfParseFailed"));
+      }
+      render();
+    } else if (form.id === "pdfReviewForm") {
+      syncPdfReviewFromDom();
+      const sec = currentSection();
+      const rows = (pdfReviewRows || []).filter((r) => r.code && r.title);
+      for (const row of rows) {
+        if (!validTimeRange(row.start, row.end)) {
+          setFlash("error", t("invalidTime")); render(); return;
+        }
+      }
+      if (values.replace) {
+        data.classes = data.classes.filter((c) => c.sectionId !== sec.id);
+      }
+      rows.forEach((row) => {
+        data.classes.push({
+          id: uid(), sectionId: sec.id, demo: false, day: row.day,
+          start: row.start, end: row.end, code: row.code, title: row.title,
+          teacher: row.teacher, room: row.room,
+        });
+      });
+      if (pdfFileMeta) {
+        sec.routinePdfName = pdfFileMeta.name;
+        sec.routinePdfDate = localISODate(new Date());
+      }
+      if (!saveData()) { setFlash("error", t("storageFull")); render(); return; }
+      pdfReviewRows = null;
+      pdfFileMeta = null;
+      setFlash("success", t("routineSaved"));
+      render();
+    } else if (form.id === "studentRegisterForm") {
+      if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
+      const universityId = normalizeUniversityId(values.universityId);
+      if (!validUniversityId(universityId)) { setFlash("error", t("idInvalid")); render(); return; }
+      if (data.students.some((st) => st.universityId === universityId)) {
+        setFlash("error", t("idExists")); render(); return;
+      }
+      if (values.password.length < 6) { setFlash("error", t("passwordTooShort")); render(); return; }
+      if (values.password !== values.confirm) { setFlash("error", t("passwordMismatch")); render(); return; }
+      const salt = randomSaltHex();
+      const hash = await hashWithSalt(salt, values.password);
+      data.students.push({
+        universityId, name: values.name, sectionId: currentSection().id,
+        salt, hash, createdAt: Date.now(),
+      });
+      if (!saveData()) { setFlash("error", t("storageFull")); render(); return; }
+      sessionStorage.setItem(STUDENT_SESSION_KEY, universityId);
+      setFlash("success", t("accountCreated"));
+      render();
+    } else if (form.id === "studentLoginForm") {
+      if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
+      const universityId = normalizeUniversityId(values.universityId);
+      const student = data.students.find((st) => st.universityId === universityId);
+      const ok = student && (await hashWithSalt(student.salt, values.password)) === student.hash;
+      if (!ok) { setFlash("error", t("wrongStudentLogin")); render(); return; }
+      sessionStorage.setItem(STUDENT_SESSION_KEY, universityId);
+      if (student.sectionId && data.sections.some((sec) => sec.id === student.sectionId)) {
+        data.selectedSectionId = student.sectionId;
+        saveData();
+      }
+      render();
+    } else if (form.id === "forumPostForm") {
+      const student = currentStudent();
+      if (!student || !values.body) { render(); return; }
+      data.forumMessages.push({
+        id: uid(), sectionId: currentSection().id, demo: false,
+        authorName: student.name, authorId: student.universityId,
+        body: values.body, parentId: replyToId || null,
+        pinned: false, createdAt: Date.now(),
+      });
+      replyToId = null;
+      if (!saveData()) { setFlash("error", t("storageFull")); }
       render();
     } else if (form.id === "sectionForm") {
       const duplicate = data.sections.some((s) =>
@@ -1248,9 +2170,27 @@ document.addEventListener("submit", async (event) => {
       if (!validLink(values.link)) {
         setFlash("error", t("invalidLink")); render(); return;
       }
+      const existing = editingItem("resources");
+      let image = existing ? existing.image || "" : "";
+      if (values.removeImage) image = "";
+      const fileInput = form.querySelector('input[name="image"]');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (file) {
+        try {
+          image = await processNoteImage(file);
+        } catch (err) {
+          setFlash("error", err && err.message === "too-large" ? t("imageTooLarge") : t("imageInvalid"));
+          render(); return;
+        }
+        if (!noteImageFits(image)) {
+          setFlash("error", t("imageTooLarge")); render(); return;
+        }
+      }
       upsert("resources", {
-        title: values.title, course: values.course, type: values.type, link: values.link,
+        title: values.title, course: values.course, type: values.type,
+        link: values.link, date: values.date || "", image,
       });
+      if (!saveData()) { setFlash("error", t("storageFull")); render(); return; }
       setFlash("success", t("saved")); render();
     } else if (form.id === "teacherForm") {
       if (!validTimeRange(values.start, values.end)) {
@@ -1294,6 +2234,14 @@ document.addEventListener("submit", async (event) => {
     render();
   }
 });
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    parseRoutineText, extractPdfText, extractTextFromContentStream,
+    normalizeUniversityId, validUniversityId, noteImageFits,
+    effectiveRoom, MAX_NOTE_IMAGE_CHARS, STRINGS, hashPassword, randomSaltHex,
+  };
+}
 
 /* Keep the "running now / next class" card fresh. */
 setInterval(() => { if (view === "today") render(); }, 60000);

@@ -3,9 +3,9 @@
 **উত্তরা ইউনিভার্সিটির শিক্ষার্থীদের জন্য ক্লাস বোর্ড — আজকের ক্লাস, সিআর সতর্কবার্তা, সময়সীমা, নোট ও শিক্ষকের পরামর্শের সময়, ইংরেজি ও বাংলা দুই ভাষাতেই।**
 
 A class board for **Uttara University** students: today's classes, CR alerts,
-assignment/quiz/exam deadlines, notes and previous questions, and teacher
-consultation hours — in **English and বাংলা**, with a language switch.
-No Banglish in the UI.
+assignment and lab-report deadlines, tomorrow/special notices, a per-section
+discussion forum, class-note pictures, and teacher consultation hours — in
+**English and বাংলা**, with a language switch. No Banglish in the UI.
 
 🌐 **Live demo:** https://hassanshajjat.github.io/uu-classbondhu/
 
@@ -18,16 +18,39 @@ No Banglish in the UI.
 ## ✨ Features
 
 - **Today's class board** — running class / next class with a live countdown,
-  time and room, computed from the weekly routine
+  time and room, computed automatically from the weekly routine for each day
+- **Routine PDF import** — the CR uploads the university routine PDF once;
+  the app reads its text in the browser (dependency-free, including
+  FlateDecode streams), shows an editable review table, and saving updates
+  the section's weekly routine. The PDF name and import date are recorded.
+  Scanned/image PDFs cannot be read this way — the review table then starts
+  blank for manual entry
+- **CR-set classrooms** — rooms are not fixed, so the CR sets the room for
+  each class in the routine and can quickly override today's room from the
+  board; until then the board says the room will be announced by the CR
 - **CR alerts** — class cancelled, room change, time change, information;
   the latest alert is pinned as a banner on the board
-- **Deadline countdown** — assignments, quizzes, exams and presentations
-  with days-left badges; students can add deadlines and mark them done
-- **Notes & previous questions** — searchable by course code (e.g. `CSE 317`)
+- **Tomorrow / special notices** — the CR posts a dated special announcement
+  (defaults to tomorrow); it appears as a banner, on the Today view, and in
+  a notifications list with an unread indicator. These are in-app
+  notifications only — true push notifications need a backend
+- **Deadline countdown** — assignments, **lab reports**, quizzes, exams and
+  presentations with days-left badges; students can add deadlines and mark
+  them done, the CR edits/deletes them in the panel
+- **Section discussion forum** — students create an account with their
+  **university ID** plus a separate app password (never the My UU password),
+  select their section, and chat in that section's forum: post, reply, pin
+  and delete (CR moderation when the panel is unlocked)
+- **Notes, previous questions & class-note pictures** — searchable by course
+  code (e.g. `CSE 317`); the CR can upload a picture of the class notes for
+  students who missed the class, tagged by course and class date. Pictures
+  are resized/compressed in the browser with a size guard before storage,
+  and students can view them enlarged or download them
 - **Teacher consultation hours** — day, time and room for every teacher
-- **CR entry panel** — create a department–semester–section and
-  add/edit/delete routine classes, alerts, deadlines, notes and teachers;
-  clear all demo data in one click once real data is entered
+- **CR entry panel** — create a department–semester–section, import the
+  routine PDF, and add/edit/delete routine classes, alerts, special notices,
+  deadlines, notes (with pictures) and teachers; clear all demo data in one
+  click once real data is entered
 - **CR login verification** — the board is open for everyone to view, but the
   entry panel stays locked until the CR logs in (see the security note below)
 - **English / বাংলা toggle** — every screen, form and demo label is translated;
@@ -68,9 +91,14 @@ The CR login is **prototype-grade, client-side protection only**:
   SHA-256 hash of `salt:password` (via WebCrypto) are kept in `localStorage`.
   The unlocked session lives in `sessionStorage` and can be locked manually;
   the password can be changed from the panel.
-- However, all data lives in one browser. Anyone with full access to that
-  device/browser profile could tamper with local data, and different students
-  on different devices do **not** share the same board yet.
+- Student forum accounts follow the same model: university ID plus a
+  separate app password stored only as a salted SHA-256 hash. The app warns
+  in both languages **never to use the My UU password** here.
+- However, all data lives in one browser's `localStorage`. Anyone with full
+  access to that device/browser profile could tamper with local data, and
+  different students on different devices do **not** share the same board,
+  forum, notifications or note pictures yet. Cross-device chat does **not**
+  work in this static copy.
 - A real deployment needs a **backend server** with proper accounts,
   authentication, per-section CR roles and a shared database. University data
   should only ever be integrated with official permission from the university
@@ -84,14 +112,19 @@ The CR login is **prototype-grade, client-side protection only**:
 ```
 index.html   Page skeleton and header
 styles.css   Mobile-first styles, bottom navigation on small screens
-app.js       Translations, demo seed, board views, CR panel, login, storage
+app.js       Translations, demo seed, board/forum views, CR panel, PDF
+             routine import, student + CR login, storage
 ```
 
 ## 🛣 Roadmap
 
-- [ ] Backend with real accounts: verified CR role per section, shared data
-- [ ] Push notifications for class cancellations and room changes
-- [ ] File uploads for notes and previous questions
+- [ ] Backend with real accounts: verified CR role per section, shared data,
+      so the forum, special notices and note pictures are the same for every
+      student on every device
+- [ ] True push notifications for class cancellations, room changes and
+      tomorrow/special notices
+- [ ] Server-side file storage for note pictures and previous questions
+      (the static copy keeps resized pictures in `localStorage` only)
 - [ ] Lost & found, club events and project-team finder
 - [ ] Official read-only integration with university systems (with permission)
 - [ ] Android app (PWA install prompt first)
