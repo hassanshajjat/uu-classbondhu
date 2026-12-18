@@ -14,7 +14,7 @@
    update banner (or the ⋮ menu check finds it).
    RELEASE CHECKLIST (uu-force-update-v1): bump this together with
    APP_VERSION in app.js and "version" in version.json on every push. */
-const CACHE_NAME = "uu-menu-nav-update-v1";
+const CACHE_NAME = "uu-color-copy-v1";
 const SHELL = [
   "./",
   "./index.html",

@@ -30,12 +30,13 @@ const MOBILE_THEME_UPDATE_MARKER = "uu-mobile-theme-update-v1"; // phone fit + t
 const FORCE_UPDATE_MARKER = "uu-force-update-v1"; // installed apps self-detect new releases
 const PROFESSIONAL_POLISH_MARKER = "uu-professional-polish-v1"; // menu layering + professional copy
 const MENU_NAV_UPDATE_MARKER = "uu-menu-nav-update-v1"; // fixed menu + nav icons + update notification
+const COLOR_COPY_MARKER = "uu-color-copy-v1"; // per-section colors + natural Bangla + calm info banner
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and show the update banner when it
    differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-menu-nav-update-v1";
+const APP_VERSION = "uu-color-copy-v1";
 const APP_RELEASE_DATE = "2026-12-18";
 const SYNC_POLL_MS = 15000;
 
@@ -361,7 +362,7 @@ const STRINGS = {
     updateNotificationsBlocked:
       "Notifications are blocked for this app. Please allow notifications in your browser or device settings, then try again.",
     updateNotificationsNotSupported:
-      "Phone notifications are not supported in this app shell. The in-app update banner will still appear when a new version is available.",
+      "Phone notifications are not supported in this app. When an update arrives, a banner will show inside the app.",
     updateNotificationTitle: "UU ClassBondhu update available",
     updateNotificationBody:
       "A new version of UU ClassBondhu is available. Tap to open the app and update.",
@@ -494,29 +495,29 @@ const STRINGS = {
     panel: "সিআর প্যানেল",
     demoBadge: "নমুনা তথ্য",
     demoNotice:
-      "বোর্ডে বর্তমানে উদাহরণ হিসেবে নমুনা তথ্য প্রদর্শিত হচ্ছে। সেকশনের CR " +
+      "বোর্ডে বর্তমানে উদাহরণ হিসেবে নমুনা তথ্য দেখানো হচ্ছে। সেকশনের CR " +
       "আনুষ্ঠানিক রুটিন প্রকাশের পর সিআর প্যানেল থেকে নমুনা তথ্য সরিয়ে ফেলা যাবে।",
     footer:
-      "ইউইউ ক্লাসবন্ধু শিক্ষার্থীদের তৈরি একটি অ্যাপ্লিকেশন; এটি উত্তরা ইউনিভার্সিটির " +
-      "অফিসিয়াল সেবা নয়। বিজ্ঞপ্তিসমূহ সেকশনের CR দ্বারা প্রকাশিত।",
+      "ইউইউ ক্লাসবন্ধু স্টুডেন্টদের তৈরি একটি অ্যাপ্লিকেশন; এটি উত্তরা ইউনিভার্সিটির " +
+      "অফিসিয়াল সেবা নয়। নোটিশগুলো সেকশনের CR দ্বারা প্রকাশিত।",
     tabs: {
       home: "হোম",
       today: "আজকে",
-      alerts: "সিআর সতর্কবার্তা",
-      notices: "বিশেষ বিজ্ঞপ্তি",
-      deadlines: "সময়সীমা",
+      alerts: "সিআর অ্যালার্ট",
+      notices: "বিশেষ নোটিশ",
+      deadlines: "ডেডলাইন",
       notes: "নোট",
-      notifications: "বিজ্ঞপ্তি",
+      notifications: "নোটিশ",
       panel: "সিআর প্যানেল",
     },
     navTabs: {
       home: "হোম",
       today: "আজ",
       notices: "বিশেষ",
-      alerts: "সতর্কতা",
+      alerts: "অ্যালার্ট",
       deadlines: "ডেডলাইন",
       notes: "নোট",
-      notifications: "বিজ্ঞপ্তি",
+      notifications: "নোটিশ",
       panel: "সিআর",
     },
     todayTitle: "আজকের ক্লাস",
@@ -524,18 +525,18 @@ const STRINGS = {
     nextClass: "পরের ক্লাস",
     noClassToday: "আজ কোনো ক্লাস নির্ধারিত নেই।",
     noUpcoming: "রুটিনে এখনো কোনো আসন্ন ক্লাস নেই।",
-    upcomingDeadlines: "আসন্ন সময়সীমা",
-    room: "কক্ষ",
+    upcomingDeadlines: "আসন্ন ডেডলাইন",
+    room: "রুম",
     startsIn: "শুরু হতে বাকি",
     endsIn: "শেষ হতে বাকি",
     minutes: "মিনিট",
     hours: "ঘণ্টা",
     daysWord: "দিন",
-    latestAlert: "সর্বশেষ সিআর সতর্কবার্তা",
-    noAlerts: "এই সেকশনের জন্য এখনো কোনো সিআর সতর্কবার্তা নেই।",
+    latestAlert: "সর্বশেষ সিআর অ্যালার্ট",
+    noAlerts: "এই সেকশনের জন্য এখনো কোনো সিআর অ্যালার্ট নেই।",
     alertTypes: {
       cancel: "ক্লাস বাতিল",
-      room: "কক্ষ পরিবর্তন",
+      room: "রুম পরিবর্তন",
       time: "সময় পরিবর্তন",
       info: "তথ্য",
     },
@@ -544,7 +545,7 @@ const STRINGS = {
       lab: "ল্যাব রিপোর্ট",
       quiz: "কুইজ",
       exam: "পরীক্ষা",
-      presentation: "উপস্থাপনা",
+      presentation: "প্রেজেন্টেশন",
     },
     resourceTypes: {
       note: "নোট",
@@ -558,39 +559,39 @@ const STRINGS = {
     timeLeft: "বাকি",
     dueToday: "আজকেই জমা দিতে হবে",
     overdue: "সময় পেরিয়ে গেছে",
-    done: "সম্পন্ন",
-    addDeadline: "সময়সীমা যোগ করুন",
+    done: "ডান",
+    addDeadline: "ডেডলাইন যোগ করুন",
     deadlineNoticeNote:
-      "সেকশনের CR দ্বারা প্রকাশিত। কাউন্টডাউন সরাসরি হালনাগাদ হয়।",
+      "সেকশনের CR দ্বারা প্রকাশিত। কাউন্টডাউন সরাসরি আপডেট হয়।",
     deadlinePanelHelp:
-      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনার সময়সীমা এখান থেকে প্রকাশ করা হয় " +
-      "এবং হোম পেজ ও সময়সীমা ট্যাবে সরাসরি কাউন্টডাউনসহ প্রদর্শিত হয়। একাধিক " +
+      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও প্রেজেন্টেশনর ডেডলাইন এখান থেকে প্রকাশ করা হয় " +
+      "এবং হোম পেজ ও ডেডলাইন ট্যাবে সরাসরি কাউন্টডাউনসহ দেখা যায়। একাধিক " +
       "তথ্য পরপর যোগ করা যাবে; ফর্মটি পরবর্তী তথ্যের জন্য প্রস্তুত থাকবে। " +
-      "উপস্থাপনার ক্ষেত্রে শিরোনামে উপস্থাপনার বিষয় উল্লেখ করুন।",
-    noDeadlines: "এই সেকশনের জন্য এখনো কোনো সময়সীমা নেই।",
+      "প্রেজেন্টেশনর ক্ষেত্রে টাইটেলে প্রেজেন্টেশনর বিষয় উল্লেখ করুন।",
+    noDeadlines: "এই সেকশনের জন্য এখনো কোনো ডেডলাইন নেই।",
     assignments: "অ্যাসাইনমেন্ট",
     labReports: "ল্যাব রিপোর্ট",
-    presentations: "উপস্থাপনা",
-    otherDeadlines: "অন্যান্য সময়সীমা",
+    presentations: "প্রেজেন্টেশন",
+    otherDeadlines: "অন্যান্য ডেডলাইন",
     noDeadlineTypes: {
       assignment: "এখনো কোনো অ্যাসাইনমেন্ট নেই।",
       lab: "এখনো কোনো ল্যাব রিপোর্ট নেই।",
       quiz: "এখনো কোনো কুইজ নেই।",
       exam: "এখনো কোনো পরীক্ষা নেই।",
-      presentation: "এখনো কোনো উপস্থাপনা নেই।",
+      presentation: "এখনো কোনো প্রেজেন্টেশন নেই।",
     },
-    topic: "উপস্থাপনার বিষয়",
-    presentationDate: "উপস্থাপনার তারিখ",
-    titleOrTopic: "শিরোনাম / উপস্থাপনার বিষয়",
-    searchLabel: "কোর্স কোড বা শিরোনাম দিয়ে খুঁজুন",
+    topic: "প্রেজেন্টেশনর বিষয়",
+    presentationDate: "প্রেজেন্টেশনর তারিখ",
+    titleOrTopic: "টাইটেল / প্রেজেন্টেশনর বিষয়",
+    searchLabel: "কোর্স কোড বা টাইটেল দিয়ে খুঁজুন",
     searchPlaceholder: "যেমন CSE 317",
     noNotes: "আপনার খোঁজের সঙ্গে মিলে এমন কোনো নোট বা বিগত প্রশ্ন নেই।",
     openLink: "লিংক খুলুন",
-    consultation: "পরামর্শের সময়",
-    noTeachers: "এখনো কোনো শিক্ষকের পরামর্শের সময় যোগ করা হয়নি।",
+    consultation: "কনসালটেশন টাইম",
+    noTeachers: "এখনো কোনো টিচারের কনসালটেশন টাইম যোগ করা হয়নি।",
     noSection:
       "এখনো কোনো সেকশন নেই। সিআর প্যানেল থেকে সিআর প্রথম সেকশন তৈরি করতে পারবেন।",
-    title: "শিরোনাম",
+    title: "টাইটেল",
     courseCode: "কোর্স কোড",
     type: "ধরন",
     dueDate: "জমা দেওয়ার তারিখ",
@@ -598,25 +599,25 @@ const STRINGS = {
     day: "বার",
     startTime: "শুরুর সময়",
     endTime: "শেষের সময়",
-    teacher: "শিক্ষক",
-    message: "বার্তা",
+    teacher: "টিচার",
+    message: "মেসেজ",
     link: "লিংক (ঐচ্ছিক)",
     note: "মন্তব্য (ঐচ্ছিক)",
-    department: "বিভাগ",
+    department: "ডিপার্টমেন্ট",
     add: "যোগ করুন",
-    save: "পরিবর্তন সংরক্ষণ করুন",
+    save: "পরিবর্তন সেভ করুন",
     cancel: "বাতিল",
-    edit: "সম্পাদনা",
+    edit: "এডিট",
     delete: "মুছুন",
-    saved: "সংরক্ষিত হয়েছে।",
+    saved: "সেভ হয়েছে।",
     deleted: "মুছে ফেলা হয়েছে।",
     confirmDelete: "এই তথ্যটি মুছে ফেলবেন?",
     invalidTime: "শেষের সময় শুরুর সময়ের পরে হতে হবে।",
     invalidLink: "সঠিক http(s) লিংক দিন, অথবা খালি রাখুন।",
-    sectionExists: "এই বিভাগ, সেমিস্টার ও সেকশন ইতিমধ্যে আছে।",
+    sectionExists: "এই ডিপার্টমেন্ট, সেমিস্টার ও সেকশন ইতিমধ্যে আছে।",
     panelTitle: "সিআর তথ্য যোগের প্যানেল",
     panelIntro:
-      "বিজ্ঞপ্তি বোর্ডটি সবার জন্য উন্মুক্ত। বিষয়বস্তু এই প্যানেলের মাধ্যমে " +
+      "নোটিশ বোর্ডটি সবার জন্য উন্মুক্ত। বিষয়বস্তু এই প্যানেলের মাধ্যমে " +
       "সেকশনের CR দ্বারা প্রকাশ ও পরিচালিত হয়।",
     loginTitle: "সিআর লগইন",
     loginHelp:
@@ -639,66 +640,66 @@ const STRINGS = {
       "এই ব্রাউজার পরিবেশে নিরাপদ পাসওয়ার্ড হ্যাশিং পাওয়া যাচ্ছে না। " +
       "HTTPS অথবা localhost-এ অ্যাপটি খুলে আবার চেষ্টা করুন।",
     securityNote:
-      "শিক্ষার্থীরা লগইন ছাড়াই বোর্ড দেখতে পারবেন। প্রকাশের অধিকার শুধু প্রমাণিত " +
+      "স্টুডেন্টেরা লগইন ছাড়াই বোর্ড দেখতে পারবেন। প্রকাশের অধিকার শুধু প্রমাণিত " +
       "CR অ্যাকাউন্টের জন্য সংরক্ষিত এবং সাধারণ নিবন্ধন বন্ধ রয়েছে। CR-এর লগইন " +
       "তথ্য কারো সঙ্গে ভাগ করা যাবে না।",
     createSection: "সেকশন তৈরি করুন",
     create: "সেকশন তৈরি করুন",
     deleteSection: "এই সেকশন মুছুন",
     confirmDeleteSection:
-      "এই সেকশন এবং এর সব ক্লাস, সতর্কবার্তা, সময়সীমা ও নোট মুছে ফেলবেন?",
+      "এই সেকশন এবং এর সব ক্লাস, অ্যালার্ট, ডেডলাইন ও নোট মুছে ফেলবেন?",
     manageClasses: "রুটিনের ক্লাস",
-    manageAlerts: "সিআর সতর্কবার্তা",
-    manageDeadlines: "সময়সীমা",
+    manageAlerts: "সিআর অ্যালার্ট",
+    manageDeadlines: "ডেডলাইন",
     manageNotes: "নোট ও বিগত প্রশ্ন",
-    manageTeachers: "শিক্ষকের পরামর্শের সময়",
+    manageTeachers: "টিচারের কনসালটেশন টাইম",
     addClass: "ক্লাস যোগ করুন",
-    addAlert: "সতর্কবার্তা প্রকাশ করুন",
+    addAlert: "অ্যালার্ট প্রকাশ করুন",
     addResource: "নোট / প্রশ্ন যোগ করুন",
-    addTeacher: "শিক্ষক যোগ করুন",
+    addTeacher: "টিচার যোগ করুন",
     clearDemo: "নমুনা তথ্য সরিয়ে ফেলুন",
     clearDemoHelp:
       "সব নমুনা তথ্য ও নমুনা-তথ্যের চিহ্ন সরিয়ে ফেলা হবে। নিজের প্রকাশিত তথ্য " +
       "থেকে যাবে এবং নমুনা তথ্য আর ফিরে আসবে না।",
     confirmClearDemo: "এখনই সব নমুনা তথ্য সরিয়ে ফেলবেন?",
-    demoCleared: "নমুনা তথ্য সরিয়ে ফেলা হয়েছে। বোর্ডে এখন শুধু প্রকাশিত তথ্য প্রদর্শিত হবে।",
-    tomorrowSpecial: "আগামীকাল / বিশেষ বিজ্ঞপ্তি",
-    noSpecial: "আগামীকাল বা পরের জন্য এখনো কোনো বিশেষ বিজ্ঞপ্তি নেই।",
+    demoCleared: "নমুনা তথ্য সরিয়ে ফেলা হয়েছে। বোর্ডে এখন শুধু প্রকাশিত তথ্য দেখাবে।",
+    tomorrowSpecial: "আগামীকাল / বিশেষ নোটিশ",
+    noSpecial: "আগামীকাল বা পরের জন্য এখনো কোনো বিশেষ নোটিশ নেই।",
     specialFor: "তারিখ",
-    unread: "অপঠিত",
-    markAllRead: "সব পঠিত হিসেবে চিহ্নিত করুন",
+    unread: "নতুন",
+    markAllRead: "সব রিড মার্ক করুন",
     notificationsNote:
-      "CR-এর প্রকাশিত প্রতিটি হালনাগাদ স্বয়ংক্রিয়ভাবে এখানে সব শিক্ষার্থীর " +
-      "জন্য প্রদর্শিত হয়। বিজ্ঞপ্তিসমূহ অ্যাপের ভেতরেই পৌঁছে দেওয়া হয়।",
-    manageNotices: "আগামীকাল / বিশেষ বিজ্ঞপ্তি",
-    addNotice: "বিশেষ বিজ্ঞপ্তি প্রকাশ করুন",
-    noticeDateHelp: "তারিখ হিসেবে আগামীকাল ধরা হয়েছে। এটি ব্যানার ও বিজ্ঞপ্তির তালিকায় দেখা যাবে।",
+      "CR-এর প্রকাশিত প্রতিটি আপডেট স্বয়ংক্রিয়ভাবে এখানে সব স্টুডেন্টের " +
+      "জন্য দেখা যায়। নোটিশগুলো অ্যাপের ভেতরেই পৌঁছে দেওয়া হয়।",
+    manageNotices: "আগামীকাল / বিশেষ নোটিশ",
+    addNotice: "বিশেষ নোটিশ প্রকাশ করুন",
+    noticeDateHelp: "তারিখ হিসেবে আগামীকাল ধরা হয়েছে। এটি ব্যানার ও নোটিশের তালিকায় দেখা যাবে।",
     routinePdf: "বিশ্ববিদ্যালয়ের PDF থেকে রুটিন যোগ করুন",
     routinePdfHelp:
-      "রুটিনের PDF একবার আপলোড করুন। অ্যাপটি এই ব্রাউজারেই লেখা পড়ে সম্পাদনাযোগ্য যাচাইয়ের টেবিল দেখাবে — প্রতিটি সারি দেখে ঠিক করুন, প্রতিটি ক্লাসের কক্ষ নির্ধারণ করুন, তারপর সংরক্ষণ করুন। সংরক্ষণ করলে এই সেকশনের সাপ্তাহিক রুটিন হালনাগাদ হবে এবং বোর্ডে প্রতিদিনের রুটিন নিজে থেকেই দেখা যাবে।",
+      "রুটিনের PDF একবার আপলোড করুন। অ্যাপটি এই ব্রাউজারেই লেখা পড়ে এডিটযোগ্য যাচাইয়ের টেবিল দেখাবে — প্রতিটি সারি দেখে ঠিক করুন, প্রতিটি ক্লাসের রুম নির্ধারণ করুন, তারপর সেভ করুন। সেভ করলে এই সেকশনের সাপ্তাহিক রুটিন আপডেট হবে এবং বোর্ডে প্রতিদিনের রুটিন নিজে থেকেই দেখা যাবে।",
     pdfFile: "রুটিনের PDF ফাইল",
     readPdf: "PDF পড়ুন",
     pdfReading: "PDF পড়া হচ্ছে…",
     pdfNoFile: "প্রথমে রুটিনের একটি PDF বেছে নিন।",
     pdfParseFailed:
       "এই PDF থেকে রুটিনের কোনো সারি পড়া যায়নি। এটি স্ক্যান করা ছবি হতে পারে। নিচের যাচাইয়ের টেবিলে নিজে সারি যোগ করুন, অথবা একে একে ক্লাস যোগ করুন।",
-    pdfRowsFound: "টি রুটিনের সারি পাওয়া গেছে। সংরক্ষণের আগে দেখে ঠিক করে নিন।",
+    pdfRowsFound: "টি রুটিনের সারি পাওয়া গেছে। সেভের আগে দেখে ঠিক করে নিন।",
     reviewRoutine: "যোগ করা রুটিন যাচাই করুন",
     replaceRoutine: "এই সেকশনের বর্তমান রুটিন বদলে ফেলুন",
     addRow: "সারি যোগ করুন",
     removeRow: "সরান",
-    saveRoutine: "রুটিন সংরক্ষণ করুন",
-    routineSaved: "রুটিন সংরক্ষিত হয়েছে। বোর্ডে এখন প্রতিদিনের রুটিন নিজে থেকেই দেখা যাবে।",
+    saveRoutine: "রুটিন সেভ করুন",
+    routineSaved: "রুটিন সেভ হয়েছে। বোর্ডে এখন প্রতিদিনের রুটিন নিজে থেকেই দেখা যাবে।",
     routinePdfRecord: "সর্বশেষ রুটিন PDF",
-    roomHelp: "ক্লাসের কক্ষ নির্দিষ্ট নয়, তাই প্রতিটি ক্লাসের কক্ষ সিআর নির্ধারণ করবেন।",
-    quickRoom: "আজকের কক্ষ নির্ধারণ করুন",
-    roomUpdated: "আজকের জন্য কক্ষ হালনাগাদ হয়েছে।",
-    roomTba: "কক্ষ সিআর জানিয়ে দেবেন",
-    forumTitle: "সেকশনের আলোচনা ফোরাম",
+    roomHelp: "ক্লাসের রুম নির্দিষ্ট নয়, তাই প্রতিটি ক্লাসের রুম সিআর নির্ধারণ করবেন।",
+    quickRoom: "আজকের রুম নির্ধারণ করুন",
+    roomUpdated: "আজকের জন্য রুম আপডেট হয়েছে।",
+    roomTba: "রুম সিআর জানিয়ে দেবেন",
+    forumTitle: "সেকশনের ডিসকাশন ফোরাম",
     forumIntro:
-      "সেকশনের আলোচনায় অংশ নিতে বিশ্ববিদ্যালয়ের আইডি দিয়ে লগইন করুন।",
-    studentLogin: "শিক্ষার্থী লগইন",
-    studentRegister: "শিক্ষার্থীর অ্যাকাউন্ট তৈরি করুন",
+      "সেকশনের ডিসকাশনয় অংশ নিতে বিশ্ববিদ্যালয়ের আইডি দিয়ে লগইন করুন।",
+    studentLogin: "স্টুডেন্ট লগইন",
+    studentRegister: "স্টুডেন্টের অ্যাকাউন্ট তৈরি করুন",
     universityId: "বিশ্ববিদ্যালয়ের আইডি",
     yourName: "আপনার নাম",
     appPassword: "অ্যাপের পাসওয়ার্ড",
@@ -711,34 +712,34 @@ const STRINGS = {
     idExists: "এই বিশ্ববিদ্যালয় আইডি দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে। অনুগ্রহ করে লগইন করুন।",
     idInvalid: "সঠিক বিশ্ববিদ্যালয় আইডি দিন (অক্ষর, সংখ্যা ও হাইফেন)।",
     wrongStudentLogin: "ভুল বিশ্ববিদ্যালয় আইডি অথবা পাসওয়ার্ড।",
-    accountCreated: "শিক্ষার্থীর অ্যাকাউন্ট তৈরি হয়েছে। আপনার সেকশনের ফোরামে স্বাগতম।",
-    writeMessage: "বার্তা লিখুন",
+    accountCreated: "স্টুডেন্টের অ্যাকাউন্ট তৈরি হয়েছে। আপনার সেকশনের ফোরামে স্বাগতম।",
+    writeMessage: "মেসেজ লিখুন",
     postMessage: "প্রকাশ করুন",
     reply: "উত্তর দিন",
     replyingTo: "উত্তর দিচ্ছেন",
     cancelReply: "উত্তর বাতিল করুন",
-    noMessages: "এখনো কোনো বার্তা নেই। আলোচনা শুরু করুন।",
+    noMessages: "এখনো কোনো মেসেজ নেই। ডিসকাশন শুরু করুন।",
     pinned: "পিন করা",
     pin: "পিন করুন",
     unpin: "পিন সরান",
     crBadge: "সিআর",
-    forumModeration: "সিআর হিসেবে আপনি এখানে ফোরামের বার্তা পিন বা মুছে ফেলতে পারবেন।",
+    forumModeration: "সিআর হিসেবে আপনি এখানে ফোরামের মেসেজ পিন বা মুছে ফেলতে পারবেন।",
     notePicture: "ক্লাস নোটের ছবি (ঐচ্ছিক)",
     notePictureHelp:
-      "যারা ক্লাসে আসতে পারেননি তাদের জন্য ক্লাস নোটের ছবি আপলোড করুন। ছবিটি এই ব্রাউজারে ছোট করে তারপর সবার জন্য সংরক্ষণে আপলোড করা হবে, যাতে সব শিক্ষার্থী দেখতে পারেন।",
+      "যারা ক্লাসে আসতে পারেননি তাদের জন্য ক্লাস নোটের ছবি আপলোড করুন। ছবিটি এই ব্রাউজারে ছোট করে তারপর সবার জন্য স্টোরেজে আপলোড করা হবে, যাতে সব স্টুডেন্ট দেখতে পারেন।",
     viewPicture: "ছবি দেখুন",
     downloadPicture: "ছবি ডাউনলোড করুন",
     close: "বন্ধ করুন",
     removePicture: "বর্তমান ছবি সরান",
     imageTooLarge: "এই ছবিটি খুব বড়। ছোট একটি ছবি বেছে নিন।",
     imageInvalid: "অনুগ্রহ করে একটি ছবির ফাইল বেছে নিন।",
-    storageFull: "ব্রাউজারের সংরক্ষণ পূর্ণ হয়ে গেছে। কিছু নোটের ছবি বা পুরোনো তথ্য মুছে আবার চেষ্টা করুন।",
+    storageFull: "ব্রাউজারের স্টোরেজ ফুল হয়ে গেছে। কিছু নোটের ছবি বা পুরোনো তথ্য মুছে আবার চেষ্টা করুন।",
     classDate: "ক্লাসের তারিখ",
-    noticeBoard: "বিজ্ঞপ্তি বোর্ড",
+    noticeBoard: "নোটিশ বোর্ড",
     viewOnlyNote:
-      "বিজ্ঞপ্তিসমূহ সেকশনের CR দ্বারা প্রকাশিত।",
-    notificationsTitle: "বিজ্ঞপ্তি",
-    noNotifications: "এখনো কোনো বিজ্ঞপ্তি নেই। CR-এর নতুন হালনাগাদ এখানে প্রদর্শিত হবে।",
+      "নোটিশগুলো সেকশনের CR দ্বারা প্রকাশিত।",
+    notificationsTitle: "নোটিশ",
+    noNotifications: "এখনো কোনো নোটিশ নেই। CR-এর নতুন আপডেট এখানে দেখাবে।",
     crCredential: "সিআর অ্যাকাউন্ট",
     crUserId: "সিআরের ইউজার আইডি",
     loginHelpNew: "প্যানেল খুলতে সিআরের ইউজার আইডি ও পাসওয়ার্ড দিন।",
@@ -746,17 +747,17 @@ const STRINGS = {
     crLoggedInAs: "Supabase-এ লগইন করেছেন",
     crAccountNote:
       "এই সেকশনের জন্য একটি মাত্র CR অ্যাকাউন্ট প্রদান করা হয়েছে। পাসওয়ার্ড " +
-      "পরিবর্তন করতে Supabase-এ (Authentication → Users) হালনাগাদ করে নতুন তথ্য " +
+      "পরিবর্তন করতে Supabase-এ (Authentication → Users) আপডেট করে নতুন তথ্য " +
       "শুধু CR-কেই জানান।",
     offlineBanner:
       "এখন সবার বোর্ডের সঙ্গে যোগাযোগ করা যাচ্ছে না। এই ডিভাইসে সংরক্ষিত সর্বশেষ " +
       "কপি দেখানো হচ্ছে — সংযোগ ফিরে না আসা পর্যন্ত কিছু পরিবর্তন করা যাবে না।",
     retryConnection: "আবার চেষ্টা করুন",
     saveFailed:
-      "সবার বোর্ডে সংরক্ষণ করা যায়নি। আপনার পরিবর্তন এই ডিভাইসে রাখা আছে, কিন্তু " +
+      "সবার বোর্ডে সেভ করা যায়নি। আপনার পরিবর্তন এই ডিভাইসে রাখা আছে, কিন্তু " +
       "এখনো সবার কাছে পৌঁছায়নি — সংযোগ দেখে আবার চেষ্টা করুন।",
-    retrySave: "আবার সংরক্ষণ করুন",
-    savedShared: "সবার বোর্ডে সংরক্ষিত হয়েছে। শিক্ষার্থীদের বিজ্ঞপ্তি দেওয়া হয়েছে।",
+    retrySave: "আবার সেভ করুন",
+    savedShared: "সবার বোর্ডে সেভ হয়েছে। স্টুডেন্টদের নোটিশ দেওয়া হয়েছে।",
     sessionExpired: "সিআর সেশন শেষ হয়ে গেছে। আবার লগইন করুন।",
     loginNetworkError:
       "লগইন করতে Supabase-এর সঙ্গে যোগাযোগ করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
@@ -783,7 +784,7 @@ const STRINGS = {
     updateAvailableBody:
       "সর্বশেষ উন্নতিসমূহ পেতে এখনই আপডেট করুন। আপনার লগইন ও তথ্য অপরিবর্তিত থাকবে।",
     updateRefresh: "আপডেট করুন",
-    updateDismiss: "আপডেটের বার্তা বন্ধ করুন",
+    updateDismiss: "আপডেটের মেসেজ বন্ধ করুন",
     updateLater: "পরে",
     upToDate: "আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।",
     updateNotifications: "আপডেটের নোটিফিকেশন",
@@ -797,51 +798,51 @@ const STRINGS = {
     updateNotificationsBlocked:
       "এই অ্যাপের জন্য নোটিফিকেশন বন্ধ রাখা হয়েছে। অনুগ্রহ করে ব্রাউজার বা ডিভাইসের সেটিংস থেকে নোটিফিকেশনের অনুমতি দিয়ে আবার চেষ্টা করুন।",
     updateNotificationsNotSupported:
-      "এই অ্যাপ শেলে ফোন নোটিফিকেশন সমর্থিত নয়। নতুন সংস্করণ উপলব্ধ হলে অ্যাপের ভেতরে আপডেট ব্যানার প্রদর্শিত হবে।",
+      "এই অ্যাপে ফোন নোটিফিকেশন সাপোর্ট করে না। নতুন আপডেট এলে অ্যাপের ভেতরেই ব্যানার দেখাবে।",
     updateNotificationTitle: "UU ClassBondhu-এর আপডেট উপলব্ধ",
     updateNotificationBody:
       "UU ClassBondhu-এর নতুন সংস্করণ উপলব্ধ। অ্যাপ খুলে আপডেট করতে নির্বাচন করুন।",
     updateHelp:
       "🔄 আপডেট: Android অ্যাপ সবসময় সর্বশেষ সংস্করণ লোড করে, তাই পুনরায় " +
       "ডাউনলোডের প্রয়োজন হয় না। ইনস্টল করা ওয়েব অ্যাপে আপডেট উপলব্ধ হলে " +
-      "ব্যানার প্রদর্শিত হবে; “আপডেট করুন” নির্বাচন করলেই আপডেট প্রয়োগ হবে। " +
+      "ব্যানার দেখাবে; “আপডেট করুন” নির্বাচন করলেই আপডেট প্রয়োগ হবে। " +
       "যেকোনো সময় ⋮ → “আপডেট যাচাই করুন” থেকেও যাচাই করা যাবে। নতুন " +
       "সংস্করণ উপলব্ধ হলে এই ডিভাইসে নোটিফিকেশন পেতে ⋮ → “আপডেটের " +
       "নোটিফিকেশন” চালু করুন। ফোন নোটিফিকেশন ইনস্টল করা ওয়েব অ্যাপ ও " +
       "সমর্থিত ব্রাউজারে কাজ করে; Android APK শেলে ওয়েব নোটিফিকেশন " +
       "সমর্থিত না-ও হতে পারে, সেক্ষেত্রে অ্যাপের ভেতরে আপডেট ব্যানার " +
-      "প্রদর্শিত হবে।",
+      "দেখাবে।",
     appVersion: "অ্যাপের সংস্করণ",
-    discussionForum: "আলোচনা ফোরাম",
+    discussionForum: "ডিসকাশন ফোরাম",
     about: "সম্পর্কে ও সাহায্য",
     aboutTitle: "ইউইউ ক্লাসবন্ধু সম্পর্কে",
     aboutBody:
-      "ইউইউ ক্লাসবন্ধু আপনার সেকশনের বিজ্ঞপ্তি বোর্ড: ক্লাস রুটিন, CR সতর্কবার্তা, " +
-      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনার সময়সীমা, বিশেষ বিজ্ঞপ্তি এবং " +
-      "ক্লাস নোট — সব এক জায়গায়। বিজ্ঞপ্তিসমূহ সেকশনের CR দ্বারা প্রকাশিত এবং " +
-      "প্রতিটি হালনাগাদে শিক্ষার্থীরা অ্যাপের ভেতরে বিজ্ঞপ্তি পান। চ্যাট বোতামের " +
-      "মাধ্যমে সেকশনের আলোচনায় অংশ নিন। যেকোনো সময় English ও বাংলা ভাষার " +
-      "মধ্যে পরিবর্তন করা যাবে। এটি শিক্ষার্থীদের তৈরি একটি অ্যাপ্লিকেশন; উত্তরা " +
+      "ইউইউ ক্লাসবন্ধু আপনার সেকশনের নোটিশ বোর্ড: ক্লাস রুটিন, CR অ্যালার্ট, " +
+      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও প্রেজেন্টেশনর ডেডলাইন, বিশেষ নোটিশ এবং " +
+      "ক্লাস নোট — সব এক জায়গায়। নোটিশগুলো সেকশনের CR দ্বারা প্রকাশিত এবং " +
+      "প্রতিটি আপডেটে স্টুডেন্টেরা অ্যাপের ভেতরে নোটিশ পান। চ্যাট বোতামের " +
+      "মাধ্যমে সেকশনের ডিসকাশনয় অংশ নিন। যেকোনো সময় English ও বাংলা ভাষার " +
+      "মধ্যে পরিবর্তন করা যাবে। এটি স্টুডেন্টদের তৈরি একটি অ্যাপ্লিকেশন; উত্তরা " +
       "ইউনিভার্সিটির অফিসিয়াল সেবা নয়।",
     close: "বন্ধ করুন",
-    forumOpen: "আলোচনা ফোরাম খুলুন",
-    forumHint: "এটি আপনার সেকশনের আলোচনার স্থান। অনুগ্রহ করে শালীন ভাষা ব্যবহার করুন; অনুপযুক্ত বার্তা CR সরিয়ে ফেলতে পারেন।",
+    forumOpen: "ডিসকাশন ফোরাম খুলুন",
+    forumHint: "এটি আপনার সেকশনের ডিসকাশনর স্থান। অনুগ্রহ করে শালীন ভাষা ব্যবহার করুন; অনুপযুক্ত মেসেজ CR সরিয়ে ফেলতে পারেন।",
     forumName: "আপনার নাম",
     forumNamePlaceholder: "যেমন: রাফি",
-    forumMessage: "বার্তা",
-    forumMessagePlaceholder: "বার্তা লিখুন…",
+    forumMessage: "মেসেজ",
+    forumMessagePlaceholder: "মেসেজ লিখুন…",
     forumSend: "পাঠান",
-    forumEmpty: "এখনো কোনো বার্তা নেই। আলোচনা শুরু করুন।",
-    forumLoading: "বার্তা আসছে…",
-    forumError: "আলোচনা আনা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
-    forumSendFailed: "বার্তা পাঠানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    forumEmpty: "এখনো কোনো মেসেজ নেই। ডিসকাশন শুরু করুন।",
+    forumLoading: "মেসেজ আসছে…",
+    forumError: "ডিসকাশন আনা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    forumSendFailed: "মেসেজ পাঠানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     forumNameRequired: "অনুগ্রহ করে আপনার নাম লিখুন।",
-    forumMessageRequired: "অনুগ্রহ করে একটি বার্তা লিখুন।",
-    forumTooLong: "নাম সর্বোচ্চ ৪০ অক্ষর ও বার্তা সর্বোচ্চ ৫০০ অক্ষর হতে পারবে।",
-    forumDeleteMessage: "বার্তা মুছুন",
+    forumMessageRequired: "অনুগ্রহ করে একটি মেসেজ লিখুন।",
+    forumTooLong: "নাম সর্বোচ্চ ৪০ অক্ষর ও মেসেজ সর্বোচ্চ ৫০০ অক্ষর হতে পারবে।",
+    forumDeleteMessage: "মেসেজ মুছুন",
     emptyList: "এখানে এখনো কিছু নেই।",
     // Student login, profile, polls (uu-students-polls-v1)
-    studentLoginTitle: "শিক্ষার্থী লগইন",
+    studentLoginTitle: "স্টুডেন্ট লগইন",
     studentLoginHelp:
       "আপনার বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন। আইডিটি CR-এর আপলোড করা " +
       "সেকশনের তালিকায় থাকতে হবে। PIN শুধু এই অ্যাপের জন্য — এখানে কখনোই " +
@@ -864,33 +865,33 @@ const STRINGS = {
     profile: "আমার প্রোফাইল",
     profilePhoto: "প্রোফাইলের ছবি",
     changePhoto: "ছবি পরিবর্তন করুন",
-    photoUpdated: "প্রোফাইলের ছবি হালনাগাদ হয়েছে।",
+    photoUpdated: "প্রোফাইলের ছবি আপডেট হয়েছে।",
     photoUploadFailed: "ছবি আপলোড করা যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন।",
-    nameUpdated: "নাম হালনাগাদ হয়েছে।",
-    saveName: "নাম সংরক্ষণ করুন",
+    nameUpdated: "নাম আপডেট হয়েছে।",
+    saveName: "নাম সেভ করুন",
     studentIdLabel: "বিশ্ববিদ্যালয় আইডি",
-    loginToPost: "আলোচনায় অংশ নিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন।",
+    loginToPost: "ডিসকাশনয় অংশ নিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন।",
     loginToVote: "ভোট দিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন।",
-    manageStudents: "সেকশনের শিক্ষার্থী",
+    manageStudents: "সেকশনের স্টুডেন্ট",
     studentsHelp:
       "আপনার সেকশনের বিশ্ববিদ্যালয় আইডিগুলো আপলোড করুন (৪০–৪৫ জন)। প্রতি " +
       "লাইনে একটি আইডি, অথবা “আইডি, নাম” আকারে লিখুন, অথবা .txt/.csv ফাইল " +
-      "নির্বাচন করুন। এরপর শিক্ষার্থীরা নিজের আইডি দিয়ে লগইন করে অ্যাপের PIN নির্ধারণ করবেন।",
+      "নির্বাচন করুন। এরপর স্টুডেন্টেরা নিজের আইডি দিয়ে লগইন করে অ্যাপের PIN নির্ধারণ করবেন।",
     studentsBulkLabel: "বিশ্ববিদ্যালয় আইডি (প্রতি লাইনে একটি)",
-    studentsBulkPlaceholder: "221-15-0001, শিক্ষার্থীর নাম\n221-15-0002",
+    studentsBulkPlaceholder: "221-15-0001, স্টুডেন্টের নাম\n221-15-0002",
     studentsFile: "অথবা .txt / .csv ফাইল নির্বাচন করুন",
-    studentsPreview: "জন শিক্ষার্থী আপলোডের জন্য তৈরি",
+    studentsPreview: "জন স্টুডেন্ট আপলোডের জন্য তৈরি",
     uploadStudents: "আইডি আপলোড করুন",
-    studentsUploaded: "টি শিক্ষার্থীর আইডি আপলোড হয়েছে।",
+    studentsUploaded: "টি স্টুডেন্টের আইডি আপলোড হয়েছে।",
     studentsUploadFailed: "আইডি আপলোড করা যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন।",
-    studentsEmpty: "এখনো কোনো শিক্ষার্থীর আইডি আপলোড হয়নি।",
-    studentsLoading: "শিক্ষার্থীদের তালিকা আসছে…",
+    studentsEmpty: "এখনো কোনো স্টুডেন্টের আইডি আপলোড হয়নি।",
+    studentsLoading: "স্টুডেন্টদের তালিকা আসছে…",
     pinSet: "পিন ঠিক করা আছে",
     pinNotSet: "এখনো পিন নেই",
     resetPin: "PIN রিসেট করুন",
-    confirmResetPin: "এই শিক্ষার্থীর PIN রিসেট করবেন? পরবর্তী লগইনে তিনি নতুন PIN নির্ধারণ করবেন।",
-    pinResetDone: "PIN রিসেট হয়েছে। পরবর্তী লগইনে শিক্ষার্থী নতুন PIN নির্ধারণ করতে পারবেন।",
-    confirmDeleteStudent: "সেকশনের তালিকা থেকে এই শিক্ষার্থীর আইডি সরিয়ে ফেলবেন?",
+    confirmResetPin: "এই স্টুডেন্টের PIN রিসেট করবেন? পরবর্তী লগইনে তিনি নতুন PIN নির্ধারণ করবেন।",
+    pinResetDone: "PIN রিসেট হয়েছে। পরবর্তী লগইনে স্টুডেন্ট নতুন PIN নির্ধারণ করতে পারবেন।",
+    confirmDeleteStudent: "সেকশনের তালিকা থেকে এই স্টুডেন্টের আইডি সরিয়ে ফেলবেন?",
     pollsTitle: "পোল",
     createPoll: "পোল তৈরি করুন",
     pollQuestion: "পোলের প্রশ্ন",
@@ -949,7 +950,7 @@ const MAX_NOTE_IMAGE_CHARS = 750000; // ~0.75 MB guard before upload/cache
 
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "bn"; // Bangla default
 let view = "home";
-let flash = null; // { kind: "success" | "error", text }
+let flash = null; // { kind: "success" | "info" | "error", text } (uu-color-copy-v1)
 let searchQuery = "";
 const editing = { classes: null, alerts: null, deadlines: null, resources: null, teachers: null, notices: null };
 let pdfReviewRows = null; // editable rows parsed from an uploaded routine PDF
@@ -1467,16 +1468,16 @@ function seedDemoData() {
     alerts: [
       {
         id: uid(), sectionId, type: "room", date: daysFromNow(0), demo: true,
-        titleEn: "Room change: CSE 313", titleBn: "কক্ষ পরিবর্তন: CSE 313",
+        titleEn: "Room change: CSE 313", titleBn: "রুম পরিবর্তন: CSE 313",
         bodyEn: "Tomorrow's Operating Systems class will be held in room 608 instead of 604.",
-        bodyBn: "আগামীকালের অপারেটিং সিস্টেম ক্লাস ৬০৪-এর বদলে ৬০৮ নম্বর কক্ষে হবে।",
+        bodyBn: "আগামীকালের অপারেটিং সিস্টেম ক্লাস ৬০৪-এর বদলে ৬০৮ নম্বর রুমে হবে।",
         createdAt: Date.now(),
       },
       {
         id: uid(), sectionId, type: "info", date: daysFromNow(-1), demo: true,
         titleEn: "Assignment submission reminder", titleBn: "অ্যাসাইনমেন্ট জমা দেওয়ার স্মরণিকা",
         bodyEn: "Please submit the Database Systems assignment before the deadline.",
-        bodyBn: "সময়সীমার আগেই ডেটাবেস সিস্টেমের অ্যাসাইনমেন্ট জমা দিন।",
+        bodyBn: "ডেডলাইনের আগেই ডেটাবেস সিস্টেমের অ্যাসাইনমেন্ট জমা দিন।",
         createdAt: Date.now() - 86400000,
       },
     ],
@@ -1494,7 +1495,7 @@ function seedDemoData() {
       { id: uid(), sectionId, type: "quiz", course: "CSE 317", due: daysFromNow(4), done: false, demo: true,
         titleEn: "Quiz on routing protocols", titleBn: "রাউটিং প্রোটোকলের উপর কুইজ" },
       { id: uid(), sectionId, type: "presentation", course: "CSE 319", due: daysFromNow(7), done: false, demo: true,
-        titleEn: "Project proposal presentation", titleBn: "প্রকল্প প্রস্তাবনার উপস্থাপনা" },
+        titleEn: "Project proposal presentation", titleBn: "প্রকল্প প্রস্তাবনার প্রেজেন্টেশন" },
       { id: uid(), sectionId, type: "presentation", course: "CSE 321", due: daysFromNow(10), done: false, demo: true,
         titleEn: "Neural networks in everyday apps", titleBn: "দৈনন্দিন অ্যাপে নিউরাল নেটওয়ার্ক" },
       { id: uid(), sectionId, type: "exam", course: "CSE 313", due: daysFromNow(12), done: false, demo: true,
@@ -1515,7 +1516,7 @@ function seedDemoData() {
         titleEn: "Special: bring lab report draft tomorrow",
         titleBn: "বিশেষ: আগামীকাল ল্যাব রিপোর্টের খসড়া আনুন",
         bodyEn: "Tomorrow the teacher will check the draft of the database lab report in class.",
-        bodyBn: "আগামীকাল শিক্ষক ক্লাসে ডেটাবেস ল্যাব রিপোর্টের খসড়া দেখবেন।" },
+        bodyBn: "আগামীকাল টিচার ক্লাসে ডেটাবেস ল্যাব রিপোর্টের খসড়া দেখবেন।" },
     ],
     forumMessages: [
       { id: uid(), sectionId, authorName: "Demo Student", authorId: "DEMO-001", demo: true,
@@ -2006,13 +2007,13 @@ function noticeItemHtml(notice, unread) {
 
 const NOTIFY_KINDS = {
   classes: ["routine class", "রুটিনের ক্লাস"],
-  alerts: ["CR alert", "সিআর সতর্কবার্তা"],
-  deadlines: ["deadline notice", "সময়সীমার বিজ্ঞপ্তি"],
+  alerts: ["CR alert", "সিআর অ্যালার্ট"],
+  deadlines: ["deadline notice", "ডেডলাইনের নোটিশ"],
   resources: ["note", "নোট"],
-  notices: ["special notice", "বিশেষ বিজ্ঞপ্তি"],
-  teachers: ["teacher entry", "শিক্ষকের তথ্য"],
+  notices: ["special notice", "বিশেষ নোটিশ"],
+  teachers: ["teacher entry", "টিচারের তথ্য"],
   routine: ["class routine", "ক্লাস রুটিন"],
-  room: ["classroom", "ক্লাসের কক্ষ"],
+  room: ["classroom", "ক্লাসের রুম"],
   section: ["section", "সেকশন"],
   demo: ["sample content", "নমুনা তথ্য"],
   poll: ["poll", "পোল"],
@@ -2022,7 +2023,7 @@ function notificationMessages(kind, action, detail) {
   const labels = NOTIFY_KINDS[kind] || [kind, kind];
   const verbs = {
     added: ["added", "যোগ করা হয়েছে"],
-    updated: ["updated", "হালনাগাদ করা হয়েছে"],
+    updated: ["updated", "আপডেট করা হয়েছে"],
     deleted: ["deleted", "মুছে ফেলা হয়েছে"],
     changed: ["changed", "পরিবর্তন করা হয়েছে"],
   };
@@ -2071,7 +2072,7 @@ function viewNotifications() {
   const items = sortedNotifications();
   const unread = unreadNotifications();
   const unreadIds = unread.map((n) => n.id);
-  return '<div class="card"><div class="toolbar"><h2 style="margin:0">🔔 ' +
+  return '<div class="card sec-notifications"><div class="toolbar"><h2 style="margin:0">🔔 ' +
     esc(t("notificationsTitle")) + "</h2>" +
     (unread.length
       ? '<span class="badge badge-room">' + esc(num(unread.length)) + " " + esc(t("unread")) +
@@ -2097,7 +2098,7 @@ function viewNotices() {
   const notices = sortedNotices();
   const unread = unreadNotices();
   const unreadIds = unread.map((n) => n.id);
-  return '<div class="card"><div class="toolbar"><h2 style="margin:0">' +
+  return '<div class="card sec-special"><div class="toolbar"><h2 style="margin:0">' +
     esc(t("tomorrowSpecial")) + "</h2>" +
     (unread.length
       ? '<span class="badge badge-room">' + esc(num(unread.length)) + " " + esc(t("unread")) +
@@ -2635,15 +2636,15 @@ function deadlineGroupHtml(type, context, asCard) {
       ? '<ul class="list">' + items.map((d) => deadlineItemHtml(d)).join("") + "</ul>"
       : '<div class="empty">' + esc(t("noDeadlineTypes")[type]) + "</div>");
   return asCard
-    ? '<div class="card">' + inner + "</div>"
-    : '<div class="deadline-group">' + inner + "</div>";
+    ? '<div class="card sec-dl-' + esc(type) + '">' + inner + "</div>"
+    : '<div class="deadline-group sec-dl-' + esc(type) + '">' + inner + "</div>";
 }
 
 function heroHtml(now) {
   const info = nextClassInfo(now);
   if (info.running) {
     const cls = info.running.cls;
-    return '<div class="card hero-card"><div class="meta">' + esc(t("nowRunning")) +
+    return '<div class="card hero-card sec-hero"><div class="meta">' + esc(t("nowRunning")) +
       " · " + esc(t("endsIn")) + " " + esc(fmtDuration((info.running.end - now) / 60000)) + "</div>" +
       '<div class="big">' + esc(num(cls.code)) + " — " + esc(pick(cls, "title")) + "</div>" +
       '<div class="meta">' + esc(fmtTime(cls.start)) + " – " + esc(fmtTime(cls.end)) +
@@ -2654,7 +2655,7 @@ function heroHtml(now) {
     const cls = info.upcoming.cls;
     const dayLabel = info.upcoming.start.toDateString() === now.toDateString()
       ? "" : DAY_NAMES[lang][cls.day] + " · ";
-    return '<div class="card hero-card"><div class="meta">' + esc(t("nextClass")) +
+    return '<div class="card hero-card sec-hero"><div class="meta">' + esc(t("nextClass")) +
       " · " + esc(t("startsIn")) + " " + esc(fmtDuration((info.upcoming.start - now) / 60000)) + "</div>" +
       '<div class="big">' + esc(num(cls.code)) + " — " + esc(pick(cls, "title")) + "</div>" +
       '<div class="meta">' + esc(dayLabel) + esc(fmtTime(cls.start)) + " – " + esc(fmtTime(cls.end)) +
@@ -2671,7 +2672,7 @@ function todayClassesCardHtml(now) {
   const todayHtml = todays.length
     ? '<ul class="list">' + todays.map((c) => classItemHtml(c, false, true)).join("") + "</ul>"
     : '<div class="empty">' + esc(t("noClassToday")) + "</div>";
-  return '<div class="card"><h2>' + esc(t("todayTitle")) + " · " +
+  return '<div class="card sec-today"><h2>' + esc(t("todayTitle")) + " · " +
     esc(now.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB",
       { weekday: "long", day: "numeric", month: "long" })) + "</h2>" + todayHtml + "</div>";
 }
@@ -2679,7 +2680,7 @@ function todayClassesCardHtml(now) {
 function specialCardHtml() {
   const special = tomorrowNotice();
   if (!special) return "";
-  return '<div class="card special-card"><h2>🔔 ' + esc(t("tomorrowSpecial")) + "</h2>" +
+  return '<div class="card special-card sec-special"><h2>🔔 ' + esc(t("tomorrowSpecial")) + "</h2>" +
     '<ul class="list">' +
     noticeItemHtml(special, unreadNotices().some((n) => n.id === special.id)) +
     "</ul></div>";
@@ -2698,14 +2699,14 @@ function viewHome() {
       '<ul class="list">' + other.map((d) => deadlineItemHtml(d)).join("") + "</ul></div>"
     : "";
   const alerts = sortedAlerts().slice(0, 3);
-  const alertsHtml = '<div class="card"><h2>' + esc(t("tabs").alerts) + "</h2>" +
+  const alertsHtml = '<div class="card sec-alerts"><h2>' + esc(t("tabs").alerts) + "</h2>" +
     (alerts.length
       ? '<ul class="list">' + alerts.map(alertItemHtml).join("") + "</ul>"
       : '<div class="empty">' + esc(t("noAlerts")) + "</div>") + "</div>";
-  return '<div class="card"><h2 style="margin:0">📌 ' + esc(t("noticeBoard")) + "</h2>" +
+  return '<div class="card sec-board"><h2 style="margin:0">📌 ' + esc(t("noticeBoard")) + "</h2>" +
     '<p class="meta">' + esc(t("viewOnlyNote")) + "</p></div>" +
     heroHtml(now) + specialCardHtml() + homePollsHtml() + alertsHtml + todayClassesCardHtml(now) +
-    '<div class="card"><h2>' + esc(t("tabs").deadlines) + "</h2>" +
+    '<div class="card sec-deadlines"><h2>' + esc(t("tabs").deadlines) + "</h2>" +
     '<p class="meta">' + esc(t("deadlineNoticeNote")) + "</p>" +
     deadlineGroupHtml("assignment", "home", false) +
     deadlineGroupHtml("lab", "home", false) +
@@ -2722,7 +2723,7 @@ function viewToday() {
     : '<div class="empty">' + esc(t("noDeadlines")) + "</div>";
   return heroHtml(now) + specialCardHtml() +
     '<div class="grid grid-2">' + todayClassesCardHtml(now) +
-    '<div class="card"><h2>' + esc(t("upcomingDeadlines")) + "</h2>" + deadlinesHtml + "</div>" +
+    '<div class="card sec-deadlines"><h2>' + esc(t("upcomingDeadlines")) + "</h2>" + deadlinesHtml + "</div>" +
     "</div>";
 }
 
@@ -2742,7 +2743,7 @@ function sortedAlerts() {
 function viewAlerts() {
   const alerts = sortedAlerts();
   if (!currentSection()) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
-  return '<div class="card"><h2>' + esc(t("tabs").alerts) + "</h2>" +
+  return '<div class="card sec-alerts"><h2>' + esc(t("tabs").alerts) + "</h2>" +
     (alerts.length
       ? '<ul class="list">' + alerts.map(alertItemHtml).join("") + "</ul>"
       : '<div class="empty">' + esc(t("noAlerts")) + "</div>") + "</div>";
@@ -2798,7 +2799,7 @@ function notesListHtml() {
 
 function viewNotes() {
   if (!currentSection()) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
-  return '<div class="card"><h2>' + esc(t("tabs").notes) + "</h2>" +
+  return '<div class="card sec-notes"><h2>' + esc(t("tabs").notes) + "</h2>" +
     '<div class="search-box"><label for="notesSearch">' + esc(t("searchLabel")) + "</label>" +
     '<input id="notesSearch" type="search" value="' + esc(searchQuery) +
     '" placeholder="' + esc(t("searchPlaceholder")) + '"></div>' +
@@ -3539,7 +3540,7 @@ function pollCardHtml(poll) {
 function homePollsHtml() {
   const polls = (pollsServer || []).filter((p) => p.location === "home");
   if (!polls.length && !isUnlocked()) return "";
-  return '<div class="card polls-card"><div class="toolbar" style="margin:0">' +
+  return '<div class="card polls-card sec-poll"><div class="toolbar" style="margin:0">' +
     "<h2 style=\"margin:0\">📊 " + esc(t("pollsTitle")) + "</h2>" +
     '<span class="spacer"></span>' +
     (isUnlocked()
@@ -4415,7 +4416,7 @@ function tabNavHtml() {
   return TAB_KEYS.map((key) => {
     const unread = key === "notices" ? unreadNotices().length
       : key === "notifications" ? unreadNotifications().length : 0;
-    return '<button type="button" class="tab-button" data-action="tab" ' +
+    return '<button type="button" class="tab-button tab-' + key + '" data-action="tab" ' +
       'data-view="' + key + '"' +
       (view === key ? ' aria-current="page"' : "") +
       ' aria-label="' + esc(t("tabs")[key]) +
@@ -4491,18 +4492,21 @@ function render() {
 
   const syncBannerHtml =
     (syncState === "offline"
-      ? '<div class="notice notice-error" role="status">' + esc(t("offlineBanner")) +
+      ? '<div class="notice notice-info" role="status">' + esc(t("offlineBanner")) +
         ' <button type="button" class="btn btn-secondary btn-small" data-action="retry-connection">' +
         esc(t("retryConnection")) + "</button></div>"
       : "") +
     (pendingSync
-      ? '<div class="notice notice-error" role="status">' + esc(t("saveFailed")) +
+      ? '<div class="notice notice-warning" role="status">' + esc(t("saveFailed")) +
         ' <button type="button" class="btn btn-secondary btn-small" data-action="retry-save">' +
         esc(t("retrySave")) + "</button></div>"
       : "");
 
   const flashHtml = flash
-    ? '<div class="notice notice-' + esc(flash.kind) + '" role="status">' + esc(flash.text) + "</div>"
+    ? '<div class="notice notice-' + esc(flash.kind) + ' notice-flash" id="flashNotice" role="status">' +
+      '<span class="notice-flash-text">' + esc(flash.text) + "</span>" +
+      '<button type="button" class="icon-btn notice-flash-close" data-action="flash-dismiss" ' +
+      'aria-label="' + esc(t("close")) + '">✕</button></div>'
     : "";
   flash = null;
 
@@ -4520,7 +4524,19 @@ function render() {
   document.getElementById("appFooter").textContent = t("footer");
 }
 
-function setFlash(kind, text) { flash = { kind, text }; }
+/* uu-color-copy-v1: calm info/success flashes dismiss themselves;
+   only real failures stay (still dismissible) until the next render. */
+let flashTimer = null;
+function setFlash(kind, text) {
+  flash = { kind, text };
+  if (flashTimer) clearTimeout(flashTimer);
+  if (kind !== "error") {
+    flashTimer = setTimeout(() => {
+      const el = document.getElementById("flashNotice");
+      if (el) el.remove();
+    }, 6000);
+  }
+}
 
 /* ------------------------------------------------------------------ */
 /* Data mutations                                                      */
@@ -4727,11 +4743,14 @@ document.addEventListener("click", async (event) => {
     else if (result === "off") {
       setFlash("success", t("updateNotificationsDisabled"));
     } else if (result === "denied") {
-      setFlash("error", t("updateNotificationsBlocked"));
+      setFlash("info", t("updateNotificationsBlocked"));
     } else {
-      setFlash("error", t("updateNotificationsNotSupported"));
+      setFlash("info", t("updateNotificationsNotSupported"));
     }
     render(); // menu stays open; state pill + flash both update
+  } else if (action === "flash-dismiss") {
+    const el = document.getElementById("flashNotice");
+    if (el) el.remove();
   } else if (action === "update-dismiss") {
     updateBannerDismissed = true;
     renderUpdateBanner();
@@ -5320,7 +5339,7 @@ if (typeof module !== "undefined" && module.exports) {
     COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
     PWA_MARKER, isStandaloneApp, renderInstallBanner,
     MOBILE_THEME_UPDATE_MARKER, FORCE_UPDATE_MARKER,
-    PROFESSIONAL_POLISH_MARKER, MENU_NAV_UPDATE_MARKER, APP_VERSION,
+    PROFESSIONAL_POLISH_MARKER, MENU_NAV_UPDATE_MARKER, COLOR_COPY_MARKER, APP_VERSION,
     TAB_ICONS, tabNavHtml, positionMenu,
     updateNotificationsState, toggleUpdateNotifications,
     maybeNotifyUpdateAvailable, pendingUpdateVersion,

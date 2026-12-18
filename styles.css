@@ -470,11 +470,83 @@ img { height: auto; }
 }
 .tab-nav button:hover { color: var(--accent-dark); border-color: var(--accent-2); }
 .tab-nav button[aria-current="page"] {
-  background: var(--gradient-bright);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--sec, #0e7a5f) 82%, #ffffff),
+    var(--sec, #0e7a5f));
   border-color: transparent;
   color: #fff;
-  box-shadow: 0 8px 20px rgba(14, 122, 95, 0.35);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--sec, #0e7a5f) 38%, transparent);
 }
+/* uu-color-copy-v1: curated per-section accent palette harmonizing
+   with the teal brand. --sec is the section hue; soft tints and title
+   ink are mixed from it against surface/text, so the same hue works
+   in light and dark. Header strip = accent tint, body = neutral. */
+.sec-board { --sec: #0e7a5f; }
+.sec-hero { --sec: #16a34a; }
+.sec-special { --sec: #d97706; }
+.sec-alerts { --sec: #e11d48; }
+.sec-today { --sec: #2563eb; }
+.sec-deadlines { --sec: #7c3aed; }
+.sec-poll { --sec: #db2777; }
+.sec-notes { --sec: #0891b2; }
+.sec-notifications { --sec: #0284c7; }
+.sec-dl-assignment { --sec: #7c3aed; }
+.sec-dl-lab { --sec: #0891b2; }
+.sec-dl-presentation { --sec: #db2777; }
+.sec-dl-quiz { --sec: #ea580c; }
+.sec-dl-exam { --sec: #dc2626; }
+.tab-home { --sec: #0e7a5f; }
+.tab-today { --sec: #2563eb; }
+.tab-notices { --sec: #d97706; }
+.tab-alerts { --sec: #e11d48; }
+.tab-deadlines { --sec: #7c3aed; }
+.tab-notes { --sec: #0891b2; }
+.tab-notifications { --sec: #0284c7; }
+.tab-panel { --sec: #0a5c47; }
+
+.card[class*="sec-"] {
+  border-left: 5px solid var(--sec);
+}
+.card[class*="sec-"] > h2,
+.card[class*="sec-"] > .toolbar:first-child {
+  background: color-mix(in srgb, var(--sec) 13%, var(--surface));
+  color: color-mix(in srgb, var(--sec) 72%, var(--text));
+  margin: -1.1rem -1.15rem 0.85rem !important;
+  padding: 0.72rem 1.15rem;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--sec) 26%, var(--border));
+}
+.card[class*="sec-"] > .toolbar:first-child h2 { color: inherit; }
+.deadline-group[class*="sec-dl-"] {
+  border-left: 4px solid var(--sec);
+  padding-left: 0.8rem;
+  margin-top: 0.9rem;
+}
+.deadline-group[class*="sec-dl-"] h3 {
+  color: color-mix(in srgb, var(--sec) 72%, var(--text));
+}
+.card[class*="sec-dl-"] .badge-type {
+  background: color-mix(in srgb, var(--sec) 16%, var(--surface));
+  color: color-mix(in srgb, var(--sec) 72%, var(--text));
+}
+.special-card { border-left: 5px solid var(--sec, var(--accent)); }
+
+/* uu-color-copy-v1: calm info/warning notices — red is only for real
+   failures; flashes are dismissible and info/success auto-expire. */
+.notice-info {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  color: var(--text);
+}
+.notice-warning {
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 35%, var(--border));
+  color: var(--text);
+}
+.notice-flash { display: flex; align-items: flex-start; gap: 0.6rem; }
+.notice-flash-text { flex: 1; min-width: 0; }
+.notice-flash-close { flex: none; margin: -0.25rem -0.35rem -0.25rem 0; }
+
 /* uu-menu-nav-update-v1: icon + label tab buttons. Desktop pills show
    the full label; phones show icon over a short label (below). */
 .tab-button {
@@ -889,9 +961,9 @@ a { color: var(--accent-dark); }
   }
   .tab-label-full { display: none; }
   .tab-nav button[aria-current="page"] {
-    background: var(--accent-soft);
-    color: var(--accent-dark);
-    box-shadow: none;
+    background: color-mix(in srgb, var(--sec, #0e7a5f) 16%, var(--surface));
+    color: color-mix(in srgb, var(--sec, #0e7a5f) 72%, var(--text));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sec, #0e7a5f) 32%, transparent);
   }
   .tab-nav button[aria-current="page"] .tab-icon {
     transform: translateY(-1px) scale(1.08);
@@ -903,7 +975,7 @@ a { color: var(--accent-dark); }
 
 /* ---------- Special notices, dormant forum, PDF review, notes ---------- */
 
-.special-card { border-left: 5px solid var(--accent); }
+/* .special-card accent: see uu-color-copy-v1 palette above */
 .special-card h2 { font-size: 1.05rem; }
 
 .quick-room { display: flex; gap: 0.4rem; margin-top: 0.45rem; flex-wrap: wrap; }
