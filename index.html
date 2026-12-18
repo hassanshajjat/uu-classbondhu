@@ -2,7 +2,8 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0a5c47">
   <meta name="description" content="UU ClassBondhu — a class board for Uttara University students: a notice-board home page with today's class routine and assignment, lab-report and presentation deadline notices, CR alerts, special notices, change notifications and class-note pictures; only the CR can change anything, in English and বাংলা.">
   <title>UU ClassBondhu</title>
   <link rel="stylesheet" href="styles.css">
@@ -25,6 +26,17 @@
           <button type="button" id="langEn" aria-pressed="false">English</button>
           <button type="button" id="langBn" aria-pressed="true">বাংলা</button>
         </div>
+        <div class="menu-wrap">
+          <button type="button" id="menuButton" class="menu-button"
+            aria-haspopup="menu" aria-expanded="false" aria-label="আরও অপশন">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="5" r="2.1" fill="currentColor"></circle>
+              <circle cx="12" cy="12" r="2.1" fill="currentColor"></circle>
+              <circle cx="12" cy="19" r="2.1" fill="currentColor"></circle>
+            </svg>
+          </button>
+          <div id="menuDropdown" class="menu-dropdown" role="menu" hidden></div>
+        </div>
       </div>
     </div>
     <div class="header-inner section-row">
@@ -43,6 +55,26 @@
     <section id="view" aria-live="polite"></section>
     <footer class="app-footer" id="appFooter"></footer>
   </main>
+
+  <button type="button" id="forumFab" class="forum-fab" aria-label="আলোচনা ফোরাম খুলুন">
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+      <path fill="currentColor" d="M12 2C6.48 2 2 5.64 2 10.13c0 2.55 1.44 4.83 3.7 6.32-.16 1.05-.62 2.55-1.42 3.62 0 0 2.83-.32 4.83-1.62.9.25 1.86.38 2.89.38 5.52 0 10-3.64 10-8.13S17.52 2 12 2Z"></path>
+      <circle cx="8" cy="10.2" r="1.25" fill="#fff"></circle>
+      <circle cx="12" cy="10.2" r="1.25" fill="#fff"></circle>
+      <circle cx="16" cy="10.2" r="1.25" fill="#fff"></circle>
+    </svg>
+    <span id="forumFabDot" class="forum-fab-dot" hidden></span>
+  </button>
+
+  <div id="forumOverlay" class="sheet-overlay" hidden>
+    <div id="forumSheet" class="sheet forum-sheet" role="dialog" aria-modal="true"
+      aria-label="আলোচনা ফোরাম"></div>
+  </div>
+
+  <div id="aboutOverlay" class="sheet-overlay" hidden>
+    <div id="aboutSheet" class="sheet about-sheet" role="dialog" aria-modal="true"
+      aria-label="সম্পর্কে ও সাহায্য"></div>
+  </div>
 
   <script src="app.js"></script>
 </body>

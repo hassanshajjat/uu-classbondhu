@@ -24,11 +24,22 @@ notices and receives a notification whenever the CR makes a change — in
   with **today's class routine** (classes, times, rooms), and below it the
   **assignment, lab-report and presentation deadline notices** with
   countdowns. Notes stay in their own tab, off the front page
-- **View-only for students, app-wide** — nobody except the CR can add, edit
-  or delete anything anywhere in the app. There is no student login and no
-  discussion forum (removed; code/data kept dormant in case it is ever
-  re-added). Notes are view-only too; the CR uploads note pictures from the
-  panel
+- **View-only notices for students** — nobody except the CR can add, edit
+  or delete any notice, routine, deadline or note. There is no student
+  login. The one student write is the **discussion forum** (below). Notes
+  are view-only too; the CR uploads note pictures from the panel
+- **Discussion forum** — a small Messenger-style floating chat button at the
+  bottom opens the section forum: chat bubbles with name and time, post
+  with just your name (remembered on the device, no login), messages shared
+  through Supabase (`forum_messages`, public read + insert with length
+  limits) and refreshed by ~10-second polling while open, with an unread
+  dot on the chat button. Only the logged-in CR sees delete buttons
+  (moderation)
+- **Premium design + ⋮ menu** — gradient header/hero, soft-shadow rounded
+  cards, countdown chips, polished tabs and bottom navigation, dark mode
+  via `prefers-color-scheme`, no external fonts/CDNs. The header **⋮ menu**
+  holds the language switch (English/বাংলা), CR panel, notifications,
+  discussion forum and about/help
 - **One CR account in Supabase** — exactly one authenticated user exists
   (`cr@uu-classbondhu.app`, user ID `cr`), created in the Supabase
   dashboard and **given only to the CR, nobody else**. Public sign-ups are
@@ -87,8 +98,8 @@ notices and receives a notification whenever the CR makes a change — in
 - **English / বাংলা toggle** — every screen, form and demo label is translated;
   Bangla is the default, the choice is remembered, and the Bangla version uses
   Bengali numerals and day names
-- **Mobile-first** — bottom navigation on small screens, accessible labels and
-  focus states, no CDNs or web fonts; the last fetched board is cached in
+- **Mobile-first** — bottom navigation and floating forum button on small
+  screens, accessible labels and focus states, no CDNs or web fonts; the last fetched board is cached in
   `localStorage` for instant first paint and offline viewing (clearly
   labelled, and superseded by the shared board when reachable)
 
@@ -119,7 +130,9 @@ the real enforcement (see below).
 
 ## 🔐 Security note (please read)
 
-- **Students are read-only, enforced by the database.** Supabase Row Level
+- **Students cannot change notices — enforced by the database. The only
+  student write is posting in the discussion forum (name required, length
+  limits enforced in the app and the database; only the CR can delete).** Supabase Row Level
   Security (`supabase/schema.sql`) allows public `SELECT` on the board,
   notifications and note pictures, and allows `UPDATE`/`INSERT`/uploads
   only to an **authenticated** user. There is exactly one such user — the
@@ -143,8 +156,8 @@ region). To recreate it from scratch:
 
 1. Create a free Supabase project.
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor
-   (board + notifications tables, RLS policies, realtime publication,
-   `class-notes` storage bucket).
+   (board + notifications + forum tables, RLS policies, realtime
+   publication, `class-notes` storage bucket).
 3. In **Authentication → Users**, create the single CR user
    `cr@uu-classbondhu.app` with a strong password, and give the user ID
    (`cr`) and password **only to the CR**.

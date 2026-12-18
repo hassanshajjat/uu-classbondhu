@@ -3,10 +3,13 @@
 --
 -- Model: the notice board state lives in one JSON row (only the CR writes it),
 -- notifications are their own table so every CR change can notify all students,
--- and class-note pictures go to a Storage bucket.
+-- class-note pictures go to a Storage bucket, and the discussion forum is its
+-- own table (the one student write: post with a name, no login).
 -- Security: everyone can READ (students view notices without logging in);
--- only an authenticated user can WRITE. There is exactly one authenticated
--- user: the CR account Rafi creates in Authentication -> Users.
+-- only an authenticated user can WRITE the board/notifications/storage.
+-- There is exactly one authenticated user: the CR account Rafi creates in
+-- Authentication -> Users. Forum messages are public read + insert, and
+-- only the authenticated CR can delete them (moderation).
 -- Keep public sign-ups DISABLED (Authentication -> Providers -> Email ->
 -- "Allow new users to sign up" off) so nobody else can become a writer.
 
@@ -94,3 +97,37 @@ create policy "note pictures deleted by CR only"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'class-notes');
+
+-- 5) Discussion forum --------------------------------------------------------
+-- Students post with a name, no login. Length limits are enforced here and
+-- in the app. Only the authenticated CR can delete (moderation).
+create table if not exists public.forum_messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(btrim(name)) between 1 and 40),
+  message text not null check (char_length(btrim(message)) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists forum_messages_created_at_idx
+  on public.forum_messages (created_at desc);
+
+alter table public.forum_messages enable row level security;
+
+drop policy if exists "forum readable by everyone" on public.forum_messages;
+create policy "forum readable by everyone"
+  on public.forum_messages for select
+  using (true);
+
+drop policy if exists "forum posted by everyone" on public.forum_messages;
+create policy "forum posted by everyone"
+  on public.forum_messages for insert
+  with check (
+    char_length(btrim(name)) between 1 and 40
+    and char_length(btrim(message)) between 1 and 500
+  );
+
+drop policy if exists "forum deleted by CR only" on public.forum_messages;
+create policy "forum deleted by CR only"
+  on public.forum_messages for delete
+  to authenticated
+  using (true);

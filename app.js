@@ -300,6 +300,35 @@ const STRINGS = {
     uploadFailed:
       "The note picture could not be uploaded, so nothing was saved. " +
       "Check the connection and try again.",
+    menu: "More options",
+    menuLanguage: "Language",
+    discussionForum: "Discussion forum",
+    about: "About & help",
+    aboutTitle: "About UU ClassBondhu",
+    aboutBody:
+      "UU ClassBondhu is your section notice board: class routine, CR alerts, " +
+      "assignment, lab-report and presentation deadlines, special notices and " +
+      "class-note pictures — all in one place. Only the CR can change notices; " +
+      "every change sends students an in-app notification. Use the chat button " +
+      "at the bottom to talk with your section in the discussion forum. " +
+      "Switch English / বাংলা any time from the top bar or the ⋮ menu. " +
+      "This is a student-built app, not an official Uttara University service.",
+    close: "Close",
+    forumOpen: "Open discussion forum",
+    forumHint: "Chat with your section. Be kind — the CR can remove messages.",
+    forumName: "Your name",
+    forumNamePlaceholder: "e.g. Rafi",
+    forumMessage: "Message",
+    forumMessagePlaceholder: "Write a message…",
+    forumSend: "Send",
+    forumEmpty: "No messages yet. Say hello to your section!",
+    forumLoading: "Loading messages…",
+    forumError: "Could not load the discussion. Check the connection and try again.",
+    forumSendFailed: "Message could not be sent. Check the connection and try again.",
+    forumNameRequired: "Please write your name first.",
+    forumMessageRequired: "Please write a message first.",
+    forumTooLong: "Name must be 40 characters or less and message 500 or less.",
+    forumDeleteMessage: "Delete message",
     emptyList: "Nothing here yet.",
   },
   bn: {
@@ -571,6 +600,35 @@ const STRINGS = {
       "লগইন করতে Supabase-এর সঙ্গে যোগাযোগ করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     uploadFailed:
       "নোটের ছবি আপলোড করা যায়নি, তাই কিছুই সংরক্ষিত হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    menu: "আরও অপশন",
+    menuLanguage: "ভাষা",
+    discussionForum: "আলোচনা ফোরাম",
+    about: "সম্পর্কে ও সাহায্য",
+    aboutTitle: "ইউইউ ক্লাসবন্ধু সম্পর্কে",
+    aboutBody:
+      "ইউইউ ক্লাসবন্ধু তোমাদের সেকশনের বিজ্ঞপ্তি বোর্ড: ক্লাস রুটিন, সিআর সতর্কবার্তা, " +
+      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও প্রেজেন্টেশনের সময়সীমা, বিশেষ বিজ্ঞপ্তি আর " +
+      "ক্লাস নোটের ছবি — সব এক জায়গায়। বিজ্ঞপ্তি শুধু সিআরই বদলাতে পারেন; " +
+      "প্রতিটি বদলে শিক্ষার্থীরা অ্যাপে বিজ্ঞপ্তি পান। নিচের চ্যাট বাটনে চাপ দিয়ে " +
+      "আলোচনা ফোরামে সেকশনের সবার সঙ্গে কথা বলো। ওপরের বার বা ⋮ মেনু থেকে " +
+      "যেকোনো সময় English / বাংলা বদলাতে পারো। এটি শিক্ষার্থীদের বানানো অ্যাপ, " +
+      "উত্তরা ইউনিভার্সিটির অফিসিয়াল সেবা নয়।",
+    close: "বন্ধ করুন",
+    forumOpen: "আলোচনা ফোরাম খুলুন",
+    forumHint: "সেকশনের সবার সঙ্গে কথা বলো। ভদ্রভাবে লিখো — সিআর বার্তা মুছে ফেলতে পারেন।",
+    forumName: "তোমার নাম",
+    forumNamePlaceholder: "যেমন: রাফি",
+    forumMessage: "বার্তা",
+    forumMessagePlaceholder: "বার্তা লিখো…",
+    forumSend: "পাঠাও",
+    forumEmpty: "এখনো কোনো বার্তা নেই। সেকশনকে হ্যালো বলো!",
+    forumLoading: "বার্তা আসছে…",
+    forumError: "আলোচনা আনা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    forumSendFailed: "বার্তা পাঠানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    forumNameRequired: "আগে তোমার নাম লিখো।",
+    forumMessageRequired: "আগে বার্তা লিখো।",
+    forumTooLong: "নাম সর্বোচ্চ ৪০ অক্ষর ও বার্তা সর্বোচ্চ ৫০০ অক্ষর হতে পারবে।",
+    forumDeleteMessage: "বার্তা মুছুন",
     emptyList: "এখানে এখনো কিছু নেই।",
   },
 };
@@ -592,6 +650,11 @@ const CR_SESSION_KEY = "uu-classbondhu-cr-session-v1"; // Supabase Auth session
 const STUDENT_SESSION_KEY = "uu-classbondhu-student-id"; // dormant forum
 const READ_NOTICES_KEY = "uu-classbondhu-read-notices-v1";
 const LAST_SEEN_NOTIFICATION_KEY = "uu-classbondhu-last-seen-notification-v1";
+const FORUM_NAME_KEY = "uu-classbondhu-forum-name-v1";
+const FORUM_SEEN_KEY = "uu-classbondhu-forum-seen-v1";
+const FORUM_POLL_MS = 10000;
+const FORUM_NAME_MAX = 40;
+const FORUM_MESSAGE_MAX = 500;
 const MAX_NOTE_IMAGE_CHARS = 750000; // ~0.75 MB guard before upload/cache
 
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "bn"; // Bangla default
@@ -611,6 +674,14 @@ let serverSeeded = false; // board_state already holds a real board
 let serverNotifications = null; // null = not fetched yet (use local fallback)
 let pendingSync = null; // { kind, action, detail } CR change not yet shared
 let lastBoardUpdatedAt = null;
+let menuOpen = false;
+let aboutOpen = false;
+let forumOpen = false;
+let forumMessagesServer = null; // null = not loaded yet
+let forumLoadError = false;
+let forumNotice = null; // { kind, text } shown inside the forum sheet
+let forumPollTimer = null;
+let forumDraft = { name: "", message: "" };
 
 function uid() {
   if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -2260,6 +2331,275 @@ function viewPanel() {
   return html;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* 3-dot menu, about dialog, discussion forum                          */
+/*                                                                     */
+/* The forum is the one student write: messages go to the shared       */
+/* Supabase table public.forum_messages (public read + insert with a   */
+/* name, delete only for the authenticated CR). Notices stay CR-only.  */
+/* ------------------------------------------------------------------ */
+
+function menuHtml() {
+  const unread = unreadNotifications().length;
+  const item = (action, icon, label, extra) =>
+    '<button type="button" role="menuitem" class="menu-item" data-action="' +
+    action + '"' + (extra || "") + '><span class="menu-icon" aria-hidden="true">' +
+    icon + "</span><span>" + esc(label) + "</span></button>";
+  return '<div class="menu-lang"><span class="menu-lang-label">' +
+    esc(t("menuLanguage")) + '</span><div class="menu-lang-toggle" role="group" ' +
+    'aria-label="' + esc(t("menuLanguage")) + '">' +
+    '<button type="button" data-action="menu-lang" data-lang="en" aria-pressed="' +
+    String(lang === "en") + '">English</button>' +
+    '<button type="button" data-action="menu-lang" data-lang="bn" aria-pressed="' +
+    String(lang === "bn") + '">বাংলা</button></div></div>' +
+    item("menu-panel", "🔐", t("panel") + (isUnlocked() ? " 🔓" : "")) +
+    item("menu-notifications", "🔔", t("notificationsTitle") +
+      (unread ? " (" + num(unread) + ")" : "")) +
+    item("menu-forum", "💬", t("discussionForum")) +
+    item("menu-about", "ℹ️", t("about"));
+}
+
+function renderMenu() {
+  const btn = document.getElementById("menuButton");
+  const drop = document.getElementById("menuDropdown");
+  if (!btn || !drop) return;
+  btn.setAttribute("aria-label", t("menu"));
+  btn.setAttribute("aria-expanded", String(menuOpen));
+  drop.hidden = !menuOpen;
+  drop.innerHTML = menuHtml();
+  const fab = document.getElementById("forumFab");
+  if (fab) {
+    fab.setAttribute("aria-label", t("forumOpen"));
+    fab.title = t("discussionForum");
+  }
+}
+
+function setMenuOpen(open) {
+  menuOpen = open;
+  renderMenu();
+}
+
+function renderAbout() {
+  const overlay = document.getElementById("aboutOverlay");
+  if (!overlay) return;
+  overlay.hidden = !aboutOpen;
+  if (!aboutOpen) return;
+  document.getElementById("aboutSheet").innerHTML =
+    '<div class="sheet-head"><h2>' + esc(t("aboutTitle")) + "</h2>" +
+    '<button type="button" class="icon-btn" data-action="close-about" aria-label="' +
+    esc(t("close")) + '">✕</button></div><p>' + esc(t("aboutBody")) + "</p>";
+}
+
+function forumSavedName() {
+  try { return localStorage.getItem(FORUM_NAME_KEY) || ""; } catch (err) { return ""; }
+}
+
+async function fetchForumMessages() {
+  const response = await sbFetch(
+    "/rest/v1/forum_messages?select=id,name,message,created_at" +
+    "&order=created_at.desc&limit=200");
+  if (!response.ok) throw new Error("forum fetch " + response.status);
+  const rows = await response.json();
+  return (rows || []).slice().reverse(); // oldest first, chat order
+}
+
+function markForumSeen() {
+  const latest = forumMessagesServer && forumMessagesServer.length
+    ? forumMessagesServer[forumMessagesServer.length - 1].created_at : null;
+  if (latest) {
+    try { localStorage.setItem(FORUM_SEEN_KEY, latest); } catch (err) { /* ignore */ }
+  }
+  const dot = document.getElementById("forumFabDot");
+  if (dot) dot.hidden = true;
+}
+
+async function checkForumUnread() {
+  if (forumOpen) return;
+  try {
+    const response = await sbFetch(
+      "/rest/v1/forum_messages?select=created_at&order=created_at.desc&limit=1");
+    if (!response.ok) return;
+    const rows = await response.json();
+    const latest = rows && rows[0] ? rows[0].created_at : null;
+    let seen = null;
+    try { seen = localStorage.getItem(FORUM_SEEN_KEY); } catch (err) { /* ignore */ }
+    const dot = document.getElementById("forumFabDot");
+    if (dot) dot.hidden = !(latest && (!seen || latest > seen));
+  } catch (err) { /* offline: no dot */ }
+}
+
+function forumBubbleHtml(msg) {
+  const mine = forumSavedName() && msg.name === forumSavedName();
+  const initial = esc(String(msg.name || "?").trim().charAt(0).toUpperCase() || "?");
+  return '<li class="chat-row' + (mine ? " mine" : "") + '">' +
+    (mine ? "" : '<span class="chat-avatar" aria-hidden="true">' + initial + "</span>") +
+    '<div class="chat-bubble-wrap">' +
+    (mine ? "" : '<div class="chat-name">' + esc(msg.name) + "</div>") +
+    '<div class="chat-bubble">' + esc(msg.message) + "</div>" +
+    '<div class="chat-meta">' + esc(fmtDateTime(msg.created_at)) +
+    (isUnlocked()
+      ? ' <button type="button" class="chat-delete" data-action="forum-delete-msg" ' +
+        'data-id="' + esc(msg.id) + '" aria-label="' + esc(t("forumDeleteMessage")) +
+        '" title="' + esc(t("forumDeleteMessage")) + '">🗑</button>'
+      : "") +
+    "</div></div></li>";
+}
+
+function renderForum() {
+  const overlay = document.getElementById("forumOverlay");
+  const sheet = document.getElementById("forumSheet");
+  if (!overlay || !sheet) return;
+  overlay.hidden = !forumOpen;
+  if (!forumOpen) return;
+  // Preserve an in-progress draft + focus across poll re-renders.
+  const nameInput = document.getElementById("forumName");
+  const msgInput = document.getElementById("forumMessage");
+  if (nameInput) forumDraft.name = nameInput.value;
+  if (msgInput) forumDraft.message = msgInput.value;
+  const activeId = document.activeElement && document.activeElement.id;
+  const selStart = msgInput && activeId === "forumMessage" ? msgInput.selectionStart : null;
+
+  let listHtml;
+  if (forumMessagesServer === null && !forumLoadError) {
+    listHtml = '<div class="empty">' + esc(t("forumLoading")) + "</div>";
+  } else if (forumLoadError && !forumMessagesServer) {
+    listHtml = '<div class="notice notice-error" role="status">' + esc(t("forumError")) +
+      ' <button type="button" class="btn btn-secondary btn-small" ' +
+      'data-action="forum-retry">' + esc(t("retryConnection")) + "</button></div>";
+  } else if (!forumMessagesServer.length) {
+    listHtml = '<div class="empty">' + esc(t("forumEmpty")) + "</div>";
+  } else {
+    listHtml = '<ul class="chat-list">' +
+      forumMessagesServer.map(forumBubbleHtml).join("") + "</ul>";
+  }
+
+  sheet.innerHTML =
+    '<div class="sheet-head"><div><h2>💬 ' + esc(t("discussionForum")) + "</h2>" +
+    '<p class="meta">' + esc(t("forumHint")) + "</p></div>" +
+    '<button type="button" class="icon-btn" data-action="forum-close" aria-label="' +
+    esc(t("close")) + '">✕</button></div>' +
+    (forumNotice
+      ? '<div class="notice notice-' + esc(forumNotice.kind) + '" role="status">' +
+        esc(forumNotice.text) + "</div>"
+      : "") +
+    '<div class="chat-scroll" id="forumScroll">' + listHtml + "</div>" +
+    '<form id="forumForm" class="forum-form">' +
+    '<div class="field"><label for="forumName">' + esc(t("forumName")) + "</label>" +
+    '<input id="forumName" name="name" required maxlength="' + FORUM_NAME_MAX +
+    '" autocomplete="name" placeholder="' + esc(t("forumNamePlaceholder")) +
+    '" value="' + esc(forumDraft.name || forumSavedName()) + '"></div>' +
+    '<div class="forum-send-row"><div class="field grow"><label class="sr-only" ' +
+    'for="forumMessage">' + esc(t("forumMessage")) + "</label>" +
+    '<textarea id="forumMessage" name="message" required rows="1" maxlength="' +
+    FORUM_MESSAGE_MAX + '" placeholder="' + esc(t("forumMessagePlaceholder")) +
+    '">' + esc(forumDraft.message) + "</textarea></div>" +
+    '<button type="submit" class="btn forum-send-btn">' + esc(t("forumSend")) +
+    "</button></div></form>";
+
+  const scroll = document.getElementById("forumScroll");
+  if (scroll) scroll.scrollTop = scroll.scrollHeight;
+  if (activeId === "forumName" || activeId === "forumMessage") {
+    const el = document.getElementById(activeId);
+    if (el) {
+      el.focus();
+      if (selStart !== null && el.setSelectionRange) {
+        try { el.setSelectionRange(selStart, selStart); } catch (err) { /* ignore */ }
+      }
+    }
+  }
+}
+
+async function refreshForum() {
+  try {
+    const rows = await fetchForumMessages();
+    const before = (forumMessagesServer || []).map((m) => m.id).join(",");
+    forumMessagesServer = rows;
+    forumLoadError = false;
+    if (forumOpen) {
+      markForumSeen();
+      if (rows.map((m) => m.id).join(",") !== before) renderForum();
+      else if (!document.getElementById("forumScroll")) renderForum();
+    }
+    return true;
+  } catch (err) {
+    forumLoadError = true;
+    if (forumOpen && !forumMessagesServer) renderForum();
+    return false;
+  }
+}
+
+function openForum() {
+  forumOpen = true;
+  forumNotice = null;
+  setMenuOpen(false);
+  renderForum();
+  refreshForum().then(() => { if (forumOpen) renderForum(); });
+  if (forumPollTimer) clearInterval(forumPollTimer);
+  forumPollTimer = setInterval(() => {
+    if (forumOpen && !document.hidden) refreshForum();
+  }, FORUM_POLL_MS);
+}
+
+function closeForum() {
+  forumOpen = false;
+  if (forumPollTimer) { clearInterval(forumPollTimer); forumPollTimer = null; }
+  renderForum();
+  checkForumUnread();
+}
+
+async function postForumMessage(name, message) {
+  const cleanName = String(name || "").trim();
+  const cleanMessage = String(message || "").trim();
+  if (!cleanName) { forumNotice = { kind: "error", text: t("forumNameRequired") }; return false; }
+  if (!cleanMessage) { forumNotice = { kind: "error", text: t("forumMessageRequired") }; return false; }
+  if (cleanName.length > FORUM_NAME_MAX || cleanMessage.length > FORUM_MESSAGE_MAX) {
+    forumNotice = { kind: "error", text: t("forumTooLong") };
+    return false;
+  }
+  try {
+    const response = await sbFetch("/rest/v1/forum_messages", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({ name: cleanName, message: cleanMessage }),
+    });
+    if (!response.ok) throw new Error("forum post " + response.status);
+    try { localStorage.setItem(FORUM_NAME_KEY, cleanName); } catch (err) { /* ignore */ }
+    forumDraft = { name: cleanName, message: "" };
+    forumNotice = null;
+    await refreshForum();
+    renderForum();
+    return true;
+  } catch (err) {
+    forumNotice = { kind: "error", text: t("forumSendFailed") };
+    renderForum();
+    return false;
+  }
+}
+
+async function deleteForumMessage(id) {
+  if (!isUnlocked()) return false; // CR moderation only
+  try {
+    let response = await sbFetch(
+      "/rest/v1/forum_messages?id=eq." + encodeURIComponent(id),
+      { method: "DELETE", authenticated: true });
+    if (response.status === 401 && await refreshCrSession()) {
+      response = await sbFetch(
+        "/rest/v1/forum_messages?id=eq." + encodeURIComponent(id),
+        { method: "DELETE", authenticated: true });
+    }
+    if (!response.ok) throw new Error("forum delete " + response.status);
+    forumNotice = null;
+    await refreshForum();
+    renderForum();
+    return true;
+  } catch (err) {
+    forumNotice = { kind: "error", text: t("forumSendFailed") };
+    renderForum();
+    return false;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Rendering                                                           */
 /* ------------------------------------------------------------------ */
@@ -2295,6 +2635,9 @@ function render() {
 
   document.getElementById("panelButton").textContent =
     t("panel") + (isUnlocked() ? " 🔓" : " 🔒");
+  renderMenu();
+  renderAbout();
+  if (forumOpen) renderForum();
 
   document.getElementById("tabNav").innerHTML = TAB_KEYS.map((key) =>
     '<button type="button" data-action="tab" data-view="' + key + '"' +
@@ -2446,6 +2789,26 @@ document.getElementById("panelButton").addEventListener("click", () => {
   render();
 });
 
+document.getElementById("menuButton").addEventListener("click", (event) => {
+  event.stopPropagation();
+  setMenuOpen(!menuOpen);
+});
+
+document.getElementById("forumFab").addEventListener("click", () => openForum());
+
+document.addEventListener("click", (event) => {
+  if (menuOpen && !event.target.closest(".menu-wrap")) setMenuOpen(false);
+  if (aboutOpen && event.target.id === "aboutOverlay") { aboutOpen = false; renderAbout(); }
+  if (forumOpen && event.target.id === "forumOverlay") closeForum();
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (menuOpen) setMenuOpen(false);
+  else if (aboutOpen) { aboutOpen = false; renderAbout(); }
+  else if (forumOpen) closeForum();
+});
+
 document.addEventListener("input", (event) => {
   if (event.target.id === "notesSearch") {
     searchQuery = event.target.value;
@@ -2459,7 +2822,38 @@ document.addEventListener("click", async (event) => {
   if (!button) return;
   const action = button.dataset.action;
 
-  if (action === "tab") {
+  if (action === "menu-lang") {
+    setMenuOpen(false);
+    setLanguage(button.dataset.lang);
+  } else if (action === "menu-panel") {
+    setMenuOpen(false);
+    view = "panel";
+    render();
+  } else if (action === "menu-notifications") {
+    setMenuOpen(false);
+    view = "notifications";
+    render();
+    syncFromServer().then((result) => { if (result.changed) render(); });
+  } else if (action === "menu-forum") {
+    openForum();
+  } else if (action === "menu-about") {
+    setMenuOpen(false);
+    aboutOpen = true;
+    renderAbout();
+  } else if (action === "close-about") {
+    aboutOpen = false;
+    renderAbout();
+  } else if (action === "forum-close") {
+    closeForum();
+  } else if (action === "forum-retry") {
+    forumLoadError = false;
+    renderForum();
+    refreshForum().then(() => { if (forumOpen) renderForum(); });
+  } else if (action === "forum-delete-msg") {
+    if (!isUnlocked()) return;
+    if (!window.confirm(t("confirmDelete"))) return;
+    await deleteForumMessage(button.dataset.id);
+  } else if (action === "tab") {
     view = button.dataset.view;
     render();
     syncFromServer().then((result) => { if (result.changed) render(); });
@@ -2581,7 +2975,10 @@ document.addEventListener("submit", async (event) => {
   const values = formValues(form);
 
   try {
-    if (form.classList && form.classList.contains("quick-room")) {
+    if (form.id === "forumForm") {
+      forumDraft = { name: values.name || "", message: values.message || "" };
+      await postForumMessage(values.name, values.message);
+    } else if (form.classList && form.classList.contains("quick-room")) {
       if (!isUnlocked()) return;
       const cls = data.classes.find((c) => c.id === form.dataset.classId);
       if (cls) {
@@ -2816,6 +3213,8 @@ if (typeof module !== "undefined" && module.exports) {
     viewHome, viewDeadlines, viewPanel, viewNotifications, deadlineGroupHtml,
     TAB_KEYS, notificationMessages, unreadNotifications, markAllNotificationsRead,
     crEmailFor, crLogin, isUnlocked, commitChange, syncFromServer,
+    menuHtml, renderMenu, openForum, closeForum, renderForum, renderAbout,
+    fetchForumMessages, postForumMessage, deleteForumMessage, forumBubbleHtml,
     boardStateForServer, SUPABASE_URL,
   };
 }
@@ -2840,3 +3239,5 @@ window.addEventListener("focus", () => {
 
 render(); // cached/demo board first paint
 syncFromServer().then(() => render());
+checkForumUnread();
+setInterval(checkForumUnread, 30000);
