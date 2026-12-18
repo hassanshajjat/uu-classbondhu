@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UU ClassBondhu — a class board for Uttara University students: today's classes, CR alerts, deadlines, notes and teacher consultation hours, in English and বাংলা.">
+  <title>UU ClassBondhu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skipLink">Skip to content</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">UU</div>
+        <div>
+          <h1 id="appTitle">UU ClassBondhu</h1>
+          <p id="appSubtitle">Uttara University class board</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge badge-demo" id="demoBadge" hidden></span>
+        <div class="lang-toggle" role="group" aria-label="Language / ভাষা">
+          <button type="button" id="langEn" aria-pressed="false">English</button>
+          <button type="button" id="langBn" aria-pressed="true">বাংলা</button>
+        </div>
+      </div>
+    </div>
+    <div class="header-inner section-row">
+      <label class="section-picker">
+        <span id="sectionLabel">Section</span>
+        <select id="sectionSelect" aria-label="Section"></select>
+      </label>
+      <button type="button" class="btn btn-ghost" id="panelButton"></button>
+    </div>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+    <div id="demoNotice" class="notice notice-demo" hidden></div>
+    <div id="alertBanner"></div>
+    <nav class="tab-nav" id="tabNav" aria-label="Main"></nav>
+    <section id="view" aria-live="polite"></section>
+    <footer class="app-footer" id="appFooter"></footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
