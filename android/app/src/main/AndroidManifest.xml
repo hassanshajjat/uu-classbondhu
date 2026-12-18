@@ -10,6 +10,12 @@
          across reboots. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- uu-forum-notify-v1: opt-in "instant notifications" foreground
+         service (dataSync type, required on targetSdk 34) checking
+         forum messages / CR notices / polls about every 45 seconds. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:label="@string/app_name"
@@ -23,6 +29,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -35,5 +42,12 @@
             android:name=".UpdateCheckJobService"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- uu-forum-notify-v1: instant-notification foreground
+             service; started only after the student opts in. -->
+        <service
+            android:name=".InstantNotificationService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 </manifest>

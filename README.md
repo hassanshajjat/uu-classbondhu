@@ -51,7 +51,13 @@ a notification whenever an update is published — in
     the native shell checks for new releases in the background about
     every 6 hours), the installed web app (PWA) and supported browsers.
     Permission is only ever requested when the toggle is tapped, never
-    on load.
+    on load. **Since uu-forum-notify-v1 this same consent also covers
+    forum-message, CR-notice and poll phone notifications** — see
+    "Phone notifications" under Features for the honest delay in each
+    mode, including the opt-in **⚡ তাৎক্ষণিক নোটিফিকেশন / Instant
+    notifications** toggle (Android app: checks about every 45 seconds
+    via a foreground service with a small persistent shade note and a
+    little extra battery use; default off).
   - *Maintainers (uu-force-update-v1):* on **every push** that changes
     the app, bump `APP_VERSION` in `app.js`, `"version"` in
     `version.json`, and `CACHE_NAME` in `sw.js` to the same new value —
@@ -95,15 +101,43 @@ a notification whenever an update is published — in
   result bars and percentages. The **discussion forum has polls too**:
   any logged-in student can create one there, with the same show/hide
   voters choice. The CR can close or delete any poll
-- **Discussion forum** — a small Messenger-style floating chat button at the
-  bottom opens the section forum: Messenger-like chat with profile-photo
-  avatars, grouped bubbles, optimistic sending (the bubble appears
-  instantly), Enter to send and smooth scrolling that only auto-scrolls
-  when you are near the bottom. Reading is open; posting needs the
-  student login above. Messages are shared through Supabase
-  (`forum_messages`) and refreshed every ~3 seconds while open, with an
-  unread dot on the chat button. Only the logged-in CR sees delete
-  buttons (moderation)
+- **Discussion forum (WhatsApp-like, uu-forum-notify-v1)** — a small
+  floating chat button at the bottom opens the section forum: chat
+  wallpaper, date separators (আজ / গতকাল / date), tailed bubbles with
+  per-student coloured names, time + ✓ sent tick inside the bubble,
+  profile-photo avatars, grouped bubbles, optimistic sending (the
+  bubble appears instantly and the composer clears at once), Enter to
+  send, a scroll-to-bottom button with an unread count, and smooth
+  scrolling that only auto-scrolls when you are near the bottom. The
+  **📎 attachment button** left of the message box opens a sheet with
+  **📷 ছবি / Photo** (compressed, inline bubble, tap for full screen),
+  **📄 PDF/ফাইল / PDF or file** (up to 10 MB, file card with name and
+  size, tap to open) and **📊 পোল / Poll**; a caption is optional.
+  Attachments upload to the `profile-photos` bucket under `forum/` and
+  ride in the message body as a `[[uu-attach:...]]` marker — no schema
+  change, old clients still show the caption. Reading is open; posting
+  needs the student login above. Messages are shared through Supabase
+  (`forum_messages`), pushed over Realtime while the app is open with
+  ~3-second polling as fallback, with an unread dot on the chat
+  button. Only the logged-in CR sees delete buttons (moderation)
+- **Phone notifications (uu-forum-notify-v1)** — new forum messages, CR
+  notices and polls raise real phone notifications (separate channels:
+  ডিসকাশন ফোরাম / নোটিশ / পোল / অ্যাপ আপডেট; tapping opens the forum or
+  the notifications tab; your own messages/polls never notify you).
+  There is no FCM/server push — no private key may live in the client —
+  so the honest delays are: **app open** ≈ instant (Realtime, polling
+  fallback 3–10 s); **Android app, ⚡ Instant notifications on** ≈
+  within about a minute even when closed (foreground service checking
+  ~every 45 s, small persistent shade note, a little extra battery,
+  default off); **Android app, update notifications only** = background
+  check about every 6 hours (about every 15 minutes — Android's
+  minimum — when instant mode is on); **installed web app (PWA) closed**
+  cannot receive alerts (that needs a push server) — install the APK
+  and enable instant notifications for reliable delivery. Turn
+  notifications on from **⋮ → আপডেটের নোটিফিকেশন** and/or
+  **⋮ → ⚡ তাৎক্ষণিক নোটিফিকেশন**; permission is requested only on tap.
+  ফোরামের মেসেজ, CR-এর নোটিশ ও পোলের নোটিফিকেশন পেতে Android অ্যাপে
+  তাৎক্ষণিক নোটিফিকেশন চালু রাখুন।
 - **Premium design + ⋮ menu** — gradient header/hero, soft-shadow rounded
   cards, countdown chips, polished tabs and an icon bottom navigation
   (icon + short label per tab, never truncated), dark mode via
@@ -124,8 +158,10 @@ a notification whenever an update is published — in
   notice, CR alert, note-picture upload, section changes) also inserts a
   notification row saying what changed and when; students see it in the
   **Notifications** tab with an unread badge and mark-all-read. The app
-  polls Supabase every ~15 seconds and on tab focus, so changes arrive
-  without refreshing. These are in-app notifications, not phone push
+  subscribes to Supabase Realtime and polls every ~10 seconds (and on
+  tab focus) as fallback, so changes arrive without refreshing — and
+  with notification consent they also raise phone notifications (see
+  "Phone notifications" above)
 - **Today's class board** — running class / next class with a live countdown,
   time and room, computed automatically from the weekly routine for each day
 - **Routine PDF import** — the CR uploads the university routine PDF once;
@@ -239,7 +275,11 @@ region). To recreate it from scratch:
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor
    (board + notifications + forum + students + polls/poll_votes tables,
    RLS policies, realtime publication, `class-notes` and
-   `profile-photos` storage buckets).
+   `profile-photos` storage buckets). On an existing project, run
+   **section 10** of that file once so forum messages and polls stream
+   over Realtime (uu-forum-notify-v1); until then tight polling covers
+   delivery a few seconds slower. Forum attachments need no schema
+   change.
 3. In **Authentication → Users**, create the single CR user
    `cr@uu-classbondhu.app` with a strong password, and give the user ID
    (`cr`) and password **only to the CR**.
@@ -269,7 +309,10 @@ supabase/    schema.sql — tables, RLS policies, storage bucket
 
 - [x] Backend/database (Supabase): shared board, one CR account, change
       notifications and note-picture storage for every student
-- [ ] True push notifications to students' phones whenever the CR changes
+- [ ] True server push (FCM/Web Push) — needs a server holding the
+      private key; until then uu-forum-notify-v1 phone notifications
+      (Realtime + instant-mode foreground service + background job)
+      cover forum/notice/poll alerts
       anything (routine, room, deadlines, special notices, alerts)
 - [x] Student university-ID login, profile photos, forum + home polls
 - [ ] Per-section CR accounts if more sections join (today: one CR account)

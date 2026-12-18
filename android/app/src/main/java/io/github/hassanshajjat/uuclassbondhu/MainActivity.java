@@ -31,6 +31,9 @@ public class MainActivity extends Activity {
     private static final String APP_URL =
             "https://hassanshajjat.github.io/uu-classbondhu/";
     private static final String APP_HOST = "hassanshajjat.github.io";
+    /** Notification tap target: "forum" | "notifications"
+     *  (uu-forum-notify-v1). */
+    static final String EXTRA_OPEN = "open";
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 1003;
 
@@ -102,8 +105,14 @@ public class MainActivity extends Activity {
         // checks version.json and notifies about new releases.
         webView.addJavascriptInterface(new UpdateNotificationBridge(),
                 "UUAndroidNotifications");
-        if (UpdateNotifications.isEnabled(this)) {
+        // uu-forum-notify-v1: keep the background notification check
+        // scheduled, restart instant mode if it was on, and check
+        // right away so opening the app surfaces anything missed.
+        if (UpdateNotifications.anyNotificationsEnabled(this)) {
             UpdateNotifications.schedule(this);
+            InstantNotificationService.start(this);
+            new Thread(() -> UpdateNotifications.checkAll(this, true),
+                    "uu-notification-check-open").start();
         }
 
         webView.setWebChromeClient(new WebChromeClient() {
@@ -146,7 +155,33 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);
         } else {
-            webView.loadUrl(APP_URL);
+            webView.loadUrl(APP_URL + deepLinkHash(getIntent()));
+        }
+    }
+
+    private static String deepLinkHash(Intent intent) {
+        if (intent == null) {
+            return "";
+        }
+        String open = intent.getStringExtra(EXTRA_OPEN);
+        if ("forum".equals(open)) {
+            return "#forum";
+        }
+        if ("notifications".equals(open)) {
+            return "#notifications";
+        }
+        return "";
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String hash = deepLinkHash(intent);
+        if (!hash.isEmpty() && webView != null) {
+            // The web app listens for hashchange and opens the target.
+            webView.evaluateJavascript(
+                    "window.location.hash = '" + hash + "';", null);
         }
     }
 
@@ -182,6 +217,48 @@ public class MainActivity extends Activity {
             UpdateNotifications.notifyUpdateAvailable(
                     MainActivity.this, version);
         }
+
+        /** uu-forum-notify-v1: instant-mode state for the ⋮ menu. */
+        @JavascriptInterface
+        public String getInstantState() {
+            return UpdateNotifications.instantState(MainActivity.this);
+        }
+
+        /** uu-forum-notify-v1: toggle instant mode (foreground
+         *  service checking about every 45 seconds). */
+        @JavascriptInterface
+        public void setInstantEnabled(boolean enabled) {
+            UpdateNotifications.setInstantEnabled(
+                    MainActivity.this, enabled);
+            if (enabled && Build.VERSION.SDK_INT >= 33
+                    && !UpdateNotifications.permissionGranted(
+                            MainActivity.this)) {
+                runOnUiThread(() -> requestPermissions(
+                        new String[]{
+                                android.Manifest.permission
+                                        .POST_NOTIFICATIONS},
+                        NOTIFICATION_PERMISSION_REQUEST));
+            }
+        }
+
+        /** uu-forum-notify-v1: identity for background checks so own
+         *  messages/polls and the CR's own notices never notify. */
+        @JavascriptInterface
+        public void setIdentity(String studentId, String lang,
+                                boolean isCr) {
+            UpdateNotifications.setIdentity(
+                    MainActivity.this, studentId, lang, isCr);
+        }
+
+        /** uu-forum-notify-v1: the open web app announces a new item;
+         *  post the phone notification natively (deduped by id
+         *  against the background checks). */
+        @JavascriptInterface
+        public void notifyMessage(String kind, String id, String title,
+                                  String body) {
+            UpdateNotifications.notifyMessage(
+                    MainActivity.this, kind, id, title, body);
+        }
     }
 
     @Override
@@ -195,7 +272,11 @@ public class MainActivity extends Activity {
         }
         boolean granted = UpdateNotifications.permissionGranted(this);
         if (!granted) {
+            // Master off also turns instant mode off.
             UpdateNotifications.setEnabled(this, false);
+        } else {
+            UpdateNotifications.schedule(this);
+            InstantNotificationService.start(this);
         }
         if (webView != null) {
             webView.evaluateJavascript(

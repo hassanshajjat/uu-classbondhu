@@ -33,14 +33,19 @@ const MENU_NAV_UPDATE_MARKER = "uu-menu-nav-update-v1"; // fixed menu + nav icon
 const COLOR_COPY_MARKER = "uu-color-copy-v1"; // per-section colors + natural Bangla + calm info banner
 const APK_NOTIFICATION_MARKER = "uu-apk-notification-v1"; // native APK update notification bridge
 const CLEANUP_MARKER = "uu-cleanup-v1"; // CR one-tap test-data cleanup
+const FORUM_NOTIFY_MARKER = "uu-forum-notify-v1"; // WhatsApp-like forum + attachments + instant notifications
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and show the update banner when it
    differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-cleanup-v1";
+const APP_VERSION = "uu-forum-notify-v1";
 const APP_RELEASE_DATE = "2026-12-18";
-const SYNC_POLL_MS = 15000;
+/* uu-forum-notify-v1: board/notification/poll fallback poll when the
+   Realtime websocket is unavailable (10s; forum itself polls at 3s
+   while open and its latest message is checked every 10s while the
+   app is open, so alerts still arrive promptly without Realtime). */
+const SYNC_POLL_MS = 10000;
 
 /* ------------------------------------------------------------------ */
 /* Translations                                                        */
@@ -235,7 +240,8 @@ const STRINGS = {
     markAllRead: "Mark all as read",
     notificationsNote:
       "Updates published by the CR appear here automatically for all " +
-      "students. Notifications are delivered within the app.",
+      "students. Turn on ⋮ → “Instant notifications” to also receive " +
+      "them on your phone right away.",
     manageNotices: "Tomorrow / special notices",
     addNotice: "Post a special notice",
     noticeDateHelp: "Defaults to tomorrow. It appears as a banner and in the notifications list.",
@@ -516,6 +522,67 @@ const STRINGS = {
     cleanupSafeNote:
       "Safe: routine/classes, section, student IDs, PINs and profile " +
       "photos will not be deleted.",
+    // Instant notifications + forum attachments (uu-forum-notify-v1)
+    instantNotifications: "Instant notifications",
+    instantNotificationsEnabled:
+      "Instant notifications are on. Forum messages, CR notices and " +
+      "polls will alert you on this phone within about a minute, even " +
+      "when the app is closed. This uses a little extra battery.",
+    instantNotificationsEnabledWeb:
+      "Instant notifications are on. While the app is open, forum " +
+      "messages, CR notices and polls alert you immediately. For " +
+      "alerts when the app is closed, use the Android app with " +
+      "instant notifications turned on.",
+    instantNotificationsDisabled: "Instant notifications are off.",
+    instantNotificationsBlocked:
+      "Notifications are blocked for this app. Please allow " +
+      "notifications in your device settings, then try again.",
+    instantNotificationsNotSupported:
+      "Phone notifications are not supported in this browser. " +
+      "Alerts will still appear inside the app, and the Android app " +
+      "can send instant phone notifications.",
+    notificationsHelp:
+      "🔔 Notifications: turn on ⋮ → “Instant notifications” and allow " +
+      "the permission, and forum messages, CR notices and new polls " +
+      "will reach your phone like Messenger/WhatsApp — within about " +
+      "a minute in the Android app, even when it is closed (it checks " +
+      "in the background; this uses a little extra battery, and a " +
+      "small “instant notifications on” note stays in the notification " +
+      "shade). With only “Update notifications” on, the Android app " +
+      "checks about every 15 minutes. In the installed web app (PWA), " +
+      "alerts arrive immediately while the app is open; a fully " +
+      "closed web app cannot receive them, so the Android app is the " +
+      "reliable choice for class alerts. Your own messages never " +
+      "notify you.",
+    forumNotificationTitle: "Discussion forum",
+    noticeNotificationTitle: "UU ClassBondhu notice",
+    pollNotificationTitle: "New poll",
+    forumNewMessagesSummary: "new forum messages",
+    forumAttach: "Attach photo, file or poll",
+    attachPhoto: "Photo",
+    attachFile: "PDF / file",
+    attachPoll: "Poll",
+    attachCaptionPlaceholder: "Add a caption…",
+    attachRemove: "Remove attachment",
+    attachSending: "Sending…",
+    attachFailed:
+      "The attachment could not be sent. Check the connection and " +
+      "try again — it is kept here so you can resend.",
+    attachTooLarge: "That file is too large. Please choose a file under 10 MB.",
+    attachInvalidType:
+      "This file type cannot be attached. Please choose a PDF or " +
+      "document file (for photos, use the Photo option).",
+    attachCaptionTooLong:
+      "The caption is too long with this attachment. Please shorten it.",
+    forumPhotoMessage: "📷 Photo",
+    forumFileMessage: "📄 File",
+    forumViewPhoto: "View photo",
+    forumOpenFile: "Open file",
+    forumToday: "Today",
+    forumYesterday: "Yesterday",
+    forumScrollBottom: "Scroll to latest messages",
+    forumSent: "Sent",
+    forumSending: "Sending",
   },
   bn: {
     skip: "মূল অংশে যান",
@@ -701,7 +768,8 @@ const STRINGS = {
     markAllRead: "সব রিড মার্ক করুন",
     notificationsNote:
       "CR-এর প্রকাশিত প্রতিটি আপডেট স্বয়ংক্রিয়ভাবে এখানে সব স্টুডেন্টের " +
-      "জন্য দেখা যায়। নোটিশগুলো অ্যাপের ভেতরেই পৌঁছে দেওয়া হয়।",
+      "জন্য দেখা যায়। ফোনেও সঙ্গে সঙ্গে পেতে ⋮ → “তাৎক্ষণিক নোটিফিকেশন” " +
+      "চালু করুন।",
     manageNotices: "আগামীকাল / বিশেষ নোটিশ",
     addNotice: "বিশেষ নোটিশ প্রকাশ করুন",
     noticeDateHelp: "তারিখ হিসেবে আগামীকাল ধরা হয়েছে। এটি ব্যানার ও নোটিশের তালিকায় দেখা যাবে।",
@@ -981,6 +1049,63 @@ const STRINGS = {
     cleanupSafeNote:
       "নিরাপদ: রুটিন/ক্লাস, সেকশন, স্টুডেন্ট আইডি, PIN আর প্রোফাইল " +
       "ছবি মোছা হবে না।",
+    // তাৎক্ষণিক নোটিফিকেশন + ফোরাম অ্যাটাচমেন্ট (uu-forum-notify-v1)
+    instantNotifications: "তাৎক্ষণিক নোটিফিকেশন",
+    instantNotificationsEnabled:
+      "তাৎক্ষণিক নোটিফিকেশন চালু হয়েছে। অ্যাপ বন্ধ থাকলেও ফোরামের " +
+      "মেসেজ, CR-এর নোটিশ ও পোলের খবর প্রায় এক মিনিটের মধ্যে এই " +
+      "ফোনে পৌঁছে যাবে। এতে সামান্য বাড়তি ব্যাটারি খরচ হবে।",
+    instantNotificationsEnabledWeb:
+      "তাৎক্ষণিক নোটিফিকেশন চালু হয়েছে। অ্যাপ খোলা থাকলে ফোরামের " +
+      "মেসেজ, CR-এর নোটিশ ও পোলের খবর সঙ্গে সঙ্গে পাবেন। অ্যাপ বন্ধ " +
+      "থাকলেও পেতে Android অ্যাপে তাৎক্ষণিক নোটিফিকেশন চালু করুন।",
+    instantNotificationsDisabled: "তাৎক্ষণিক নোটিফিকেশন বন্ধ করা হয়েছে।",
+    instantNotificationsBlocked:
+      "এই অ্যাপের জন্য নোটিফিকেশন বন্ধ রাখা হয়েছে। অনুগ্রহ করে " +
+      "ডিভাইসের সেটিংস থেকে নোটিফিকেশনের অনুমতি দিয়ে আবার চেষ্টা করুন।",
+    instantNotificationsNotSupported:
+      "এই ব্রাউজারে ফোন নোটিফিকেশন সাপোর্ট করে না। অ্যাপের ভেতরে " +
+      "খবর পাবেনই, আর Android অ্যাপে তাৎক্ষণিক ফোন নোটিফিকেশন পাওয়া যাবে।",
+    notificationsHelp:
+      "🔔 নোটিফিকেশন: ⋮ → “তাৎক্ষণিক নোটিফিকেশন” চালু করে অনুমতি দিলে " +
+      "ফোরামের মেসেজ, CR-এর নোটিশ ও নতুন পোলের খবর Messenger/WhatsApp-এর " +
+      "মতো ফোনে পৌঁছে যাবে — Android অ্যাপে প্রায় এক মিনিটের মধ্যে, অ্যাপ " +
+      "বন্ধ থাকলেও (পেছনে যাচাই চলে; এতে সামান্য বাড়তি ব্যাটারি খরচ হয় " +
+      "এবং নোটিফিকেশন প্যানেলে ছোট একটি “তাৎক্ষণিক নোটিফিকেশন চালু আছে” " +
+      "বার্তা থাকে)। শুধু “আপডেটের নোটিফিকেশন” চালু থাকলে Android অ্যাপ " +
+      "প্রায় ১৫ মিনিট অন্তর যাচাই করে। ইনস্টল করা ওয়েব অ্যাপে (PWA) অ্যাপ " +
+      "খোলা থাকলে খবর সঙ্গে সঙ্গে আসে; পুরোপুরি বন্ধ ওয়েব অ্যাপে আসে " +
+      "না, তাই ক্লাসের খবরের জন্য Android অ্যাপই নির্ভরযোগ্য। নিজের পাঠানো " +
+      "মেসেজের নোটিফিকেশন আপনি পাবেন না।",
+    forumNotificationTitle: "ডিসকাশন ফোরাম",
+    noticeNotificationTitle: "UU ClassBondhu নোটিশ",
+    pollNotificationTitle: "নতুন পোল",
+    forumNewMessagesSummary: "টি নতুন ফোরাম মেসেজ",
+    forumAttach: "ছবি, ফাইল বা পোল অ্যাটাচ করুন",
+    attachPhoto: "ছবি",
+    attachFile: "PDF / ফাইল",
+    attachPoll: "পোল",
+    attachCaptionPlaceholder: "ক্যাপশন লিখুন…",
+    attachRemove: "অ্যাটাচমেন্ট সরান",
+    attachSending: "পাঠানো হচ্ছে…",
+    attachFailed:
+      "অ্যাটাচমেন্ট পাঠানো যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন — " +
+      "আবার পাঠানোর জন্য এটি এখানেই রাখা হয়েছে।",
+    attachTooLarge: "ফাইলটি খুব বড়। অনুগ্রহ করে ১০ MB-এর ছোট ফাইল বেছে নিন।",
+    attachInvalidType:
+      "এই ধরনের ফাইল অ্যাটাচ করা যাবে না। অনুগ্রহ করে PDF বা ডকুমেন্ট " +
+      "ফাইল বেছে নিন (ছবির জন্য ছবি অপশন ব্যবহার করুন)।",
+    attachCaptionTooLong:
+      "এই অ্যাটাচমেন্টের সঙ্গে ক্যাপশনটি খুব লম্বা হয়ে গেছে। অনুগ্রহ করে ছোট করুন।",
+    forumPhotoMessage: "📷 ছবি",
+    forumFileMessage: "📄 ফাইল",
+    forumViewPhoto: "ছবি দেখুন",
+    forumOpenFile: "ফাইল খুলুন",
+    forumToday: "আজ",
+    forumYesterday: "গতকাল",
+    forumScrollBottom: "সর্বশেষ মেসেজে যান",
+    forumSent: "পাঠানো হয়েছে",
+    forumSending: "পাঠানো হচ্ছে",
   },
 };
 
@@ -1308,6 +1433,7 @@ async function toggleUpdateNotifications() {
       setUpdateNotificationsPreference(false);
       return "off";
     }
+    pendingNotificationToggle = "update";
     try { bridge.setEnabled(true); } catch (err) { return "denied"; }
     setUpdateNotificationsPreference(true);
     /* Android may still be showing the permission dialog; the native
@@ -1339,19 +1465,506 @@ async function toggleUpdateNotifications() {
   return "on";
 }
 
-/* Called by the Android shell after the POST_NOTIFICATIONS dialog. */
+/* Called by the Android shell after the POST_NOTIFICATIONS dialog.
+   uu-forum-notify-v1: one dialog serves both toggles; whichever the
+   student just tapped is remembered so the right confirmation shows. */
+let pendingNotificationToggle = null; // "update" | "instant"
 if (typeof window !== "undefined") {
   window.__uuUpdateNotificationPermissionResult = (granted) => {
+    const which = pendingNotificationToggle;
+    pendingNotificationToggle = null;
     if (granted) {
       setUpdateNotificationsPreference(true);
-      setFlash("success", t("updateNotificationsEnabled"));
+      if (which === "instant") {
+        setInstantNotificationsPreference(true);
+        setFlash("success", t("instantNotificationsEnabled"));
+      } else {
+        setFlash("success", t("updateNotificationsEnabled"));
+      }
       maybeNotifyUpdateAvailable();
     } else {
       setUpdateNotificationsPreference(false);
-      setFlash("info", t("updateNotificationsBlocked"));
+      setInstantNotificationsPreference(false);
+      setFlash("info", t(which === "instant"
+        ? "instantNotificationsBlocked" : "updateNotificationsBlocked"));
     }
     render();
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* uu-forum-notify-v1: phone notifications for forum messages, CR     */
+/* notices and polls — Messenger/WhatsApp-style, as instant as each   */
+/* platform honestly allows (no FCM/VAPID server push: no private     */
+/* key may live in this client).                                      */
+/*                                                                    */
+/* Delivery paths, fastest first:                                     */
+/*  1. App open (any platform): Supabase Realtime websocket pushes    */
+/*     new rows in ~a second; tight polling is the fallback (forum    */
+/*     3s while open, latest-message check 10s, board/notices/polls   */
+/*     10s). System notification + in-app flash + badges.             */
+/*  2. Android APK, app closed, instant notifications ON: a native    */
+/*     foreground service checks about every 45 seconds and posts a   */
+/*     real phone notification (small persistent shade note, a       */
+/*     little extra battery).                                         */
+/*  3. Android APK, app closed, only update notifications ON: a       */
+/*     persisted JobScheduler job checks about every 15 minutes.      */
+/*  4. Installed PWA fully closed: cannot be woken without a push     */
+/*     server — the About text says so honestly and points to the     */
+/*     Android app for class alerts.                                  */
+/* Own messages/polls and the CR's own notices never notify. The      */
+/* first fetch on a device primes the seen-set silently, so old       */
+/* messages never flood a fresh install.                              */
+/* ------------------------------------------------------------------ */
+
+const INSTANT_NOTIFICATIONS_KEY = "uu-classbondhu-instant-notifications-v1";
+const NOTIFIED_IDS_KEY = "uu-classbondhu-notified-ids-v1";
+const NOTIFY_KIND_FORUM = "forum";
+const NOTIFY_KIND_NOTICE = "notice";
+const NOTIFY_KIND_POLL = "poll";
+
+function instantNotificationsPreference() {
+  try { return localStorage.getItem(INSTANT_NOTIFICATIONS_KEY) === "1"; }
+  catch (err) { return false; }
+}
+
+function setInstantNotificationsPreference(on) {
+  try {
+    localStorage.setItem(INSTANT_NOTIFICATIONS_KEY, on ? "1" : "0");
+  } catch (err) { /* preference only */ }
+}
+
+/* "unsupported" | "denied" | "on" | "off" — what the ⋮ menu shows. */
+function instantNotificationsState() {
+  const bridge = androidNotificationBridge();
+  if (bridge && typeof bridge.getInstantState === "function") {
+    try {
+      const state = bridge.getInstantState();
+      if (state === "on" || state === "off" || state === "denied") {
+        return state;
+      }
+    } catch (err) { /* fall through to the web API */ }
+  }
+  const api = notificationApi();
+  if (!api || typeof api.requestPermission !== "function") {
+    return "unsupported";
+  }
+  if (api.permission === "denied") return "denied";
+  return instantNotificationsPreference() && api.permission === "granted"
+    ? "on" : "off";
+}
+
+/* Master consent for phone alerts about messages/notices/polls:
+   either notification toggle on (instant implies update, turning
+   update off turns instant off too — mirrored in the native shell). */
+function phoneNotificationsConsented() {
+  return updateNotificationsState() === "on" ||
+    instantNotificationsState() === "on";
+}
+
+/* ⋮ menu instant toggle. Permission is requested ONLY here, on the
+   student's tap — never on load. Default is OFF until enabled. */
+async function toggleInstantNotifications() {
+  const bridge = androidNotificationBridge();
+  if (bridge && typeof bridge.setInstantEnabled === "function") {
+    if (instantNotificationsState() === "on") {
+      try { bridge.setInstantEnabled(false); } catch (err) { /* ignore */ }
+      setInstantNotificationsPreference(false);
+      return "off";
+    }
+    pendingNotificationToggle = "instant";
+    try { bridge.setInstantEnabled(true); } catch (err) { return "denied"; }
+    setInstantNotificationsPreference(true);
+    setUpdateNotificationsPreference(true); // instant implies update
+    return instantNotificationsState() === "on" ? "on" : "pending";
+  }
+  const api = notificationApi();
+  if (!api || typeof api.requestPermission !== "function") {
+    return "unsupported";
+  }
+  if (instantNotificationsState() === "on") {
+    setInstantNotificationsPreference(false);
+    return "off";
+  }
+  if (api.permission === "denied") return "denied";
+  let permission = api.permission;
+  if (permission !== "granted") {
+    try { permission = await api.requestPermission(); }
+    catch (err) { return "denied"; }
+  }
+  if (permission !== "granted") {
+    setInstantNotificationsPreference(false);
+    return "denied";
+  }
+  setInstantNotificationsPreference(true);
+  return "on-web";
+}
+
+/* Seen-id store: { primed:{forum,notice,poll}, forum:[ids], ... }.
+   Persisted so a restart never re-notifies; capped per kind. */
+function loadNotifiedIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(NOTIFIED_IDS_KEY) || "null");
+    if (parsed && typeof parsed === "object") {
+      parsed.primed = parsed.primed || {};
+      [NOTIFY_KIND_FORUM, NOTIFY_KIND_NOTICE, NOTIFY_KIND_POLL]
+        .forEach((kind) => {
+          if (!Array.isArray(parsed[kind])) parsed[kind] = [];
+        });
+      return parsed;
+    }
+  } catch (err) { /* fall through to a fresh store */ }
+  return { primed: {}, forum: [], notice: [], poll: [] };
+}
+
+function saveNotifiedIds(store) {
+  try { localStorage.setItem(NOTIFIED_IDS_KEY, JSON.stringify(store)); }
+  catch (err) { /* storage full/blocked: in-memory dedupe still applies */ }
+}
+
+let notifiedIdsStore = loadNotifiedIds();
+const APP_BOOT_AT = Date.now();
+
+/* Returns the genuinely-new items of one kind and marks everything
+   seen. The very first batch on a device only primes (no alerts for
+   history). Items older than a day never alert either. */
+function collectNewNotifyItems(kind, items) {
+  const store = notifiedIdsStore;
+  const seen = new Set(store[kind]);
+  const fresh = (items || []).filter((item) =>
+    item && item.id && !seen.has(String(item.id)));
+  (items || []).forEach((item) => {
+    if (item && item.id) seen.add(String(item.id));
+  });
+  store[kind] = Array.from(seen).slice(-300);
+  const primed = !!store.primed[kind];
+  store.primed[kind] = true;
+  saveNotifiedIds(store);
+  if (!primed) {
+    /* History primes silently, but anything created after this app
+       opened is genuinely new and must still alert. */
+    return fresh.filter((item) =>
+      new Date(item.created_at).getTime() > APP_BOOT_AT);
+  }
+  const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  return fresh.filter((item) => {
+    const at = new Date(item.created_at).getTime();
+    return !Number.isFinite(at) || at > dayAgo;
+  });
+}
+
+/* Post one system (phone) notification. In the APK the native bridge
+   posts it and records the id in its own seen-set, so the background
+   job/service never repeats what the open app already announced (and
+   vice versa: the bridge suppresses ids it already announced). */
+async function showPhoneNotification(kind, id, title, body, url) {
+  if (!phoneNotificationsConsented()) return false;
+  const bridge = androidNotificationBridge();
+  if (bridge && typeof bridge.notifyMessage === "function") {
+    try {
+      return !!bridge.notifyMessage(kind, String(id || ""), title, body);
+    } catch (err) { /* fall through to the web API */ }
+  }
+  const api = notificationApi();
+  if (!api || api.permission !== "granted") return false;
+  const options = {
+    body,
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    tag: "uu-classbondhu-" + kind + "-" + (id || "latest"),
+    data: { url: url || "./" },
+  };
+  try {
+    if (swRegistration &&
+        typeof swRegistration.showNotification === "function") {
+      await swRegistration.showNotification(title, options);
+    } else {
+      const notification = new api(title, options);
+      notification.onclick = () => {
+        try { window.focus(); } catch (err) { /* ignore */ }
+        if (url && url.indexOf("#forum") !== -1) openForum();
+        else if (url && url.indexOf("#notifications") !== -1) {
+          view = "notifications"; render();
+        }
+        try { notification.close(); } catch (err) { /* ignore */ }
+      };
+    }
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+function buzzPhone() {
+  try {
+    if (typeof navigator !== "undefined" && navigator.vibrate) {
+      navigator.vibrate(30);
+    }
+  } catch (err) { /* vibration is a nicety only */ }
+}
+
+/* Short preview of a forum message for notifications/flashes,
+   attachment-aware (uu-forum-notify-v1 marker encoding). */
+function forumMessagePreview(msg) {
+  const parsed = parseForumAttachment(msg && msg.message);
+  if (parsed) {
+    const label = parsed.kind === "image"
+      ? t("forumPhotoMessage")
+      : t("forumFileMessage") + (parsed.name ? ": " + parsed.name : "");
+    return parsed.caption ? label + " — " + parsed.caption : label;
+  }
+  return String((msg && msg.message) || "").trim();
+}
+
+/* New forum messages (realtime insert, poll, or unread check). */
+function handleNewForumMessages(messages) {
+  const fresh = collectNewNotifyItems(NOTIFY_KIND_FORUM, messages);
+  if (!fresh.length) return [];
+  const session = studentSession();
+  const others = fresh.filter((msg) =>
+    !(session && msg.student_id && msg.student_id === session.student_id));
+  if (!others.length) return fresh;
+  const dot = document.getElementById("forumFabDot");
+  if (dot && !forumOpen) dot.hidden = false;
+  if (forumOpen && !document.hidden) return fresh; // already looking at it
+  buzzPhone();
+  const latest = others[others.length - 1];
+  const sender = latest.name || latest.student_id || t("forumNotificationTitle");
+  const body = others.length > 3
+    ? num(others.length) + " " + (lang === "bn"
+        ? t("forumNewMessagesSummary")
+        : t("forumNewMessagesSummary"))
+    : sender + ": " + forumMessagePreview(latest);
+  if (!forumOpen) {
+    setFlash("info", "💬 " + body);
+    render();
+  }
+  showPhoneNotification(NOTIFY_KIND_FORUM,
+    others.length > 3 ? "summary-" + latest.id : latest.id,
+    t("forumNotificationTitle"), body, "./#forum");
+  return fresh;
+}
+
+/* New CR change-notifications. The CR's own changes never alert the
+   CR's own device. */
+function handleNewNoticeNotifications(notifications) {
+  const fresh = collectNewNotifyItems(NOTIFY_KIND_NOTICE, notifications);
+  if (!fresh.length || isUnlocked()) return fresh;
+  buzzPhone();
+  const latest = fresh[fresh.length - 1];
+  const body = lang === "bn" ? latest.message_bn : latest.message_en;
+  if (view !== "notifications" || document.hidden) {
+    setFlash("info", "🔔 " + body);
+    render();
+  }
+  showPhoneNotification(NOTIFY_KIND_NOTICE, latest.id,
+    t("noticeNotificationTitle"), body, "./#notifications");
+  return fresh;
+}
+
+/* New polls (home = CR, forum = student). Own polls never alert. */
+function handleNewPolls(polls) {
+  const fresh = collectNewNotifyItems(NOTIFY_KIND_POLL, polls);
+  if (!fresh.length) return fresh;
+  const session = studentSession();
+  const others = fresh.filter((poll) =>
+    !(session && poll.created_by === session.student_id) &&
+    !(poll.location === "home" && isUnlocked()));
+  if (!others.length) return fresh;
+  buzzPhone();
+  const latest = others[others.length - 1];
+  const body = String(latest.question || "");
+  setFlash("info", "📊 " + t("pollNotificationTitle") + ": " + body);
+  render();
+  showPhoneNotification(NOTIFY_KIND_POLL, latest.id,
+    t("pollNotificationTitle"), body,
+    latest.location === "forum" ? "./#forum" : "./");
+  return fresh;
+}
+
+/* Tell the native shell who is using the app, so its background
+   checks skip the student's own messages (and the CR's own notices)
+   and write notifications in the chosen language. */
+let lastBridgeIdentity = "";
+function syncIdentityToBridge() {
+  const bridge = androidNotificationBridge();
+  if (!bridge || typeof bridge.setIdentity !== "function") return;
+  const session = studentSession();
+  const identity = [
+    session ? session.student_id : "", lang, isUnlocked() ? "cr" : "",
+  ].join("|");
+  if (identity === lastBridgeIdentity) return;
+  lastBridgeIdentity = identity;
+  try {
+    bridge.setIdentity(session ? session.student_id : "", lang,
+      isUnlocked());
+  } catch (err) { /* identity sync is best-effort */ }
+}
+
+/* ------------------------------------------------------------------ */
+/* Supabase Realtime (uu-forum-notify-v1): hand-rolled Phoenix         */
+/* websocket, dependency-free. One channel per table so a table that  */
+/* is not in the realtime publication yet (forum_messages / polls /   */
+/* poll_votes need the SQL in supabase/schema.sql section 10) only    */
+/* loses its own channel — board + notifications keep streaming and   */
+/* tight polling covers the rest. Reconnects with backoff.            */
+/* ------------------------------------------------------------------ */
+
+const REALTIME_TABLES = [
+  "forum_messages", "notifications", "polls", "poll_votes", "board_state",
+];
+let realtimeSocket = null;
+let realtimeRef = 0;
+let realtimeHeartbeatTimer = null;
+let realtimeReconnectTimer = null;
+let realtimeBackoffMs = 1000;
+const realtimeJoinedTables = new Set();
+const realtimeUnavailableTables = new Set();
+let realtimeSyncDebounce = null;
+
+function realtimeSend(topic, event, payload) {
+  if (!realtimeSocket || realtimeSocket.readyState !== 1) return false;
+  realtimeRef += 1;
+  try {
+    realtimeSocket.send(JSON.stringify(
+      { topic, event, payload, ref: String(realtimeRef) }));
+    return true;
+  } catch (err) { return false; }
+}
+
+function realtimeJoinTable(table) {
+  realtimeSend("realtime:uu-" + table, "phx_join", {
+    config: {
+      broadcast: { ack: false, self: false },
+      presence: { key: "" },
+      postgres_changes: [{ event: "*", schema: "public", table }],
+      private: false,
+    },
+    access_token: SUPABASE_PUBLISHABLE_KEY,
+  });
+}
+
+function scheduleRealtimeSync() {
+  if (realtimeSyncDebounce) clearTimeout(realtimeSyncDebounce);
+  realtimeSyncDebounce = setTimeout(() => {
+    realtimeSyncDebounce = null;
+    syncFromServer().then((result) => { if (result.changed) render(); });
+  }, 400);
+}
+
+function handleRealtimeChange(table, type, record, oldRecord) {
+  if (table === "forum_messages") {
+    if (type === "INSERT" && record) {
+      if (forumMessagesServer &&
+          !forumMessagesServer.some((m) => m.id === record.id)) {
+        const pendingIndex = forumMessagesServer.findIndex((m) =>
+          m.pending && m.student_id === record.student_id &&
+          m.message === record.message);
+        if (pendingIndex !== -1) {
+          forumMessagesServer[pendingIndex] =
+            Object.assign({}, record, { pending: false });
+        } else {
+          forumMessagesServer = forumMessagesServer.concat([record]);
+        }
+      }
+      handleNewForumMessages([record]);
+      if (forumOpen) {
+        forumUnreadWhileScrolled += 1; // cleared when at the bottom
+        renderForum();
+      }
+    } else if (type === "DELETE" && oldRecord && forumMessagesServer) {
+      forumMessagesServer = forumMessagesServer
+        .filter((m) => m.id !== oldRecord.id);
+      if (forumOpen) renderForum();
+    }
+    return;
+  }
+  if (table === "notifications") {
+    if (type === "INSERT" && record) {
+      if (serverNotifications &&
+          !serverNotifications.some((n) => n.id === record.id)) {
+        serverNotifications = [record].concat(serverNotifications);
+      }
+      handleNewNoticeNotifications([record]);
+      render();
+    }
+    return;
+  }
+  if (table === "polls") {
+    if (type === "INSERT" && record) handleNewPolls([record]);
+    scheduleRealtimeSync(); // refresh polls + votes + board together
+    return;
+  }
+  if (table === "poll_votes" || table === "board_state") {
+    scheduleRealtimeSync();
+  }
+}
+
+function handleRealtimeMessage(raw) {
+  let frame;
+  try { frame = JSON.parse(raw); } catch (err) { return; }
+  if (!frame || !frame.topic) return;
+  const table = frame.topic.replace("realtime:uu-", "");
+  if (frame.event === "phx_reply") {
+    const status = frame.payload && frame.payload.status;
+    if (status === "ok" && REALTIME_TABLES.includes(table)) {
+      realtimeJoinedTables.add(table);
+      realtimeBackoffMs = 1000;
+    } else if (status === "error" && REALTIME_TABLES.includes(table)) {
+      /* Table not in the realtime publication yet: polling covers it
+         until supabase/schema.sql section 10 is run in the dashboard. */
+      realtimeUnavailableTables.add(table);
+    }
+    return;
+  }
+  if (frame.event === "postgres_changes" && frame.payload &&
+      frame.payload.data) {
+    const data = frame.payload.data;
+    handleRealtimeChange(data.table || table, data.type,
+      data.record, data.old_record);
+  }
+}
+
+function startRealtime() {
+  if (typeof WebSocket === "undefined") return false;
+  if (realtimeSocket &&
+      (realtimeSocket.readyState === 0 || realtimeSocket.readyState === 1)) {
+    return true;
+  }
+  const url = SUPABASE_URL.replace(/^https:/, "wss:") +
+    "/realtime/v1/websocket?apikey=" +
+    encodeURIComponent(SUPABASE_PUBLISHABLE_KEY) + "&vsn=1.0.0";
+  let socket;
+  try { socket = new WebSocket(url); } catch (err) { return false; }
+  realtimeSocket = socket;
+  socket.onopen = () => {
+    realtimeBackoffMs = 1000;
+    REALTIME_TABLES.forEach(realtimeJoinTable);
+    if (realtimeHeartbeatTimer) clearInterval(realtimeHeartbeatTimer);
+    realtimeHeartbeatTimer = setInterval(() => {
+      realtimeSend("phoenix", "heartbeat", {});
+    }, 25000);
+  };
+  socket.onmessage = (event) => handleRealtimeMessage(event.data);
+  const onDown = () => {
+    if (realtimeSocket === socket) realtimeSocket = null;
+    realtimeJoinedTables.clear();
+    if (realtimeHeartbeatTimer) {
+      clearInterval(realtimeHeartbeatTimer);
+      realtimeHeartbeatTimer = null;
+    }
+    if (realtimeReconnectTimer) return;
+    realtimeReconnectTimer = setTimeout(() => {
+      realtimeReconnectTimer = null;
+      startRealtime();
+    }, realtimeBackoffMs);
+    realtimeBackoffMs = Math.min(realtimeBackoffMs * 2, 30000);
+  };
+  socket.onclose = onDown;
+  socket.onerror = () => {
+    try { socket.close(); } catch (err) { /* onclose will retry */ }
+  };
+  return true;
 }
 
 function renderUpdateBanner() {
@@ -1537,6 +2150,15 @@ let lastSentForumAt = 0;
 let forumTypedSinceSend = false; // input event in the box after a send
 let forumSendSeq = 0; // guards overlapping sends from clearing each other
 let forumScrollForce = false;
+/* uu-forum-notify-v1: WhatsApp-style attachments + scroll state.
+   pendingAttachment = { kind:"image"|"file", file, name, size,
+   previewUrl } chosen but not sent yet; the caption lives in the
+   message box. forumAttachOpen shows the 📎 sheet. */
+let forumAttachOpen = false;
+let pendingAttachment = null;
+let forumAttachmentSending = false;
+let forumPhotoLightboxUrl = null;
+let forumUnreadWhileScrolled = 0; // new msgs arrived while reading up
 let authOpen = false;
 let authMode = "login"; // login | setup | profile
 let authNotice = null;
@@ -1817,6 +2439,9 @@ async function syncFromServer() {
       ? serverNotifications[0].id : null;
     syncState = "online";
     serverNotifications = notifications;
+    /* uu-forum-notify-v1: alert on genuinely new CR notices (the
+       first fetch only primes; realtime inserts alert separately). */
+    handleNewNoticeNotifications(notifications);
     let changed = wasOffline || pollsChanged ||
       (notifications[0] ? notifications[0].id : null) !== previousNewest;
     if (board && board.state && Object.keys(board.state).length > 0) {
@@ -3811,6 +4436,8 @@ async function fetchPolls() {
   fetchPolls._signature = signature;
   pollsServer = polls || [];
   pollVotesServer = votes || [];
+  /* uu-forum-notify-v1: alert on genuinely new polls. */
+  handleNewPolls(pollsServer);
   return changed;
 }
 
@@ -4293,6 +4920,7 @@ function menuHtml() {
       ? item("menu-install", "📲", t("installApp")) : "") +
     item("menu-update", "🔄", t("checkUpdates")) +
     updateNotificationsMenuItem() +
+    instantNotificationsMenuItem() +
     item("menu-about", "ℹ️", t("about"));
 }
 
@@ -4307,6 +4935,22 @@ function updateNotificationsMenuItem() {
     String(state === "on") + '"><span class="menu-icon" aria-hidden="true">' +
     '🔔</span><span class="menu-item-label">' +
     esc(t("updateNotifications")) + '</span>' +
+    '<span class="menu-state-pill' + (state === "on" ? " is-on" : "") + '">' +
+    esc(stateLabel) + "</span></button>";
+}
+
+/* uu-forum-notify-v1: instant-notification state in the ⋮ menu. */
+function instantNotificationsMenuItem() {
+  const state = instantNotificationsState();
+  const stateLabel = t("updateNotifications" +
+    (state === "on" ? "On" :
+     state === "denied" ? "Denied" :
+     state === "unsupported" ? "Unsupported" : "Off"));
+  return '<button type="button" role="menuitemcheckbox" class="menu-item" ' +
+    'data-action="menu-instant-notifications" aria-checked="' +
+    String(state === "on") + '"><span class="menu-icon" aria-hidden="true">' +
+    '⚡</span><span class="menu-item-label">' +
+    esc(t("instantNotifications")) + '</span>' +
     '<span class="menu-state-pill' + (state === "on" ? " is-on" : "") + '">' +
     esc(stateLabel) + "</span></button>";
 }
@@ -4365,6 +5009,7 @@ function renderAbout() {
     '<button type="button" class="icon-btn" data-action="close-about" aria-label="' +
     esc(t("close")) + '">✕</button></div><p>' + esc(t("aboutBody")) + "</p>" +
     '<p>' + esc(t("installHelp")) + "</p>" +
+    '<p>' + esc(t("notificationsHelp")) + "</p>" +
     '<p>' + esc(t("updateHelp")) + "</p>" +
     '<p class="about-version">' + esc(t("appVersion")) + ": " +
     esc(APP_RELEASE_DATE + " · " + APP_VERSION) + "</p>";
@@ -4399,21 +5044,170 @@ function markForumSeen() {
   if (dot) dot.hidden = true;
 }
 
+/* uu-forum-notify-v1: while the app is open but the forum is closed,
+   check the latest messages every 10s (boot wiring) so new forum
+   messages alert promptly even before the realtime publication SQL
+   is run. Also drives the FAB unread dot. */
 async function checkForumUnread() {
-  if (forumOpen) return;
   try {
-    const response = await sbFetch(
-      "/rest/v1/forum_messages?select=created_at&order=created_at.desc&limit=1");
+    let response = await sbFetch(
+      "/rest/v1/forum_messages?select=id,name,message,student_id,created_at" +
+      "&order=created_at.desc&limit=5");
+    if (!response.ok) {
+      response = await sbFetch(
+        "/rest/v1/forum_messages?select=id,name,message,created_at" +
+        "&order=created_at.desc&limit=5");
+    }
     if (!response.ok) return;
-    const rows = await response.json();
-    const latest = rows && rows[0] ? rows[0].created_at : null;
+    const rows = (await response.json()) || [];
+    if (!forumOpen) handleNewForumMessages(rows.slice().reverse());
+    const latest = rows[0] ? rows[0].created_at : null;
     let seen = null;
     try { seen = localStorage.getItem(FORUM_SEEN_KEY); } catch (err) { /* ignore */ }
     const dot = document.getElementById("forumFabDot");
-    if (dot) dot.hidden = !(latest && (!seen || latest > seen));
-  } catch (err) { /* offline: no dot */ }
+    if (dot) dot.hidden = forumOpen || !(latest && (!seen || latest > seen));
+  } catch (err) { /* offline: no dot, no alert */ }
 }
 
+/* ------------------------------------------------------------------ */
+/* Forum attachments (uu-forum-notify-v1)                              */
+/*                                                                     */
+/* forum_messages has no attachment columns, and adding them would    */
+/* need a dashboard SQL run before anything worked. Instead the       */
+/* attachment is encoded as a marker prefix in the message body,      */
+/* which every client parses back into a photo/file bubble:           */
+/*   [[uu-attach:image:<public-url>]]\n<optional caption>             */
+/*   [[uu-attach:file:<public-url>|<encoded-name>|<size>]]\n<caption> */
+/* Files live in the profile-photos bucket under forum/ (its RLS       */
+/* already allows public insert, unlike CR-only class-notes). The     */
+/* parser only accepts URLs from that exact public prefix, so a       */
+/* crafted marker cannot inject arbitrary external images. The DB     */
+/* 500-character message limit still applies, so captions are         */
+/* length-checked against the encoded marker before sending.          */
+/* ------------------------------------------------------------------ */
+
+const FORUM_ATTACH_PREFIX = "[[uu-attach:";
+const FORUM_FILE_MAX_BYTES = 10 * 1024 * 1024;
+const FORUM_FILE_EXTENSIONS = [
+  "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "zip",
+];
+
+function forumAttachmentUrlPrefix() {
+  return SUPABASE_URL + "/storage/v1/object/public/" +
+    SUPABASE_PHOTOS_BUCKET + "/forum/";
+}
+
+function encodeForumAttachment(attachment, caption) {
+  const cleanCaption = String(caption || "").trim();
+  let marker;
+  if (attachment.kind === "image") {
+    marker = FORUM_ATTACH_PREFIX + "image:" + attachment.url + "]]";
+  } else {
+    marker = FORUM_ATTACH_PREFIX + "file:" + attachment.url + "|" +
+      encodeURIComponent(attachment.name || "file") + "|" +
+      String(attachment.size || 0) + "]]";
+  }
+  return cleanCaption ? marker + "\n" + cleanCaption : marker;
+}
+
+function parseForumAttachment(message) {
+  const text = String(message || "");
+  if (!text.startsWith(FORUM_ATTACH_PREFIX)) return null;
+  const match = text.match(
+    /^\[\[uu-attach:(image|file):([^\]|]+)(?:\|([^|\]]*)\|(\d+))?\]\](?:\n([\s\S]*))?$/);
+  if (!match) return null;
+  const url = match[2];
+  if (!url.startsWith(forumAttachmentUrlPrefix())) return null;
+  let name = "";
+  try { name = decodeURIComponent(match[3] || ""); } catch (err) { name = match[3] || ""; }
+  return {
+    kind: match[1],
+    url,
+    name,
+    size: Number(match[4] || 0),
+    caption: (match[5] || "").trim(),
+  };
+}
+
+function formatFileSize(bytes) {
+  const size = Number(bytes || 0);
+  if (!size) return "";
+  if (size < 1024) return num(size) + " B";
+  if (size < 1024 * 1024) return num(Math.round(size / 1024)) + " KB";
+  return num((size / (1024 * 1024)).toFixed(1)) + " MB";
+}
+
+function forumFileExtension(name) {
+  const match = String(name || "").toLowerCase().match(/\.([a-z0-9]+)$/);
+  return match ? match[1] : "";
+}
+
+/* Deterministic storage path, so the public URL (and therefore the
+   encoded marker + caption length) is known before uploading. */
+function forumAttachmentPath(extension) {
+  return "forum/" + new Date().toISOString().slice(0, 10) + "-" +
+    uid() + "." + extension;
+}
+
+async function uploadForumAttachment(blob, path, contentType) {
+  const response = await fetch(
+    SUPABASE_URL + "/storage/v1/object/" + SUPABASE_PHOTOS_BUCKET +
+    "/" + path, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": contentType || "application/octet-stream",
+        "x-upsert": "false",
+      },
+      body: blob,
+    });
+  if (!response.ok) throw new Error("attachment upload " + response.status);
+  return SUPABASE_URL + "/storage/v1/object/public/" +
+    SUPABASE_PHOTOS_BUCKET + "/" + path;
+}
+
+/* WhatsApp-style sender name colours: stable per student. */
+const FORUM_NAME_COLORS = [
+  "#e91e63", "#9c27b0", "#3f51b5", "#009688",
+  "#f57c00", "#c2185b", "#1976d2", "#689f38",
+];
+function forumNameColor(seed) {
+  const text = String(seed || "?");
+  let hash = 0;
+  for (let i = 0; i < text.length; i++) {
+    hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
+  }
+  return FORUM_NAME_COLORS[Math.abs(hash) % FORUM_NAME_COLORS.length];
+}
+
+/* Clock time inside the bubble, WhatsApp-style (Bengali numerals in
+   Bangla mode via num()). */
+function fmtClock(ts) {
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return "";
+  let hours = d.getHours();
+  const minutes = String(d.getMinutes()).padStart(2, "0");
+  const suffix = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12;
+  return num(hours + ":" + minutes) + " " + suffix;
+}
+
+function forumDateSeparatorLabel(ts) {
+  const d = new Date(ts);
+  if (isNaN(d.getTime())) return "";
+  const today = new Date();
+  const startOf = (date) =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const diffDays = Math.round((startOf(today) - startOf(d)) / 86400000);
+  if (diffDays === 0) return t("forumToday");
+  if (diffDays === 1) return t("forumYesterday");
+  return fmtDate(localISODate(d));
+}
+
+/* uu-forum-notify-v1: WhatsApp-style bubble — coloured sender name,
+   photo/file attachment cards, clock time + sent tick inside the
+   bubble, tail on the first bubble of a group (CSS). */
 function forumBubbleHtml(msg, grouped) {
   const session = studentSession();
   const mine = !!(session && msg.student_id &&
@@ -4423,23 +5217,68 @@ function forumBubbleHtml(msg, grouped) {
     (directoryEntry && directoryEntry.name) || msg.student_id || "?";
   const photo = msg.photo_url ||
     (directoryEntry && directoryEntry.photo_url) || "";
+  const attachment = msg.localAttachment || parseForumAttachment(msg.message);
+  const caption = attachment
+    ? (attachment.caption || "")
+    : String(msg.message || "");
+  const tick = mine
+    ? ' <span class="chat-tick' + (msg.pending ? " pending" : "") +
+      '" role="img" aria-label="' +
+      esc(t(msg.pending ? "forumSending" : "forumSent")) + '">' +
+      (msg.pending ? "🕐" : "✓") + "</span>"
+    : "";
+  const timeHtml = '<span class="chat-time">' +
+    esc(fmtClock(msg.created_at)) + tick + "</span>";
+  let contentHtml;
+  if (attachment && attachment.kind === "image") {
+    const imgSrc = attachment.previewUrl || attachment.url;
+    contentHtml = '<button type="button" class="chat-photo" ' +
+      'data-action="forum-view-photo" data-url="' + esc(imgSrc) +
+      '" aria-label="' + esc(t("forumViewPhoto")) + '">' +
+      '<img src="' + esc(imgSrc) + '" alt="' +
+      esc(caption || t("forumPhotoMessage")) + '" loading="lazy">' +
+      (caption ? "" : timeHtml) + "</button>" +
+      (caption
+        ? '<div class="chat-caption">' + esc(caption) + timeHtml + "</div>"
+        : "");
+  } else if (attachment && attachment.kind === "file") {
+    const ext = forumFileExtension(attachment.name).toUpperCase();
+    contentHtml = '<a class="chat-file" href="' + esc(attachment.url) +
+      '" target="_blank" rel="noopener noreferrer" aria-label="' +
+      esc(t("forumOpenFile")) + ": " + esc(attachment.name || "") + '">' +
+      '<span class="chat-file-icon" aria-hidden="true">📄</span>' +
+      '<span class="chat-file-text"><span class="chat-file-name">' +
+      esc(attachment.name || t("forumFileMessage")) + "</span>" +
+      '<span class="chat-file-meta">' +
+      esc([formatFileSize(attachment.size), ext].filter(Boolean).join(" · ")) +
+      "</span></span></a>" +
+      '<div class="chat-caption">' +
+      (caption ? esc(caption) : "") + timeHtml + "</div>";
+  } else {
+    contentHtml = '<span class="chat-text">' + esc(caption) + "</span>" +
+      timeHtml;
+  }
   return '<li class="chat-row' + (mine ? " mine" : "") +
-    (grouped ? " grouped" : "") + (msg.pending ? " pending" : "") + '">' +
+    (grouped ? " grouped" : " first-in-group") +
+    (msg.pending ? " pending" : "") + '">' +
     (mine ? "" : (grouped
       ? '<span class="chat-avatar-spacer" aria-hidden="true"></span>'
       : avatarHtml(displayName, photo, "chat-avatar-img"))) +
     '<div class="chat-bubble-wrap">' +
+    '<div class="chat-bubble' +
+    (attachment ? " has-attachment" : "") + '">' +
     (mine || grouped ? "" :
-      '<div class="chat-name">' + esc(displayName) + "</div>") +
-    '<div class="chat-bubble">' + esc(msg.message) + "</div>" +
-    '<div class="chat-meta">' +
-    (msg.pending ? "🕐 " : "") + esc(fmtDateTime(msg.created_at)) +
+      '<div class="chat-name" style="color:' +
+      forumNameColor(msg.student_id || displayName) + '">' +
+      esc(displayName) + "</div>") +
+    contentHtml + "</div>" +
     (isUnlocked() && !msg.pending
-      ? ' <button type="button" class="chat-delete" data-action="forum-delete-msg" ' +
-        'data-id="' + esc(msg.id) + '" aria-label="' + esc(t("forumDeleteMessage")) +
-        '" title="' + esc(t("forumDeleteMessage")) + '">🗑</button>'
+      ? '<div class="chat-meta"><button type="button" class="chat-delete" ' +
+        'data-action="forum-delete-msg" data-id="' + esc(msg.id) +
+        '" aria-label="' + esc(t("forumDeleteMessage")) +
+        '" title="' + esc(t("forumDeleteMessage")) + '">🗑</button></div>'
       : "") +
-    "</div></div></li>";
+    "</div></li>";
 }
 
 function forumListHtml() {
@@ -4455,15 +5294,23 @@ function forumListHtml() {
     return '<div class="empty">' + esc(t("forumEmpty")) + "</div>";
   }
   let previous = null;
+  let previousDay = "";
   const rows = forumMessagesServer.map((msg) => {
+    const day = localISODate(new Date(msg.created_at));
     const sameSender = previous &&
       ((msg.student_id && previous.student_id === msg.student_id) ||
         (!msg.student_id && previous.name === msg.name));
     const closeInTime = previous &&
       Math.abs(new Date(msg.created_at) - new Date(previous.created_at)) < 5 * 60000;
-    const grouped = !!(sameSender && closeInTime);
+    const grouped = !!(sameSender && closeInTime && day === previousDay);
+    let separator = "";
+    if (day !== previousDay) {
+      separator = '<li class="chat-date-separator" aria-hidden="true"><span>' +
+        esc(forumDateSeparatorLabel(msg.created_at)) + "</span></li>";
+    }
     previous = msg;
-    return forumBubbleHtml(msg, grouped);
+    previousDay = day;
+    return separator + forumBubbleHtml(msg, grouped);
   }).join("");
   return '<ul class="chat-list">' + rows + "</ul>";
 }
@@ -4515,23 +5362,72 @@ function renderForum() {
     oldScroll.scrollHeight - oldScroll.scrollTop - oldScroll.clientHeight < 120;
   const oldScrollTop = oldScroll ? oldScroll.scrollTop : 0;
 
+  /* uu-forum-notify-v1: WhatsApp-style composer — 📎 attach button
+     before the message box opens a sheet (photo / PDF-file / poll);
+     a chosen attachment previews above the box with an optional
+     caption in the box itself. */
+  const attachSheetHtml =
+    '<div class="forum-attach-sheet" id="forumAttachSheet"' +
+    (forumAttachOpen ? "" : " hidden") + ' role="menu" aria-label="' +
+    esc(t("forumAttach")) + '">' +
+    '<button type="button" class="forum-attach-option" role="menuitem" ' +
+    'data-action="forum-attach-photo">' +
+    '<span class="forum-attach-icon attach-photo" aria-hidden="true">📷</span>' +
+    "<span>" + esc(t("attachPhoto")) + "</span></button>" +
+    '<button type="button" class="forum-attach-option" role="menuitem" ' +
+    'data-action="forum-attach-file">' +
+    '<span class="forum-attach-icon attach-file" aria-hidden="true">📄</span>' +
+    "<span>" + esc(t("attachFile")) + "</span></button>" +
+    '<button type="button" class="forum-attach-option" role="menuitem" ' +
+    'data-action="poll-create-open" data-location="forum">' +
+    '<span class="forum-attach-icon attach-poll" aria-hidden="true">📊</span>' +
+    "<span>" + esc(t("attachPoll")) + "</span></button></div>";
+  const pendingHtml = pendingAttachment
+    ? '<div class="forum-pending-attachment">' +
+      (pendingAttachment.kind === "image" && pendingAttachment.previewUrl
+        ? '<img class="forum-pending-thumb" src="' +
+          esc(pendingAttachment.previewUrl) + '" alt="">'
+        : '<span class="chat-file-icon" aria-hidden="true">📄</span>') +
+      '<span class="forum-pending-text"><span class="chat-file-name">' +
+      esc(pendingAttachment.name || t("forumPhotoMessage")) + "</span>" +
+      '<span class="chat-file-meta">' +
+      esc(formatFileSize(pendingAttachment.size)) +
+      (forumAttachmentSending ? " · " + esc(t("attachSending")) : "") +
+      "</span></span>" +
+      '<button type="button" class="icon-btn" data-action="forum-attach-remove" ' +
+      'aria-label="' + esc(t("attachRemove")) + '"' +
+      (forumAttachmentSending ? " disabled" : "") + ">✕</button></div>"
+    : "";
   const composerHtml = session
     ? '<form id="forumForm" class="forum-form">' +
       '<div class="forum-identity">' +
       avatarHtml(session.name || session.student_id, session.photo_url, "avatar-sm") +
       '<span class="forum-identity-name">' +
-      esc(session.name || session.student_id) + "</span>" +
-      '<button type="button" class="btn btn-secondary btn-small" ' +
-      'data-action="poll-create-open" data-location="forum">📊 ' +
-      esc(t("createPoll")) + "</button></div>" +
-      '<div class="forum-send-row"><div class="field grow">' +
+      esc(session.name || session.student_id) + "</span></div>" +
+      attachSheetHtml + pendingHtml +
+      '<div class="forum-send-row">' +
+      '<button type="button" class="forum-attach-btn" ' +
+      'data-action="forum-attach-toggle" aria-haspopup="menu" ' +
+      'aria-expanded="' + String(forumAttachOpen) + '" aria-label="' +
+      esc(t("forumAttach")) + '" title="' + esc(t("forumAttach")) + '"' +
+      (forumAttachmentSending ? " disabled" : "") + ">📎</button>" +
+      '<div class="field grow">' +
       '<label class="sr-only" for="forumMessage">' + esc(t("forumMessage")) +
       "</label>" +
-      '<textarea id="forumMessage" name="message" required rows="1" maxlength="' +
-      FORUM_MESSAGE_MAX + '" placeholder="' + esc(t("forumMessagePlaceholder")) +
+      '<textarea id="forumMessage" name="message" rows="1" maxlength="' +
+      FORUM_MESSAGE_MAX + '" placeholder="' +
+      esc(pendingAttachment
+        ? t("attachCaptionPlaceholder") : t("forumMessagePlaceholder")) +
       '">' + esc(forumDraft.message) + "</textarea></div>" +
+      '<input type="file" id="forumPhotoInput" accept="image/*" hidden>' +
+      '<input type="file" id="forumFileInput" hidden accept="' +
+      '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,' +
+      'application/pdf,application/msword,' +
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document,' +
+      'text/plain,application/zip">' +
       '<button type="submit" class="btn forum-send-btn" aria-label="' +
-      esc(t("forumSend")) + '">➤</button></div></form>'
+      esc(t("forumSend")) + '"' +
+      (forumAttachmentSending ? " disabled" : "") + ">➤</button></div></form>"
     : '<div class="forum-login-prompt"><p class="meta">' +
       esc(t("loginToPost")) + "</p>" +
       '<button type="button" class="btn" data-action="menu-student">🎓 ' +
@@ -4546,17 +5442,55 @@ function renderForum() {
       ? '<div class="notice notice-' + esc(forumNotice.kind) + '" role="status">' +
         esc(forumNotice.text) + "</div>"
       : "") +
+    '<div class="chat-scroll-wrap">' +
     '<div class="chat-scroll" id="forumScroll">' +
     forumPollsHtml() + forumListHtml() + "</div>" +
-    composerHtml;
+    '<button type="button" class="chat-scroll-bottom" id="forumScrollBottom" ' +
+    'data-action="forum-scroll-bottom" aria-label="' +
+    esc(t("forumScrollBottom")) + '" title="' + esc(t("forumScrollBottom")) +
+    '" hidden>⌄' +
+    (forumUnreadWhileScrolled > 0
+      ? '<span class="chat-scroll-badge">' +
+        esc(num(forumUnreadWhileScrolled)) + "</span>"
+      : "") +
+    "</button></div>" +
+    composerHtml +
+    (forumPhotoLightboxUrl
+      ? '<div class="forum-lightbox" role="dialog" aria-modal="true" ' +
+        'aria-label="' + esc(t("forumViewPhoto")) + '">' +
+        '<button type="button" class="icon-btn forum-lightbox-close" ' +
+        'data-action="forum-photo-close" aria-label="' + esc(t("close")) +
+        '">✕</button><img src="' + esc(forumPhotoLightboxUrl) +
+        '" alt="' + esc(t("forumPhotoMessage")) + '"></div>'
+      : "");
 
   const scroll = document.getElementById("forumScroll");
   if (scroll) {
     if (forumScrollForce || nearBottom) {
       scroll.scrollTop = scroll.scrollHeight;
+      forumUnreadWhileScrolled = 0;
     } else {
       scroll.scrollTop = oldScrollTop;
     }
+    /* uu-forum-notify-v1: WhatsApp-style scroll-to-bottom button with
+       an unread count while reading older messages. */
+    const updateScrollButton = () => {
+      const btn = document.getElementById("forumScrollBottom");
+      if (!btn) return;
+      const atBottom = scroll.scrollHeight - scroll.scrollTop -
+        scroll.clientHeight < 120;
+      if (atBottom) forumUnreadWhileScrolled = 0;
+      btn.hidden = atBottom;
+      const badge = btn.querySelector(".chat-scroll-badge");
+      if (badge) {
+        badge.textContent = num(forumUnreadWhileScrolled);
+        badge.hidden = forumUnreadWhileScrolled <= 0;
+      }
+    };
+    if (scroll.addEventListener) {
+      scroll.addEventListener("scroll", updateScrollButton);
+    }
+    updateScrollButton();
   }
   forumScrollForce = false;
   if (activeId === "forumMessage") {
@@ -4578,14 +5512,29 @@ async function refreshForum() {
     ]);
     const before = (forumMessagesServer || [])
       .map((m) => m.id + (m.pending ? "p" : "")).join(",");
+    const beforeIds = new Set((forumMessagesServer || []).map((m) => m.id));
     const pending = (forumMessagesServer || []).filter((m) => m.pending);
     forumMessagesServer = rows.concat(pending.filter((p) =>
       !rows.some((r) => r.student_id === p.student_id &&
         r.message === p.message &&
         Math.abs(new Date(r.created_at) - new Date(p.created_at)) < 60000)));
     forumLoadError = false;
+    /* uu-forum-notify-v1: alert on new messages from other students
+       (suppressed while the forum is open and visible). */
+    handleNewForumMessages(rows);
     if (forumOpen) {
       markForumSeen();
+      /* Count new messages from others while scrolled up reading. */
+      const session = studentSession();
+      const scrollEl = document.getElementById("forumScroll");
+      const nearBottomNow = !scrollEl ||
+        scrollEl.scrollHeight - scrollEl.scrollTop -
+          scrollEl.clientHeight < 120;
+      if (!nearBottomNow) {
+        forumUnreadWhileScrolled += rows.filter((m) =>
+          !beforeIds.has(m.id) &&
+          !(session && m.student_id === session.student_id)).length;
+      }
       const after = forumMessagesServer
         .map((m) => m.id + (m.pending ? "p" : "")).join(",");
       if (after !== before || pollsChanged ||
@@ -4604,6 +5553,9 @@ async function refreshForum() {
 function openForum() {
   forumOpen = true;
   forumNotice = null;
+  forumAttachOpen = false;
+  forumPhotoLightboxUrl = null;
+  forumUnreadWhileScrolled = 0;
   forumScrollForce = true;
   setMenuOpen(false);
   renderForum();
@@ -4618,6 +5570,8 @@ function openForum() {
 
 function closeForum() {
   forumOpen = false;
+  forumAttachOpen = false;
+  forumPhotoLightboxUrl = null;
   if (forumPollTimer) { clearInterval(forumPollTimer); forumPollTimer = null; }
   renderForum();
   checkForumUnread();
@@ -4723,6 +5677,166 @@ async function postForumMessage(message) {
   }
 }
 
+/* uu-forum-notify-v1: validate a picked attachment and stage it in
+   the composer (preview + optional caption). Photos are compressed
+   with the same pipeline as class-note pictures. */
+async function stageForumAttachment(kind, file) {
+  if (!studentSession()) {
+    forumNotice = { kind: "error", text: t("loginToPost") };
+    renderForum();
+    return false;
+  }
+  if (!file) return false;
+  forumAttachOpen = false;
+  try {
+    if (kind === "image") {
+      if (!/^image\//.test(file.type || "")) {
+        throw new Error("invalid-image");
+      }
+      const dataUrl = await processNoteImage(file);
+      pendingAttachment = {
+        kind: "image", file, name: file.name || "photo.jpg",
+        size: Math.round(dataUrl.length * 0.75), previewUrl: dataUrl,
+        dataUrl,
+      };
+    } else {
+      const ext = forumFileExtension(file.name);
+      if (!FORUM_FILE_EXTENSIONS.includes(ext)) {
+        throw new Error("invalid-type");
+      }
+      if (file.size > FORUM_FILE_MAX_BYTES) throw new Error("too-large");
+      pendingAttachment = {
+        kind: "file", file, name: file.name || ("file." + ext),
+        size: file.size, previewUrl: "",
+      };
+    }
+    forumNotice = null;
+    renderForum();
+    const box = document.getElementById("forumMessage");
+    if (box) box.focus();
+    return true;
+  } catch (err) {
+    pendingAttachment = null;
+    forumNotice = { kind: "error", text: t(
+      err && err.message === "too-large" ? "attachTooLarge" :
+      err && err.message === "invalid-type" ? "attachInvalidType" :
+      "imageInvalid") };
+    renderForum();
+    return false;
+  }
+}
+
+/* Send the staged attachment with the caption from the message box.
+   Optimistic bubble with local preview + clock tick; upload, then
+   insert the marker-encoded message. On any failure the bubble is
+   removed and the attachment + caption are restored for retry —
+   never shown as sent. */
+async function sendForumAttachment(caption) {
+  const session = studentSession();
+  const attachment = pendingAttachment;
+  if (!session || !attachment || forumAttachmentSending) return false;
+  const cleanCaption = String(caption || "").trim();
+  const extension = attachment.kind === "image"
+    ? "jpg" : forumFileExtension(attachment.name);
+  const path = forumAttachmentPath(extension);
+  const url = forumAttachmentUrlPrefix() + path.slice("forum/".length);
+  const encoded = encodeForumAttachment(
+    { kind: attachment.kind, url, name: attachment.name,
+      size: attachment.size }, cleanCaption);
+  if (encoded.length > FORUM_MESSAGE_MAX) {
+    forumNotice = { kind: "error", text: t("attachCaptionTooLong") };
+    renderForum();
+    return false;
+  }
+  const payload = {
+    name: (session.name || session.student_id).slice(0, FORUM_NAME_MAX),
+    message: encoded,
+    student_id: session.student_id,
+    photo_url: session.photo_url || null,
+  };
+  const temp = Object.assign({}, payload, {
+    id: "tmp-" + uid(), created_at: new Date().toISOString(),
+    pending: true,
+    localAttachment: {
+      kind: attachment.kind, url, name: attachment.name,
+      size: attachment.size, caption: cleanCaption,
+      previewUrl: attachment.previewUrl || "",
+    },
+  });
+  forumMessagesServer = (forumMessagesServer || []).concat([temp]);
+  forumAttachmentSending = true;
+  pendingAttachment = null;
+  forumAttachOpen = false;
+  const sendSeq = ++forumSendSeq;
+  lastSentForumMessage = cleanCaption;
+  lastSentForumAt = Date.now();
+  forumTypedSinceSend = false;
+  forumDraft = { name: payload.name, message: "" };
+  forumSuppressDraftCapture = true;
+  const liveInput = document.getElementById("forumMessage");
+  if (liveInput) liveInput.value = "";
+  forumNotice = null;
+  forumScrollForce = true;
+  renderForum();
+  try {
+    const blob = attachment.kind === "image"
+      ? await (await fetch(attachment.dataUrl)).blob()
+      : attachment.file;
+    const contentType = attachment.kind === "image"
+      ? "image/jpeg"
+      : (attachment.file.type || "application/octet-stream");
+    await uploadForumAttachment(blob, path, contentType);
+    let response = await sbFetch("/rest/v1/forum_messages", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      response = await sbFetch("/rest/v1/forum_messages", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ name: payload.name, message: payload.message }),
+      });
+    }
+    if (!response.ok) throw new Error("forum post " + response.status);
+    const inserted = await response.json();
+    const saved = Array.isArray(inserted) ? inserted[0] : inserted;
+    forumMessagesServer = forumMessagesServer.map((m) =>
+      m.id === temp.id
+        ? Object.assign({}, temp, saved, { pending: false,
+            localAttachment: null })
+        : m);
+    forumAttachmentSending = false;
+    markForumSeen();
+    renderForum();
+    if (sendSeq === forumSendSeq) {
+      lastSentForumAt = Date.now();
+      clearForumComposerAfterSend(cleanCaption);
+    }
+    return true;
+  } catch (err) {
+    forumMessagesServer = forumMessagesServer.filter((m) => m.id !== temp.id);
+    forumAttachmentSending = false;
+    if (sendSeq === forumSendSeq) {
+      lastSentForumMessage = "";
+      lastSentForumAt = 0;
+    }
+    /* Restore attachment + caption so the student can retry. */
+    pendingAttachment = attachment;
+    const currentInput = document.getElementById("forumMessage");
+    const currentText = currentInput ? currentInput.value : "";
+    forumDraft = {
+      name: payload.name,
+      message: currentText.trim() && currentText.trim() !== cleanCaption
+        ? currentText : cleanCaption,
+    };
+    forumSuppressDraftCapture = true;
+    forumNotice = { kind: "error", text: t("attachFailed") };
+    renderForum();
+    return false;
+  }
+}
+
 async function deleteForumMessage(id) {
   if (!isUnlocked()) return false; // CR moderation only
   try {
@@ -4787,6 +5901,7 @@ function tabNavHtml() {
 }
 
 function render() {
+  syncIdentityToBridge(); // uu-forum-notify-v1: native background checks
   renderInstallBanner(); // uu-pwa-app-v1: keep banner language current
   renderUpdateBanner(); // uu-mobile-theme-update-v1: same for update banner
   document.documentElement.lang = lang === "bn" ? "bn" : "en";
@@ -5026,7 +6141,13 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   if (event.key !== "Escape") return;
-  if (menuOpen) setMenuOpen(false);
+  if (forumPhotoLightboxUrl) {
+    forumPhotoLightboxUrl = null;
+    renderForum();
+  } else if (forumAttachOpen) {
+    forumAttachOpen = false;
+    renderForum();
+  } else if (menuOpen) setMenuOpen(false);
   else if (pollCreateOpen) closePollCreate();
   else if (authOpen) closeAuth();
   else if (aboutOpen) { aboutOpen = false; renderAbout(); }
@@ -5065,6 +6186,16 @@ document.addEventListener("change", (event) => {
 });
 
 document.addEventListener("change", async (event) => {
+  if (event.target.id === "forumPhotoInput" ||
+      event.target.id === "forumFileInput") {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = ""; // allow picking the same file again
+    if (file) {
+      await stageForumAttachment(
+        event.target.id === "forumPhotoInput" ? "image" : "file", file);
+    }
+    return;
+  }
   if (event.target.id === "studentsFile") {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
@@ -5113,6 +6244,22 @@ document.addEventListener("click", async (event) => {
       setFlash("info", t("updateNotificationsNotSupported"));
     }
     render(); // menu stays open; state pill + flash both update
+  } else if (action === "menu-instant-notifications") {
+    const result = await toggleInstantNotifications();
+    if (result === "pending") {
+      /* Android permission dialog is showing; result flashes after. */
+    } else if (result === "on") {
+      setFlash("success", t("instantNotificationsEnabled"));
+    } else if (result === "on-web") {
+      setFlash("success", t("instantNotificationsEnabledWeb"));
+    } else if (result === "off") {
+      setFlash("success", t("instantNotificationsDisabled"));
+    } else if (result === "denied") {
+      setFlash("info", t("instantNotificationsBlocked"));
+    } else {
+      setFlash("info", t("instantNotificationsNotSupported"));
+    }
+    render(); // menu stays open; state pill + flash both update
   } else if (action === "flash-dismiss") {
     const el = document.getElementById("flashNotice");
     if (el) el.remove();
@@ -5151,6 +6298,28 @@ document.addEventListener("click", async (event) => {
     forumLoadError = false;
     renderForum();
     refreshForum().then(() => { if (forumOpen) renderForum(); });
+  } else if (action === "forum-attach-toggle") {
+    forumAttachOpen = !forumAttachOpen;
+    renderForum();
+  } else if (action === "forum-attach-photo") {
+    const input = document.getElementById("forumPhotoInput");
+    if (input) input.click();
+  } else if (action === "forum-attach-file") {
+    const input = document.getElementById("forumFileInput");
+    if (input) input.click();
+  } else if (action === "forum-attach-remove") {
+    pendingAttachment = null;
+    renderForum();
+  } else if (action === "forum-view-photo") {
+    forumPhotoLightboxUrl = button.dataset.url || null;
+    renderForum();
+  } else if (action === "forum-photo-close") {
+    forumPhotoLightboxUrl = null;
+    renderForum();
+  } else if (action === "forum-scroll-bottom") {
+    forumUnreadWhileScrolled = 0;
+    forumScrollForce = true;
+    renderForum();
   } else if (action === "forum-delete-msg") {
     if (!isUnlocked()) return;
     if (!window.confirm(t("confirmDelete"))) return;
@@ -5189,6 +6358,7 @@ document.addEventListener("click", async (event) => {
     const location = button.dataset.location || "home";
     if (location === "forum" && !studentSession()) { openAuth(); return; }
     if (location === "home" && !isUnlocked()) return;
+    forumAttachOpen = false;
     openPollCreate(location);
   } else if (action === "poll-create-close") {
     closePollCreate();
@@ -5361,7 +6531,8 @@ document.addEventListener("submit", async (event) => {
 
   try {
     if (form.id === "forumForm") {
-      await postForumMessage(values.message);
+      if (pendingAttachment) await sendForumAttachment(values.message);
+      else await postForumMessage(values.message);
     } else if (form.id === "studentLoginForm") {
       try {
         const result = await studentLogin(values.studentId, values.pin);
@@ -5746,6 +6917,32 @@ if (typeof module !== "undefined" && module.exports) {
     },
     setMenuOpenForTest: (open) => { menuOpen = open; },
     getRemoteVersionMismatch: () => remoteVersionMismatch,
+    FORUM_NOTIFY_MARKER, instantNotificationsState,
+    toggleInstantNotifications, instantNotificationsMenuItem,
+    phoneNotificationsConsented, showPhoneNotification,
+    handleNewForumMessages, handleNewNoticeNotifications, handleNewPolls,
+    collectNewNotifyItems, forumMessagePreview, syncIdentityToBridge,
+    startRealtime, handleRealtimeMessage, handleRealtimeChange,
+    getRealtimeStateForTest: () => ({
+      joined: realtimeJoinedTables,
+      unavailable: realtimeUnavailableTables,
+      socket: realtimeSocket,
+    }),
+    encodeForumAttachment, parseForumAttachment, formatFileSize,
+    forumFileExtension, forumAttachmentPath, uploadForumAttachment,
+    stageForumAttachment, sendForumAttachment, forumNameColor,
+    fmtClock, forumDateSeparatorLabel, forumListHtml,
+    getForumAttachStateForTest: () => ({
+      attachOpen: forumAttachOpen, pending: pendingAttachment,
+      sending: forumAttachmentSending,
+      unreadWhileScrolled: forumUnreadWhileScrolled,
+      messages: forumMessagesServer,
+    }),
+    setForumMessagesForTest: (rows) => { forumMessagesServer = rows; },
+    setForumOpenForTest: (open) => { forumOpen = open; },
+    resetNotifiedIdsForTest: () => {
+      notifiedIdsStore = { primed: {}, forum: [], notice: [], poll: [] };
+    },
   };
 }
 
@@ -5756,22 +6953,48 @@ setInterval(() => { if (view === "home" || view === "today") render(); }, 60000)
    updates only the countdown chips, paused while the tab is hidden. */
 setInterval(() => { if (!document.hidden) updateCountdowns(); }, 1000);
 
-/* Shared-board sync: fetch on load, then poll (dependency-free instead
-   of a Realtime websocket) and refresh when the tab regains focus, so
-   CR changes and notifications reach every student within ~15 seconds. */
+/* Shared-board sync + instant delivery (uu-forum-notify-v1):
+   Supabase Realtime websocket pushes new forum messages / notices /
+   polls in about a second while the app is open; tight polling is
+   the fallback (board/notices/polls every 10s, latest forum message
+   every 10s, forum list every 3s while open) and everything also
+   refreshes when the tab regains focus. */
 setInterval(() => {
   syncFromServer().then((result) => { if (result.changed) render(); });
 }, SYNC_POLL_MS);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     syncFromServer().then((result) => { if (result.changed) render(); });
+    checkForumUnread();
+    startRealtime();
   }
 });
 window.addEventListener("focus", () => {
   syncFromServer().then((result) => { if (result.changed) render(); });
 });
+window.addEventListener("online", () => {
+  startRealtime();
+  syncFromServer().then((result) => { if (result.changed) render(); });
+  checkForumUnread();
+});
+
+/* Deep links from phone notifications: ./#forum opens the forum,
+   ./#notifications opens the notifications tab. */
+function handleNotificationDeepLink() {
+  const hash = (window.location && window.location.hash) || "";
+  if (hash === "#forum") {
+    if (!forumOpen) openForum();
+  } else if (hash === "#notifications") {
+    view = "notifications";
+    render();
+  }
+}
+window.addEventListener("hashchange", handleNotificationDeepLink);
 
 render(); // cached/demo board first paint
+syncIdentityToBridge();
+startRealtime();
 syncFromServer().then(() => render());
 checkForumUnread();
-setInterval(checkForumUnread, 30000);
+setInterval(checkForumUnread, 10000);
+handleNotificationDeepLink();

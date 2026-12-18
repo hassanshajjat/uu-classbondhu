@@ -290,3 +290,28 @@ create policy "profile photos deleted by CR only"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'profile-photos');
+
+-- 10) Instant forum/poll delivery (uu-forum-notify-v1) ----------------------
+-- The app subscribes to Supabase Realtime for forum_messages, polls and
+-- poll_votes (board_state + notifications were added in section 3).
+-- RUN THIS SECTION ONCE in the dashboard SQL Editor: until then those
+-- tables are not streamed and the app falls back to tight polling
+-- (forum 3s while open, latest-message check 10s, board/polls 10s),
+-- so notifications still arrive — just a few seconds slower.
+-- The DO blocks make re-running this file safe.
+do $$ begin
+  alter publication supabase_realtime add table public.forum_messages;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.polls;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.poll_votes;
+exception when duplicate_object then null; end $$;
+
+-- Forum attachments (uu-forum-notify-v1) need NO schema change: photos
+-- and PDF/files upload to the existing profile-photos bucket under the
+-- forum/ prefix (public insert policy in section 9 already covers it),
+-- and the message body carries a [[uu-attach:...]] marker + caption
+-- that clients render as a photo/file bubble. The 500-character
+-- message check above still applies.
