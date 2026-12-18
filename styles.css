@@ -1012,3 +1012,19 @@ code {
   .profile-button { width: 39px; height: 39px; }
   .avatar-btn { width: 37px; height: 37px; }
 }
+
+/* uu-pwa-app-v1: dismissible install banner (shown only when the browser
+   offers installation and the app is not already installed) */
+.install-banner {
+  position: fixed; left: 0.8rem; right: 5.6rem;
+  bottom: calc(5.4rem + env(safe-area-inset-bottom));
+  z-index: 54; display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.65rem 0.8rem; border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  font-size: 0.9rem;
+}
+.install-banner-text { flex: 1; min-width: 0; }
+@media (min-width: 720px) {
+  .install-banner { left: auto; width: min(26rem, calc(100vw - 7rem)); }
+}

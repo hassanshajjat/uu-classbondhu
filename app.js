@@ -25,6 +25,7 @@ const FEATURE_MARKER = "uu-students-polls-v1"; // student login + profile + poll
 const COUNTDOWN_MARKER = "uu-countdown-seconds-v1"; // live HH:MM:SS deadline countdowns
 const CHAT_CLEAR_MARKER = "uu-chat-clear-v2"; // sent forum text never stays in the box
 const POLL_FINAL_MARKER = "uu-poll-final-v1"; // a cast vote can never be changed
+const PWA_MARKER = "uu-pwa-app-v1"; // installable app + Android APK download
 const SYNC_POLL_MS = 15000;
 
 /* ------------------------------------------------------------------ */
@@ -309,6 +310,15 @@ const STRINGS = {
       "Check the connection and try again.",
     menu: "More options",
     menuLanguage: "Language",
+    installApp: "Install app",
+    installBannerText: "Install UU ClassBondhu on your home screen — it opens like a real app.",
+    installBannerButton: "Install",
+    installDismiss: "Dismiss",
+    installHelp:
+      "📲 Use it as an app: on Android/Chrome tap ⋮ → “Install app” (or the " +
+      "install banner). On iPhone/iPad tap Share → “Add to Home Screen”. " +
+      "You can also download the Android APK from the GitHub release: " +
+      "github.com/hassanshajjat/uu-classbondhu/releases",
     discussionForum: "Discussion forum",
     about: "About & help",
     aboutTitle: "About UU ClassBondhu",
@@ -691,6 +701,15 @@ const STRINGS = {
       "নোটের ছবি আপলোড করা যায়নি, তাই কিছুই সংরক্ষিত হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     menu: "আরও অপশন",
     menuLanguage: "ভাষা",
+    installApp: "অ্যাপ ইনস্টল করো",
+    installBannerText: "UU ClassBondhu হোম স্ক্রিনে ইনস্টল করো — আসল অ্যাপের মতো খুলবে।",
+    installBannerButton: "ইনস্টল করো",
+    installDismiss: "বন্ধ করুন",
+    installHelp:
+      "📲 অ্যাপ হিসেবে ব্যবহার করো: Android/Chrome-এ ⋮ → “অ্যাপ ইনস্টল করো” " +
+      "চাপ দাও (বা ইনস্টল ব্যানার)। iPhone/iPad-এ Share → “Add to Home Screen”। " +
+      "Android APK-ও ডাউনলোড করা যাবে GitHub release থেকে: " +
+      "github.com/hassanshajjat/uu-classbondhu/releases",
     discussionForum: "আলোচনা ফোরাম",
     about: "সম্পর্কে ও সাহায্য",
     aboutTitle: "ইউইউ ক্লাসবন্ধু সম্পর্কে",
@@ -845,6 +864,85 @@ let pendingSync = null; // { kind, action, detail } CR change not yet shared
 let lastBoardUpdatedAt = null;
 let menuOpen = false;
 let aboutOpen = false;
+
+/* uu-pwa-app-v1: installable app. Chrome/Edge fire beforeinstallprompt
+   when the PWA criteria are met; we keep the event so the ⋮ menu and the
+   banner can offer a real install. iOS has no such event — the About
+   dialog explains Share → Add to Home Screen there. */
+let installPromptEvent = null;
+const INSTALL_DISMISSED_KEY = "uu-classbondhu-install-dismissed-v1";
+
+function isStandaloneApp() {
+  try {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+  } catch (err) { return false; }
+}
+
+function installBannerDismissed() {
+  try { return localStorage.getItem(INSTALL_DISMISSED_KEY) === "1"; }
+  catch (err) { return false; }
+}
+
+function renderInstallBanner() {
+  let banner = document.getElementById("installBanner");
+  const show = !!installPromptEvent && !isStandaloneApp() &&
+    !installBannerDismissed();
+  if (!show) { if (banner) banner.remove(); return; }
+  if (!banner) {
+    banner = document.createElement("div");
+    banner.id = "installBanner";
+    banner.className = "install-banner";
+    banner.setAttribute("role", "region");
+    document.body.appendChild(banner);
+  }
+  banner.innerHTML =
+    '<span class="install-banner-text">📲 ' + esc(t("installBannerText")) + "</span>" +
+    '<button type="button" class="btn btn-small" data-action="install-banner">' +
+    esc(t("installBannerButton")) + "</button>" +
+    '<button type="button" class="icon-btn" data-action="install-dismiss" aria-label="' +
+    esc(t("installDismiss")) + '">✕</button>';
+}
+
+function dismissInstallBanner() {
+  try { localStorage.setItem(INSTALL_DISMISSED_KEY, "1"); } catch (err) { /* ignore */ }
+  renderInstallBanner();
+}
+
+async function promptInstallApp() {
+  if (!installPromptEvent) return;
+  const event = installPromptEvent;
+  installPromptEvent = null; // a prompt event can only be used once
+  renderInstallBanner();
+  if (menuOpen) renderMenu();
+  try {
+    await event.prompt();
+    await event.userChoice;
+  } catch (err) { /* user dismissed the native prompt */ }
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPromptEvent = event;
+  renderInstallBanner();
+  if (menuOpen) renderMenu();
+});
+window.addEventListener("appinstalled", () => {
+  installPromptEvent = null;
+  renderInstallBanner();
+  if (menuOpen) renderMenu();
+});
+
+/* Register the service worker (app shell only; Supabase is never cached).
+   Guarded to secure contexts so file:// and plain http previews skip it. */
+if ("serviceWorker" in navigator &&
+    (window.location.protocol === "https:" ||
+     window.location.hostname === "localhost" ||
+     window.location.hostname === "127.0.0.1")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* offline shell is a bonus */ });
+  });
+}
 let forumOpen = false;
 let forumMessagesServer = null; // null = not loaded yet
 let forumLoadError = false;
@@ -3378,6 +3476,8 @@ function menuHtml() {
     item("menu-notifications", "🔔", t("notificationsTitle") +
       (unread ? " (" + num(unread) + ")" : "")) +
     item("menu-forum", "💬", t("discussionForum")) +
+    (installPromptEvent && !isStandaloneApp()
+      ? item("menu-install", "📲", t("installApp")) : "") +
     item("menu-about", "ℹ️", t("about"));
 }
 
@@ -3409,7 +3509,8 @@ function renderAbout() {
   document.getElementById("aboutSheet").innerHTML =
     '<div class="sheet-head"><h2>' + esc(t("aboutTitle")) + "</h2>" +
     '<button type="button" class="icon-btn" data-action="close-about" aria-label="' +
-    esc(t("close")) + '">✕</button></div><p>' + esc(t("aboutBody")) + "</p>";
+    esc(t("close")) + '">✕</button></div><p>' + esc(t("aboutBody")) + "</p>" +
+    '<p>' + esc(t("installHelp")) + "</p>";
 }
 
 function forumSavedName() {
@@ -3795,6 +3896,7 @@ async function deleteForumMessage(id) {
 const TAB_KEYS = ["home", "today", "notices", "alerts", "deadlines", "notes", "notifications", "panel"];
 
 function render() {
+  renderInstallBanner(); // uu-pwa-app-v1: keep banner language current
   document.documentElement.lang = lang === "bn" ? "bn" : "en";
   document.title = lang === "bn" ? "ইউইউ ক্লাসবন্ধু" : "UU ClassBondhu";
   document.getElementById("skipLink").textContent = t("skip");
@@ -4072,6 +4174,13 @@ document.addEventListener("click", async (event) => {
     syncFromServer().then((result) => { if (result.changed) render(); });
   } else if (action === "menu-forum") {
     openForum();
+  } else if (action === "menu-install") {
+    setMenuOpen(false);
+    promptInstallApp();
+  } else if (action === "install-banner") {
+    promptInstallApp();
+  } else if (action === "install-dismiss") {
+    dismissInstallBanner();
   } else if (action === "menu-about") {
     setMenuOpen(false);
     aboutOpen = true;
@@ -4636,6 +4745,7 @@ if (typeof module !== "undefined" && module.exports) {
     openPollCreate, renderPollCreate,
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
     COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
+    PWA_MARKER, isStandaloneApp, renderInstallBanner,
   };
 }
 

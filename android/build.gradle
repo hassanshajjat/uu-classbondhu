@@ -1,0 +1,6 @@
+// Top-level build file. AGP 8.5.2 + Gradle 8.7 + JDK 17 (see
+// .github/workflows/build-apk.yml, which installs Gradle itself because
+// the wrapper jar is not committed).
+plugins {
+    id "com.android.application" version "8.5.2" apply false
+}

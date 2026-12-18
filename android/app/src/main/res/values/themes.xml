@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- No AndroidX/AppCompat: plain framework Material theme keeps the
+         APK tiny and dependency-free. -->
+    <style name="Theme.UUClassBondhu" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/uu_teal</item>
+        <item name="android:navigationBarColor">@color/uu_teal_deep</item>
+        <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:colorAccent">@color/uu_teal</item>
+    </style>
+</resources>

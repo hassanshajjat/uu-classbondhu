@@ -6,3 +6,10 @@ Thumbs.db
 
 # Local tooling (the app itself has no dependencies or build step)
 node_modules/
+
+# Android build output (APK is published via GitHub Releases, not git)
+android/.gradle/
+android/build/
+android/app/build/
+*.apk
+local.properties

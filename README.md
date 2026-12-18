@@ -11,6 +11,22 @@ notices and receives a notification whenever the CR makes a change — in
 
 🌐 **Live demo:** https://hassanshajjat.github.io/uu-classbondhu/
 
+## 📲 Download the app
+
+- **Android APK (direct download):**
+  https://github.com/hassanshajjat/uu-classbondhu/releases/download/app-latest/UU-ClassBondhu.apk
+  — download the APK, open it, and if Android asks, allow installs from
+  **unknown apps** (for your browser/Files app). The APK is a small
+  native shell around the live web app, so it always stays up to date.
+  It is debug-signed: if updating over an older install fails with a
+  signature error, uninstall the old app first, then install the new one.
+  (APK ডাউনলোড করে খুলো; Android জিজ্ঞেস করলে "unknown apps" থেকে
+  ইনস্টলের অনুমতি দাও।)
+- **Install from the browser (PWA, no APK):** open the live link in
+  Chrome on Android and tap **⋮ → Install app** (or the install banner) —
+  it lands on the home screen and opens fullscreen like a real app, with
+  automatic updates. On iPhone/iPad: **Share → Add to Home Screen**.
+
 > Student-built prototype. Not an official Uttara University service.
 > It complements (does not replace) the university's My UU portal and LMS:
 > the gap it fills is the *live, section-level* information that usually gets
