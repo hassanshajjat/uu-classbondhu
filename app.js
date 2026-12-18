@@ -38,13 +38,14 @@ const FORUM_UI_MARKER = "uu-forum-ui-v2"; // bottom-pinned scroll, inline poll b
 const POLL_HIGHLIGHT_MARKER = "uu-poll-highlight-v1"; // poll question + main titles big/bold/highlighted
 const INAPP_UPDATE_MARKER = "uu-inapp-update-v1"; // auto web update + in-app APK updater, no reinstall
 const NOTIFY_RELIABLE_MARKER = "uu-notify-reliable-v1"; // background notification status + guided Redmi setup
+const CRASH_FIX_MARKER = "uu-crash-fix-v1"; // no installer/FGS/reload crash loops
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and AUTO-APPLY the update when it
    differs from APP_VERSION (uu-inapp-update-v1), so a forgotten bump
    means no auto-update. */
-const APP_VERSION = "uu-notify-reliable-v1";
+const APP_VERSION = "uu-crash-fix-v1"; // uu-crash-fix-v1: no crash/reload loops
 const APP_RELEASE_DATE = "2026-12-18";
 /* uu-forum-notify-v1: board/notification/poll fallback poll when the
    Realtime websocket is unavailable (10s; forum itself polls at 3s
@@ -1836,8 +1837,9 @@ function notifyStatusRows(status) {
 /* ⋮ menu panel (Android APK only; the web/PWA has no background
    service to diagnose). Each ✕ row carries its fix button. */
 function notificationStatusHtml() {
-  const status = notificationStatus();
-  if (!status) return "";
+  let status = null;
+  try { status = notificationStatus(); } catch (err) { status = null; }
+  if (!status) return ""; // bridge missing/old: app works normally
   const rows = notifyStatusRows(status).map((row) =>
     '<div class="notify-status-row' + (row.ok ? " is-ok" : " is-bad") +
     '"><span class="notify-status-mark" aria-hidden="true">' +
@@ -1898,8 +1900,12 @@ function dismissNotifyPrompt() {
 /* One-time gentle first-open prompt (APK only, dismissible, never
    nags again): notifications not set up → offer the guided flow. */
 function renderNotifyPromptBanner() {
-  let banner = document.getElementById("notifyPromptBanner");
-  const status = notificationStatus();
+  let banner = null;
+  let status = null;
+  try {
+    banner = document.getElementById("notifyPromptBanner");
+    status = notificationStatus();
+  } catch (err) { return; } // prompt is optional, never break render
   const show = !!status && !notificationsSetUp(status) &&
     !notifyPromptDismissed() && !updatePending();
   if (!show) { if (banner) banner.remove(); return; }
@@ -1925,8 +1931,10 @@ function renderNotifyPromptBanner() {
    settings): refresh the panel + prompt with the new state. */
 if (typeof window !== "undefined") {
   window.__uuNotificationStatusRefresh = () => {
-    if (menuOpen) renderMenu();
-    renderNotifyPromptBanner();
+    try {
+      if (menuOpen) renderMenu();
+      renderNotifyPromptBanner();
+    } catch (err) { /* refresh is best-effort */ }
   };
 }
 
@@ -2369,19 +2377,33 @@ function showUpdatingToast() {
   } catch (err) { /* toast is a nicety; reload proceeds anyway */ }
 }
 
-/* Auto-apply a detected update exactly once per version: clear
-   caches + drop the service worker + reload with a cache-bust.
-   Loop guard: the attempted version is remembered in sessionStorage;
-   if we come back still mismatched, fall back to the manual banner
-   instead of reloading forever. Login lives in localStorage and is
-   never touched. Returns true when an auto-reload was started. */
+/* Auto-apply a detected update at most once per version per hour:
+   clear caches + drop the service worker + reload with a cache-bust.
+   Loop guard (uu-crash-fix-v1): the attempt {version, at} is kept in
+   localStorage — sessionStorage resets on every WebView launch, so
+   a shell that stayed mismatched reloaded forever and looked like
+   the app kicking the student out. Within the hour, only the
+   manual banner shows. Login is never touched. */
+function autoUpdateAttemptedRecently(target) {
+  try {
+    const raw = localStorage.getItem(AUTO_UPDATE_ATTEMPT_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.version === target &&
+          Date.now() - Number(parsed.at || 0) < 60 * 60 * 1000) {
+        return true;
+      }
+    }
+  } catch (err) { /* fall through to session guard */ }
+  try {
+    return sessionStorage.getItem(AUTO_UPDATE_ATTEMPT_KEY) === target;
+  } catch (err) { return false; }
+}
+
 async function maybeAutoApplyUpdate(version) {
   const target = version || pendingUpdateVersion();
   if (!target || autoUpdateInFlight) return false;
-  let attempted = null;
-  try { attempted = sessionStorage.getItem(AUTO_UPDATE_ATTEMPT_KEY); }
-  catch (err) { /* storage blocked: in-flight flag still guards */ }
-  if (attempted === target) {
+  if (autoUpdateAttemptedRecently(target)) {
     updateBannerDismissed = false;
     renderUpdateBanner(); // manual path; never loop
     return false;
@@ -2394,6 +2416,10 @@ async function maybeAutoApplyUpdate(version) {
   }
   autoUpdateInFlight = true;
   autoUpdateDeferredVersion = null;
+  try {
+    localStorage.setItem(AUTO_UPDATE_ATTEMPT_KEY,
+      JSON.stringify({ version: target, at: Date.now() }));
+  } catch (err) { /* ignore */ }
   try { sessionStorage.setItem(AUTO_UPDATE_ATTEMPT_KEY, target); }
   catch (err) { /* ignore */ }
   showUpdatingToast();
@@ -7782,7 +7808,8 @@ if (typeof module !== "undefined" && module.exports) {
     },
     setMenuOpenForTest: (open) => { menuOpen = open; },
     getRemoteVersionMismatch: () => remoteVersionMismatch,
-    FORUM_NOTIFY_MARKER, NOTIFY_RELIABLE_MARKER, notificationStatus,
+    FORUM_NOTIFY_MARKER, NOTIFY_RELIABLE_MARKER, CRASH_FIX_MARKER,
+    autoUpdateAttemptedRecently, notificationStatus,
     notifyStatusRows, notificationStatusHtml, notificationsSetUp,
     guidedBatteryStep, renderNotifyPromptBanner, dismissNotifyPrompt,
     notifyPromptDismissed, NOTIFY_PROMPT_DISMISSED_KEY,

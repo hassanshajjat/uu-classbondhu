@@ -5,6 +5,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- uu-crash-fix-v1: registerDefaultNetworkCallback requires
+         this; without it the connectivity callback throws. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- uu-apk-notification-v1: opt-in phone notification when a new
          version is published; the periodic check job is persisted
          across reboots. -->

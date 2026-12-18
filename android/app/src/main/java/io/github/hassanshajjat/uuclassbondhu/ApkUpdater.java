@@ -53,6 +53,14 @@ final class ApkUpdater {
     private static final String APK_ASSET_NAME = "UU-ClassBondhu.apk";
     private static final String PREFS = "uu_apk_updater";
     private static final String KEY_PENDING_INSTALL = "pending_install";
+    private static final String KEY_PENDING_INSTALL_AT =
+            "pending_install_at";
+    /* uu-crash-fix-v1: resume may auto-continue a pending install
+       at most once per process, and a pending flag older than the
+       current install (update already applied) or older than an
+       hour is stale and cleared — never relaunch the installer on
+       every resume (that kicked the student out repeatedly). */
+    private static volatile boolean resumeAttempted = false;
     /** Asset published just before the student installed it manually
      *  must not look "newer" than the install itself. */
     private static final long NEWER_SLACK_MS = 60_000L;
@@ -67,11 +75,31 @@ final class ApkUpdater {
     }
 
     static File updateDir(Context context) {
-        File dir = new File(context.getCacheDir(), "updates");
-        if (!dir.exists()) {
-            dir.mkdirs();
+        File base = context == null ? null : context.getCacheDir();
+        File dir = new File(base, "updates");
+        try {
+            if (!dir.exists()) {
+                dir.mkdirs();
+            }
+        } catch (Throwable ignored) {
+            // Download will fail cleanly if the dir is unusable.
         }
         return dir;
+    }
+
+    /** Clear the pending flag SYNCHRONOUSLY (commit, not apply):
+     *  package replacement kills this process, and an unflushed
+     *  apply() resurrects the flag on the next launch — the
+     *  installer then reopened on every resume (uu-crash-fix-v1). */
+    private static void clearPending(Context context) {
+        try {
+            prefs(context).edit()
+                    .remove(KEY_PENDING_INSTALL)
+                    .remove(KEY_PENDING_INSTALL_AT)
+                    .commit();
+        } catch (Throwable ignored) {
+            // Best-effort; the once-per-process guard still applies.
+        }
     }
 
     /**
@@ -81,7 +109,7 @@ final class ApkUpdater {
      * caller hops to the UI thread).
      */
     static void checkAndUpdate(Activity activity, StatusCallback callback) {
-        if (busy) {
+        if (busy || activity == null || callback == null) {
             return;
         }
         busy = true;
@@ -113,10 +141,16 @@ final class ApkUpdater {
                 }
                 prefs(activity).edit()
                         .putString(KEY_PENDING_INSTALL, apk.getAbsolutePath())
-                        .apply();
+                        .putLong(KEY_PENDING_INSTALL_AT,
+                                System.currentTimeMillis())
+                        .commit();
                 launchInstaller(activity, callback);
-            } catch (Exception e) {
-                callback.onStatus("failed", "");
+            } catch (Throwable e) {
+                try {
+                    callback.onStatus("failed", "");
+                } catch (Throwable ignored) {
+                    // Callback must not crash the updater thread.
+                }
             } finally {
                 busy = false;
             }
@@ -127,28 +161,55 @@ final class ApkUpdater {
      *  resume), continue a downloaded update automatically. */
     static void resumePendingInstall(Activity activity,
                                      StatusCallback callback) {
-        String path = prefs(activity).getString(KEY_PENDING_INSTALL, null);
-        if (path == null || busy) {
-            return;
-        }
-        File apk = new File(path);
-        if (!apk.exists() || apk.length() == 0) {
-            prefs(activity).edit().remove(KEY_PENDING_INSTALL).apply();
-            return;
-        }
-        if (canInstall(activity)) {
-            launchInstaller(activity, callback);
+        // uu-crash-fix-v1: at most once per process, stale flags
+        // cleared, everything guarded — resuming the app must never
+        // bounce the student back into the installer/settings.
+        try {
+            if (activity == null || callback == null || busy
+                    || resumeAttempted) {
+                return;
+            }
+            String path = prefs(activity)
+                    .getString(KEY_PENDING_INSTALL, null);
+            if (path == null) {
+                return;
+            }
+            long pendingAt = prefs(activity)
+                    .getLong(KEY_PENDING_INSTALL_AT, 0L);
+            File apk = new File(path);
+            boolean stale = !apk.exists() || apk.length() == 0
+                    || pendingAt <= 0
+                    || System.currentTimeMillis() - pendingAt
+                            > 60L * 60L * 1000L
+                    || installedAtMs(activity) > pendingAt;
+            if (stale) {
+                clearPending(activity);
+                return;
+            }
+            if (canInstall(activity)) {
+                resumeAttempted = true;
+                launchInstaller(activity, callback);
+            }
+            // Cannot install yet: leave the flag for the one resume
+            // after the unknown-apps grant; do not loop settings.
+        } catch (Throwable ignored) {
+            // Resume must never crash or kick the student out.
         }
     }
 
     private static boolean canInstall(Context context) {
-        return Build.VERSION.SDK_INT < 26
-                || context.getPackageManager()
-                        .canRequestPackageInstalls();
+        try {
+            return context != null && (Build.VERSION.SDK_INT < 26
+                    || context.getPackageManager()
+                            .canRequestPackageInstalls());
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private static void launchInstaller(Activity activity,
                                         StatusCallback callback) {
+      try {
         String path = prefs(activity).getString(KEY_PENDING_INSTALL, null);
         if (path == null) {
             callback.onStatus("failed", "");
@@ -165,7 +226,7 @@ final class ApkUpdater {
                         Uri.parse("package:" + activity.getPackageName()));
                 settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 activity.startActivity(settings);
-            } catch (Exception e) {
+            } catch (Throwable e) {
                 callback.onStatus("failed", "");
             }
             return;
@@ -176,13 +237,24 @@ final class ApkUpdater {
                 "application/vnd.android.package-archive");
         install.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
                 | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        // Clear BEFORE launching, synchronously: installing kills
+        // this process, and a surviving flag relaunched the
+        // installer on every app entry (uu-crash-fix-v1).
+        clearPending(activity);
+        resumeAttempted = true;
         try {
             activity.startActivity(install);
-            prefs(activity).edit().remove(KEY_PENDING_INSTALL).apply();
             callback.onStatus("installer", "");
-        } catch (Exception e) {
+        } catch (Throwable e) {
             callback.onStatus("failed", "");
         }
+      } catch (Throwable ignored) {
+        try {
+            callback.onStatus("failed", "");
+        } catch (Throwable ignored2) {
+            // Nothing else can be done.
+        }
+      }
     }
 
     private static long installedAtMs(Context context) {
@@ -190,7 +262,7 @@ final class ApkUpdater {
             PackageInfo info = context.getPackageManager()
                     .getPackageInfo(context.getPackageName(), 0);
             return info.lastUpdateTime;
-        } catch (Exception e) {
+        } catch (Throwable e) {
             return 0L;
         }
     }
@@ -288,7 +360,7 @@ final class ApkUpdater {
                         new SimpleDateFormat(pattern, Locale.US);
                 format.setTimeZone(TimeZone.getTimeZone("UTC"));
                 return format.parse(value).getTime();
-            } catch (Exception ignored) {
+            } catch (Throwable ignored) {
                 // try the next pattern
             }
         }

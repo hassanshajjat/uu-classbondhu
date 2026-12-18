@@ -112,12 +112,25 @@ final class UpdateNotifications {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /* uu-crash-fix-v1: every entry point below is defensive — a
+       notification feature must never crash the app (corrupt prefs
+       types, HyperOS service quirks, revoked permissions). */
     static boolean isEnabled(Context context) {
-        return prefs(context).getBoolean(KEY_ENABLED, false);
+        try {
+            return context != null
+                    && prefs(context).getBoolean(KEY_ENABLED, false);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     static boolean isInstantEnabled(Context context) {
-        return prefs(context).getBoolean(KEY_INSTANT_ENABLED, false);
+        try {
+            return context != null && prefs(context)
+                    .getBoolean(KEY_INSTANT_ENABLED, false);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     /** Either toggle on = consent for message/notice/poll alerts. */
@@ -126,12 +139,19 @@ final class UpdateNotifications {
     }
 
     static boolean permissionGranted(Context context) {
-        if (Build.VERSION.SDK_INT < 33) {
-            return true; // POST_NOTIFICATIONS runtime permission is API 33+
+        try {
+            if (context == null) {
+                return false;
+            }
+            if (Build.VERSION.SDK_INT < 33) {
+                return true; // runtime permission is API 33+
+            }
+            return context.checkSelfPermission(
+                    android.Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED;
+        } catch (Throwable ignored) {
+            return false;
         }
-        return context.checkSelfPermission(
-                android.Manifest.permission.POST_NOTIFICATIONS)
-                == PackageManager.PERMISSION_GRANTED;
     }
 
     /** "on" | "off" | "denied" — mirrors the web app's menu state. */
@@ -150,57 +170,86 @@ final class UpdateNotifications {
     }
 
     static void setEnabled(Context context, boolean enabled) {
-        SharedPreferences.Editor editor = prefs(context).edit()
-                .putBoolean(KEY_ENABLED, enabled);
-        if (!enabled) {
-            // Master off: instant mode goes off with it.
-            editor.putBoolean(KEY_INSTANT_ENABLED, false);
+        try {
+            SharedPreferences.Editor editor = prefs(context).edit()
+                    .putBoolean(KEY_ENABLED, enabled);
+            if (!enabled) {
+                // Master off: instant mode goes off with it.
+                editor.putBoolean(KEY_INSTANT_ENABLED, false);
+            }
+            editor.apply();
+            if (!enabled) {
+                InstantNotificationService.stop(context);
+            }
+            reschedule(context);
+        } catch (Throwable ignored) {
+            // Toggle failure must not crash the bridge/app.
         }
-        editor.apply();
-        if (!enabled) {
-            InstantNotificationService.stop(context);
-        }
-        reschedule(context);
     }
 
     static void setInstantEnabled(Context context, boolean enabled) {
-        SharedPreferences.Editor editor = prefs(context).edit()
-                .putBoolean(KEY_INSTANT_ENABLED, enabled);
-        if (enabled) {
-            // Instant implies update notifications too.
-            editor.putBoolean(KEY_ENABLED, true);
+        try {
+            SharedPreferences.Editor editor = prefs(context).edit()
+                    .putBoolean(KEY_INSTANT_ENABLED, enabled);
+            if (enabled) {
+                // Instant implies update notifications too.
+                editor.putBoolean(KEY_ENABLED, true);
+            }
+            editor.apply();
+            if (enabled) {
+                // Called from the ⋮ toggle (foreground user action),
+                // so an FGS start is allowed here.
+                InstantNotificationService.startFromForeground(context);
+            } else {
+                InstantNotificationService.stop(context);
+            }
+            reschedule(context);
+        } catch (Throwable ignored) {
+            // Toggle failure must not crash the bridge/app.
         }
-        editor.apply();
-        if (enabled) {
-            InstantNotificationService.start(context);
-        } else {
-            InstantNotificationService.stop(context);
-        }
-        reschedule(context);
     }
 
     /** Remember which release this install is already running, so the
      *  background check only notifies about genuinely newer ones. */
     static void setKnownVersion(Context context, String version) {
-        if (version == null || version.isEmpty()) {
-            return;
+        try {
+            if (context == null || version == null || version.isEmpty()) {
+                return;
+            }
+            prefs(context).edit()
+                    .putString(KEY_KNOWN_VERSION, version).apply();
+        } catch (Throwable ignored) {
+            // Best-effort only.
         }
-        prefs(context).edit().putString(KEY_KNOWN_VERSION, version).apply();
     }
 
     /** Identity from the web app: skip own messages/polls, skip CR
      *  notices on the CR's own device, notify in the chosen language. */
     static void setIdentity(Context context, String studentId, String lang,
                             boolean isCr) {
-        prefs(context).edit()
-                .putString(KEY_STUDENT_ID, studentId == null ? "" : studentId)
-                .putString(KEY_LANG, "en".equals(lang) ? "en" : "bn")
-                .putBoolean(KEY_IS_CR, isCr)
-                .apply();
+        try {
+            if (context == null) {
+                return;
+            }
+            prefs(context).edit()
+                    .putString(KEY_STUDENT_ID,
+                            studentId == null ? "" : studentId)
+                    .putString(KEY_LANG, "en".equals(lang) ? "en" : "bn")
+                    .putBoolean(KEY_IS_CR, isCr)
+                    .apply();
+        } catch (Throwable ignored) {
+            // Best-effort only.
+        }
     }
 
     private static boolean bangla(Context context) {
-        return !"en".equals(prefs(context).getString(KEY_LANG, "bn"));
+        try {
+            return context == null
+                    || !"en".equals(prefs(context)
+                            .getString(KEY_LANG, "bn"));
+        } catch (Throwable ignored) {
+            return true;
+        }
     }
 
     /** (Re)schedule the persisted periodic background check. */
@@ -213,25 +262,40 @@ final class UpdateNotifications {
     }
 
     static void schedule(Context context) {
-        JobScheduler scheduler = (JobScheduler) context.getSystemService(
-                Context.JOB_SCHEDULER_SERVICE);
-        if (scheduler == null) {
-            return;
+        try {
+            if (context == null) {
+                return;
+            }
+            JobScheduler scheduler = (JobScheduler) context
+                    .getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (scheduler == null) {
+                return;
+            }
+            JobInfo job = new JobInfo.Builder(JOB_ID,
+                    new ComponentName(context,
+                            UpdateCheckJobService.class))
+                    .setPeriodic(CHECK_INTERVAL_MS)
+                    .setPersisted(true)
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .build();
+            scheduler.schedule(job);
+        } catch (Throwable ignored) {
+            // HyperOS job quirks must never crash the app.
         }
-        JobInfo job = new JobInfo.Builder(JOB_ID,
-                new ComponentName(context, UpdateCheckJobService.class))
-                .setPeriodic(CHECK_INTERVAL_MS)
-                .setPersisted(true)
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .build();
-        scheduler.schedule(job);
     }
 
     static void cancel(Context context) {
-        JobScheduler scheduler = (JobScheduler) context.getSystemService(
-                Context.JOB_SCHEDULER_SERVICE);
-        if (scheduler != null) {
-            scheduler.cancel(JOB_ID);
+        try {
+            if (context == null) {
+                return;
+            }
+            JobScheduler scheduler = (JobScheduler) context
+                    .getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (scheduler != null) {
+                scheduler.cancel(JOB_ID);
+            }
+        } catch (Throwable ignored) {
+            // Best-effort only.
         }
     }
 
@@ -241,49 +305,85 @@ final class UpdateNotifications {
      *  the background checks. MIUI/HyperOS (Redmi) kills aggressively
      *  without this exemption — the main "only on app open" cause. */
     static boolean batteryExempt(Context context) {
-        if (Build.VERSION.SDK_INT < 23) {
-            return true;
+        try {
+            if (context == null || Build.VERSION.SDK_INT < 23) {
+                return true;
+            }
+            PowerManager power = (PowerManager) context
+                    .getSystemService(Context.POWER_SERVICE);
+            return power == null
+                    || power.isIgnoringBatteryOptimizations(
+                            context.getPackageName());
+        } catch (Throwable ignored) {
+            return true; // diagnostic only; never block the app
         }
-        PowerManager power = (PowerManager) context.getSystemService(
-                Context.POWER_SERVICE);
-        return power == null || power.isIgnoringBatteryOptimizations(
-                context.getPackageName());
     }
 
     static void setServiceRunning(Context context, boolean running) {
-        prefs(context).edit()
-                .putBoolean(KEY_SERVICE_RUNNING, running)
-                .putLong(KEY_SERVICE_HEARTBEAT,
-                        running ? System.currentTimeMillis() : 0L)
-                .apply();
+        try {
+            if (context == null) {
+                return;
+            }
+            prefs(context).edit()
+                    .putBoolean(KEY_SERVICE_RUNNING, running)
+                    .putLong(KEY_SERVICE_HEARTBEAT,
+                            running ? System.currentTimeMillis() : 0L)
+                    .apply();
+        } catch (Throwable ignored) {
+            // Diagnostic only.
+        }
     }
 
     static void recordServiceHeartbeat(Context context) {
-        prefs(context).edit()
-                .putBoolean(KEY_SERVICE_RUNNING, true)
-                .putLong(KEY_SERVICE_HEARTBEAT, System.currentTimeMillis())
-                .apply();
+        try {
+            if (context == null) {
+                return;
+            }
+            prefs(context).edit()
+                    .putBoolean(KEY_SERVICE_RUNNING, true)
+                    .putLong(KEY_SERVICE_HEARTBEAT,
+                            System.currentTimeMillis())
+                    .apply();
+        } catch (Throwable ignored) {
+            // Diagnostic only.
+        }
     }
 
     /** Alive = flagged running with a heartbeat in the last 2.5 min
      *  (the service ticks about every 45 seconds). A stale flag means
      *  MIUI/the system killed it after all. */
     static boolean serviceRunning(Context context) {
-        SharedPreferences prefs = prefs(context);
-        if (!prefs.getBoolean(KEY_SERVICE_RUNNING, false)) {
+        try {
+            if (context == null) {
+                return false;
+            }
+            SharedPreferences prefs = prefs(context);
+            if (!prefs.getBoolean(KEY_SERVICE_RUNNING, false)) {
+                return false;
+            }
+            long heartbeat = prefs.getLong(KEY_SERVICE_HEARTBEAT, 0L);
+            return System.currentTimeMillis() - heartbeat < 150000L;
+        } catch (Throwable ignored) {
             return false;
         }
-        long heartbeat = prefs.getLong(KEY_SERVICE_HEARTBEAT, 0L);
-        return System.currentTimeMillis() - heartbeat < 150000L;
     }
 
     static void recordCheck(Context context, String source,
                             String result) {
-        prefs(context).edit()
-                .putLong(KEY_LAST_CHECK_AT, System.currentTimeMillis())
-                .putString(KEY_LAST_CHECK_SOURCE, source)
-                .putString(KEY_LAST_CHECK_RESULT, result)
-                .apply();
+        try {
+            if (context == null) {
+                return;
+            }
+            prefs(context).edit()
+                    .putLong(KEY_LAST_CHECK_AT, System.currentTimeMillis())
+                    .putString(KEY_LAST_CHECK_SOURCE,
+                            source == null ? "" : source)
+                    .putString(KEY_LAST_CHECK_RESULT,
+                            result == null ? "" : result)
+                    .apply();
+        } catch (Throwable ignored) {
+            // Diagnostic only.
+        }
     }
 
     /** Restart everything that should be running: persisted 15-min
@@ -291,21 +391,45 @@ final class UpdateNotifications {
      *  Called on app open/resume, boot, package replaced and from
      *  the status panel's fix button — a killed service heals on the
      *  next of those instead of staying dead. */
+    /** Background-safe: persisted job ONLY. Never starts a
+     *  foreground service from boot/job/alarm/receiver — Android
+     *  12+ FGS restrictions + HyperOS made that a crash loop
+     *  (uu-crash-fix-v1). */
     static void ensureBackground(Context context) {
-        if (!anyNotificationsEnabled(context)) {
-            return;
+        try {
+            if (!anyNotificationsEnabled(context)) {
+                return;
+            }
+            schedule(context);
+        } catch (Throwable ignored) {
+            // Best-effort only.
         }
-        schedule(context);
-        if (isInstantEnabled(context)) {
-            InstantNotificationService.start(context);
+    }
+
+    /** Foreground variant (app open/resume/toggle): job + instant
+     *  service revive, where FGS launch is allowed. */
+    static void ensureBackgroundFromForeground(Context context) {
+        try {
+            if (!anyNotificationsEnabled(context)) {
+                return;
+            }
+            schedule(context);
+            if (isInstantEnabled(context)) {
+                InstantNotificationService.startFromForeground(context);
+            }
+        } catch (Throwable ignored) {
+            // Best-effort only.
         }
     }
 
     /** JSON for the web app's ⋮ notification-status panel. */
     static String statusJson(Context context) {
-        SharedPreferences prefs = prefs(context);
         JSONObject status = new JSONObject();
         try {
+            if (context == null) {
+                return status.toString();
+            }
+            SharedPreferences prefs = prefs(context);
             status.put("permission", permissionGranted(context));
             status.put("instantEnabled", isInstantEnabled(context));
             status.put("updateEnabled", isEnabled(context));
@@ -319,7 +443,7 @@ final class UpdateNotifications {
                     prefs.getString(KEY_LAST_CHECK_SOURCE, ""));
             status.put("manufacturer",
                     Build.MANUFACTURER == null ? "" : Build.MANUFACTURER);
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             // Status is diagnostic only; empty JSON still renders.
         }
         return status.toString();
@@ -338,10 +462,14 @@ final class UpdateNotifications {
         if (manager == null) {
             return;
         }
-        NotificationChannel channel =
-                new NotificationChannel(id, name, importance);
-        channel.setDescription(description);
-        manager.createNotificationChannel(channel);
+        try {
+            NotificationChannel channel =
+                    new NotificationChannel(id, name, importance);
+            channel.setDescription(description);
+            manager.createNotificationChannel(channel);
+        } catch (Throwable ignored) {
+            // Channel trouble must not crash a check.
+        }
     }
 
     private static PendingIntent openAppIntent(Context context, String open,
@@ -379,9 +507,15 @@ final class UpdateNotifications {
 
     private static synchronized Set<String> seenIds(Context context,
                                                     String kind) {
-        Set<String> stored = prefs(context)
-                .getStringSet(seenKey(kind), null);
-        return stored == null ? new HashSet<>() : new HashSet<>(stored);
+        try {
+            Set<String> stored = prefs(context)
+                    .getStringSet(seenKey(kind), null);
+            return stored == null ? new HashSet<>()
+                    : new HashSet<>(stored);
+        } catch (Throwable ignored) {
+            // Corrupt prefs type etc.: start fresh, never crash.
+            return new HashSet<>();
+        }
     }
 
     private static synchronized void saveSeenIds(Context context,
@@ -392,7 +526,12 @@ final class UpdateNotifications {
             capped = new HashSet<>(new ArrayList<>(ids)
                     .subList(ids.size() - 300, ids.size()));
         }
-        prefs(context).edit().putStringSet(seenKey(kind), capped).apply();
+        try {
+            prefs(context).edit()
+                    .putStringSet(seenKey(kind), capped).apply();
+        } catch (Throwable ignored) {
+            // Dedupe is best-effort.
+        }
     }
 
     /** Record an id the open web app already announced, so background
@@ -417,7 +556,8 @@ final class UpdateNotifications {
      * most once per version and only when opted in with permission.
      */
     static boolean notifyUpdateAvailable(Context context, String version) {
-        if (version == null || version.isEmpty()
+      try {
+        if (context == null || version == null || version.isEmpty()
                 || !anyNotificationsEnabled(context)
                 || !permissionGranted(context)) {
             return false;
@@ -458,6 +598,9 @@ final class UpdateNotifications {
         manager.notify(NOTIFICATION_ID_UPDATE, notification);
         prefs.edit().putString(KEY_LAST_NOTIFIED, version).apply();
         return true;
+      } catch (Throwable ignored) {
+        return false; // posting must never crash the app
+      }
     }
 
     /**
@@ -467,7 +610,8 @@ final class UpdateNotifications {
      */
     static boolean notifyMessage(Context context, String kind, String id,
                                  String title, String body) {
-        if (!anyNotificationsEnabled(context)
+      try {
+        if (context == null || !anyNotificationsEnabled(context)
                 || !permissionGranted(context)) {
             return false;
         }
@@ -522,6 +666,9 @@ final class UpdateNotifications {
                 .build();
         manager.notify(notificationId, notification);
         return true;
+      } catch (Throwable ignored) {
+        return false; // posting must never crash the app
+      }
     }
 
     /* ------------------------- background checks ------------------------- */
@@ -585,7 +732,7 @@ final class UpdateNotifications {
                 notifyUpdateAvailable(context, remoteVersion);
             }
             return true;
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             // Offline/server hiccup: next scheduled check retries.
             return false;
         }
@@ -634,6 +781,9 @@ final class UpdateNotifications {
         int answered = 0;
         boolean bn = bangla(context);
         String myId = prefs(context).getString(KEY_STUDENT_ID, "");
+        if (myId == null) {
+            myId = "";
+        }
         boolean isCr = prefs(context).getBoolean(KEY_IS_CR, false);
 
         // Forum messages -------------------------------------------------
@@ -684,7 +834,7 @@ final class UpdateNotifications {
                     }
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             // Next check retries.
         }
 
@@ -709,7 +859,7 @@ final class UpdateNotifications {
                                         : "message_en", ""));
                     }
                 }
-            } catch (Exception ignored) {
+            } catch (Throwable ignored) {
                 // Next check retries.
             }
         } else {
@@ -722,7 +872,7 @@ final class UpdateNotifications {
                     answered++;
                     collectFresh(context, KIND_NOTICE, new JSONArray(body));
                 }
-            } catch (Exception ignored) {
+            } catch (Throwable ignored) {
                 // Next check retries.
             }
         }
@@ -753,7 +903,7 @@ final class UpdateNotifications {
                             row.optString("question", ""));
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             // Next check retries.
         }
         return answered;
@@ -802,6 +952,10 @@ final class UpdateNotifications {
 
     static void checkAll(Context context, boolean includeVersion,
                          String source) {
+      try {
+        if (context == null) {
+            return;
+        }
         if (!anyNotificationsEnabled(context)) {
             recordCheck(context, source, "disabled");
             return;
@@ -821,7 +975,7 @@ final class UpdateNotifications {
                 wakeLock.setReferenceCounted(false);
                 wakeLock.acquire(60000L); // hard cap, released below
             }
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             wakeLock = null; // check still runs without it
         }
         try {
@@ -830,16 +984,19 @@ final class UpdateNotifications {
                     || checkForUpdate(context);
             recordCheck(context, source,
                     answered > 0 || versionOk ? "ok" : "no-network");
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             recordCheck(context, source, "error");
         } finally {
-            if (wakeLock != null && wakeLock.isHeld()) {
-                try {
+            try {
+                if (wakeLock != null && wakeLock.isHeld()) {
                     wakeLock.release();
-                } catch (Exception ignored) {
-                    // Timeout cap releases it anyway.
                 }
+            } catch (Throwable ignored) {
+                // Timeout cap releases it anyway.
             }
         }
+      } catch (Throwable ignored) {
+        // A background check must never crash the process.
+      }
     }
 }

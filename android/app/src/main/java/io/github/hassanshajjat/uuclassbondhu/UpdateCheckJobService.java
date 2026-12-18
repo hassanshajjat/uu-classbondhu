@@ -20,30 +20,40 @@ public class UpdateCheckJobService extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters params) {
-        cancelled = false;
-        // uu-notify-reliable-v1: if MIUI killed the instant service,
-        // the job revives it (job execution is FGS-start exempt).
-        if (UpdateNotifications.isInstantEnabled(this)
-                && !UpdateNotifications.serviceRunning(this)) {
-            InstantNotificationService.start(this);
+        // uu-crash-fix-v1: never crash, and never start a foreground
+        // service from a background job (Android 12+ FGS launch
+        // restrictions can throw/crash on HyperOS). This job's own
+        // check IS the background delivery; the instant service is
+        // restarted only from foreground user action.
+        try {
+            cancelled = false;
+            new Thread(() -> {
+                try {
+                    UpdateNotifications.checkAll(this, true, "job");
+                } catch (Throwable ignored) {
+                    // Next periodic window retries.
+                }
+                try {
+                    if (!cancelled) {
+                        jobFinished(params, false);
+                    }
+                } catch (Throwable ignored) {
+                    // Already finished/stopped by the system.
+                }
+            }, "uu-notification-check").start();
+            return true; // work continues on the background thread
+        } catch (Throwable ignored) {
+            return false;
         }
-        new Thread(() -> {
-            try {
-                UpdateNotifications.checkAll(this, true, "job");
-            } catch (Exception ignored) {
-                // Offline or server hiccup: the periodic job runs again
-                // on its next window, so no immediate retry is needed.
-            }
-            if (!cancelled) {
-                jobFinished(params, false);
-            }
-        }, "uu-notification-check").start();
-        return true; // work continues on the background thread
     }
 
     @Override
     public boolean onStopJob(JobParameters params) {
-        cancelled = true;
+        try {
+            cancelled = true;
+        } catch (Throwable ignored) {
+            // Nothing to clean up.
+        }
         return true; // reschedule when constraints allow again
     }
 }

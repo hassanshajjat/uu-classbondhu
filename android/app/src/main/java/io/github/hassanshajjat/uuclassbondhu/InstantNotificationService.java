@@ -77,44 +77,78 @@ public class InstantNotificationService extends Service {
             } else {
                 alarms.set(AlarmManager.RTC_WAKEUP, at, pending);
             }
-        } catch (Exception ignored) {
-            // The persisted 15-minute job is still the fallback.
+        } catch (Throwable ignored) {
+            // Inexact alarm only (no exact-alarm permission); the
+            // persisted 15-minute job is still the fallback.
         }
     }
 
+    /** Background-safe entry: NEVER starts a foreground service from
+     *  the background (boot/job/alarm/receiver). Android 12+ FGS
+     *  launch restrictions + HyperOS turned that into a crash loop
+     *  (uu-crash-fix-v1). The persisted job delivers instead. */
     static void start(Context context) {
-        if (!UpdateNotifications.isInstantEnabled(context)
-                || !UpdateNotifications.permissionGranted(context)) {
-            return;
-        }
-        Intent intent = new Intent(context, InstantNotificationService.class);
         try {
+            UpdateNotifications.schedule(context);
+        } catch (Throwable ignored) {
+            // Job scheduling is best-effort.
+        }
+    }
+
+    /** Foreground-only start: app open / resume / toggle tap, where
+     *  FGS launch is allowed. Skips if already alive (heartbeat), so
+     *  repeated resumes cannot churn/crash the service. */
+    static void startFromForeground(Context context) {
+        try {
+            if (context == null
+                    || !UpdateNotifications.isInstantEnabled(context)
+                    || !UpdateNotifications.permissionGranted(context)
+                    || UpdateNotifications.serviceRunning(context)) {
+                return;
+            }
+            Intent intent = new Intent(
+                    context, InstantNotificationService.class);
             if (Build.VERSION.SDK_INT >= 26) {
                 context.startForegroundService(intent);
             } else {
                 context.startService(intent);
             }
-        } catch (Exception ignored) {
-            // Background-start restrictions: the periodic job still runs.
+        } catch (Throwable ignored) {
+            // The periodic job still delivers (<=15 min).
         }
     }
 
     static void stop(Context context) {
         try {
-            context.stopService(
-                    new Intent(context, InstantNotificationService.class));
-        } catch (Exception ignored) {
+            if (context != null) {
+                context.stopService(new Intent(
+                        context, InstantNotificationService.class));
+            }
+        } catch (Throwable ignored) {
             // Already stopped.
         }
     }
 
     @Override
     public void onCreate() {
-        super.onCreate();
-        thread = new HandlerThread("uu-instant-notifications");
-        thread.start();
-        handler = new Handler(thread.getLooper());
-        UpdateNotifications.setServiceRunning(this, true);
+        // uu-crash-fix-v1: service creation must never crash the app.
+        try {
+            super.onCreate();
+        } catch (Throwable ignored) {
+            // Continue; onStartCommand still promotes to foreground.
+        }
+        try {
+            thread = new HandlerThread("uu-instant-notifications");
+            thread.start();
+            handler = new Handler(thread.getLooper());
+        } catch (Throwable ignored) {
+            handler = null; // onStartCommand recreates or stops safely
+        }
+        try {
+            UpdateNotifications.setServiceRunning(this, true);
+        } catch (Throwable ignored) {
+            // Heartbeat is diagnostic only.
+        }
         registerNetworkCallback();
     }
 
@@ -133,52 +167,110 @@ public class InstantNotificationService extends Service {
             networkCallback = new ConnectivityManager.NetworkCallback() {
                 @Override
                 public void onAvailable(Network network) {
-                    long now = System.currentTimeMillis();
-                    if (now - lastNetworkCheckAt < 20000L
-                            || handler == null) {
-                        return;
+                    try {
+                        long now = System.currentTimeMillis();
+                        if (now - lastNetworkCheckAt < 20000L
+                                || handler == null) {
+                            return;
+                        }
+                        lastNetworkCheckAt = now;
+                        handler.post(() -> {
+                            try {
+                                UpdateNotifications.checkAll(
+                                        InstantNotificationService.this,
+                                        false, "network");
+                            } catch (Throwable ignored) {
+                                // 45s loop retries.
+                            }
+                        });
+                    } catch (Throwable ignored) {
+                        // Connectivity callback never crashes us.
                     }
-                    lastNetworkCheckAt = now;
-                    handler.post(() -> UpdateNotifications.checkAll(
-                            InstantNotificationService.this, false,
-                            "network"));
                 }
             };
             connectivity.registerDefaultNetworkCallback(networkCallback);
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
             networkCallback = null; // the 45s loop still covers it
         }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (!UpdateNotifications.isInstantEnabled(this)
-                || !UpdateNotifications.permissionGranted(this)) {
-            stopSelf();
+        // uu-crash-fix-v1: promote to foreground FIRST (a started FGS
+        // that never calls startForeground crashes the process with
+        // ForegroundServiceDidNotStartInTimeException), and guard
+        // every step so notification trouble can never kill the app.
+        try {
+            showPersistentNotification();
+        } catch (Throwable ignored) {
+            try {
+                stopSelf();
+            } catch (Throwable ignored2) {
+                // System will reap us.
+            }
             return START_NOT_STICKY;
         }
-        showPersistentNotification();
-        handler.removeCallbacksAndMessages(null);
-        handler.post(checkLoop);
+        try {
+            if (!UpdateNotifications.isInstantEnabled(this)
+                    || !UpdateNotifications.permissionGranted(this)) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
+            if (handler == null) {
+                thread = new HandlerThread("uu-instant-notifications");
+                thread.start();
+                handler = new Handler(thread.getLooper());
+            }
+            handler.removeCallbacksAndMessages(null);
+            handler.post(checkLoop);
+        } catch (Throwable ignored) {
+            try {
+                stopSelf();
+            } catch (Throwable ignored2) {
+                // System will reap us.
+            }
+            return START_NOT_STICKY;
+        }
         return START_STICKY;
+    }
+
+    /** Android 15 dataSync FGS time limit: stop cleanly instead of
+     *  being killed (the 15-min job keeps delivering). No @Override:
+     *  compileSdk is 34, the runtime dispatches by signature. */
+    public void onTimeout(int startId) {
+        try {
+            stopSelf();
+        } catch (Throwable ignored) {
+            // System will reap us.
+        }
     }
 
     private final Runnable checkLoop = new Runnable() {
         @Override
         public void run() {
-            if (!UpdateNotifications.isInstantEnabled(
-                    InstantNotificationService.this)) {
-                stopSelf();
-                return;
+            try {
+                if (!UpdateNotifications.isInstantEnabled(
+                        InstantNotificationService.this)) {
+                    stopSelf();
+                    return;
+                }
+                ticks++;
+                UpdateNotifications.recordServiceHeartbeat(
+                        InstantNotificationService.this);
+                // Version check every ~10 minutes is plenty.
+                UpdateNotifications.checkAll(
+                        InstantNotificationService.this, ticks % 13 == 1,
+                        "instant");
+            } catch (Throwable ignored) {
+                // One bad tick never kills the loop or the app.
             }
-            ticks++;
-            UpdateNotifications.recordServiceHeartbeat(
-                    InstantNotificationService.this);
-            // Version check every ~10 minutes is plenty.
-            UpdateNotifications.checkAll(
-                    InstantNotificationService.this, ticks % 13 == 1,
-                    "instant");
-            handler.postDelayed(this, CHECK_INTERVAL_MS);
+            try {
+                if (handler != null) {
+                    handler.postDelayed(this, CHECK_INTERVAL_MS);
+                }
+            } catch (Throwable ignored) {
+                // Service is going away; job fallback remains.
+            }
         }
     };
 
@@ -236,16 +328,28 @@ public class InstantNotificationService extends Service {
      *  though the student never turned instant mode off. */
     @Override
     public void onTaskRemoved(Intent rootIntent) {
-        UpdateNotifications.setServiceRunning(this, false);
-        scheduleRestart(this);
-        super.onTaskRemoved(rootIntent);
+        try {
+            UpdateNotifications.setServiceRunning(this, false);
+            scheduleRestart(this);
+        } catch (Throwable ignored) {
+            // Job fallback remains.
+        }
+        try {
+            super.onTaskRemoved(rootIntent);
+        } catch (Throwable ignored) {
+            // Nothing else to do.
+        }
     }
 
     @Override
     public void onDestroy() {
-        boolean stillWanted =
-                UpdateNotifications.isInstantEnabled(this);
-        UpdateNotifications.setServiceRunning(this, false);
+        boolean stillWanted = false;
+        try {
+            stillWanted = UpdateNotifications.isInstantEnabled(this);
+            UpdateNotifications.setServiceRunning(this, false);
+        } catch (Throwable ignored) {
+            // Destroy must complete regardless.
+        }
         if (networkCallback != null
                 && Build.VERSION.SDK_INT >= 24) {
             try {
@@ -256,22 +360,35 @@ public class InstantNotificationService extends Service {
                     connectivity.unregisterNetworkCallback(
                             networkCallback);
                 }
-            } catch (Exception ignored) {
+            } catch (Throwable ignored) {
                 // Already unregistered.
             }
             networkCallback = null;
         }
-        if (handler != null) {
-            handler.removeCallbacksAndMessages(null);
+        try {
+            if (handler != null) {
+                handler.removeCallbacksAndMessages(null);
+            }
+        } catch (Throwable ignored) {
+            // Already gone.
         }
-        if (thread != null) {
-            thread.quitSafely();
+        try {
+            if (thread != null) {
+                thread.quitSafely();
+            }
+        } catch (Throwable ignored) {
+            // Already gone.
         }
         if (stillWanted) {
-            // Killed, not switched off: come back via the alarm.
+            // Killed, not switched off: job + inexact alarm catch-up
+            // (no background FGS start — uu-crash-fix-v1).
             scheduleRestart(this);
         }
-        super.onDestroy();
+        try {
+            super.onDestroy();
+        } catch (Throwable ignored) {
+            // Nothing else to do.
+        }
     }
 
     @Override

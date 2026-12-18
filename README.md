@@ -176,7 +176,13 @@ a notification whenever an update is published — in
   No restrictions** and **Settings → Apps → Permissions →
   Autostart → UU ClassBondhu on**. The service is sticky, restarts
   after reboot/app-update/swipe-kill, checks immediately when
-  connectivity returns, and the 15-minute job revives it if killed.
+  connectivity returns, and the 15-minute job keeps delivering if
+  it is killed. **Crash fix (uu-crash-fix-v1):** background paths
+  (boot/job/alarm) never start a foreground service, the in-app
+  installer never relaunches on resume, auto web updates apply at
+  most once per version per hour, and every native entry point is
+  guarded — notification trouble can never crash or eject the app.
+  Install the fixed APK **over** the old one; do not uninstall.
   অ্যাপ খুললেই শুধু নোটিফিকেশন এলে ⋮ মেনুর “নোটিফিকেশনের অবস্থা”
   দেখুন — কোনটা বন্ধ আছে সেখানে ঠিক করার বাটনসহ দেখা যাবে।
 - **Premium design + ⋮ menu** — gradient header/hero, soft-shadow rounded
