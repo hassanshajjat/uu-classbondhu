@@ -38,11 +38,19 @@ a notification whenever an update is published — in
   itself — no need to download again. Installed apps (APK and PWA) also
   check `version.json` on the server when opened, every 5 minutes, and
   when brought back to the foreground; if a newer release exists, a
-  "নতুন আপডেট উপলব্ধ — রিফ্রেশ করুন / Update available — Refresh" banner
-  appears and tapping Refresh clears the app caches and reloads the new
-  version. You can also check any time from the app's
-  **⋮ → Check for updates**. The app version is shown in
-  **⋮ → About & help**.
+  professional "নতুন সংস্করণ উপলব্ধ / A new version is available" card
+  appears and tapping **আপডেট করুন / Update now** clears the app caches
+  and reloads the new version (login and data are kept). You can also
+  check any time from the app's **⋮ → Check for updates**. The app
+  version is shown in **⋮ → About & help**.
+  - **🔔 Update notifications (opt-in):** turn on
+    **⋮ → আপডেটের নোটিফিকেশন / Update notifications** and allow the
+    permission to also receive a **phone notification** when a new
+    version is available (at most once per release; tapping it opens
+    the app). This works in the installed web app (PWA) and supported
+    browsers. The Android APK shell may not support web notifications —
+    there the in-app update card is shown instead. Permission is only
+    ever requested when the toggle is tapped, never on load.
   - *Maintainers (uu-force-update-v1):* on **every push** that changes
     the app, bump `APP_VERSION` in `app.js`, `"version"` in
     `version.json`, and `CACHE_NAME` in `sw.js` to the same new value —
@@ -96,10 +104,12 @@ a notification whenever an update is published — in
   unread dot on the chat button. Only the logged-in CR sees delete
   buttons (moderation)
 - **Premium design + ⋮ menu** — gradient header/hero, soft-shadow rounded
-  cards, countdown chips, polished tabs and bottom navigation, dark mode
-  via `prefers-color-scheme`, no external fonts/CDNs. The header **⋮ menu**
-  holds the language switch (English/বাংলা), CR panel, notifications,
-  discussion forum and about/help
+  cards, countdown chips, polished tabs and an icon bottom navigation
+  (icon + short label per tab, never truncated), dark mode via
+  `prefers-color-scheme`, no external fonts/CDNs. The header **⋮ menu**
+  (fixed-position, always above the header) holds the language switch
+  (English/বাংলা), theme, CR panel, notifications, discussion forum,
+  update check, update-notification toggle and about/help
 - **One CR account in Supabase** — exactly one authenticated user exists
   (`cr@uu-classbondhu.app`, user ID `cr`), created in the Supabase
   dashboard and **given only to the CR, nobody else**. Public sign-ups are

@@ -1,5 +1,6 @@
 /* UU ClassBondhu service worker (uu-pwa-app-v1, uu-mobile-theme-update-v1,
-   uu-force-update-v1, uu-professional-polish-v1).
+   uu-force-update-v1, uu-professional-polish-v1,
+   uu-menu-nav-update-v1).
    Makes the app installable and usable offline for the app shell.
    Strategy: network-first for the shell (HTML/CSS/JS/manifest) so new
    versions arrive immediately, cache fallback when offline; cache-first
@@ -13,7 +14,7 @@
    update banner (or the ⋮ menu check finds it).
    RELEASE CHECKLIST (uu-force-update-v1): bump this together with
    APP_VERSION in app.js and "version" in version.json on every push. */
-const CACHE_NAME = "uu-professional-polish-v1";
+const CACHE_NAME = "uu-menu-nav-update-v1";
 const SHELL = [
   "./",
   "./index.html",
@@ -116,5 +117,29 @@ self.addEventListener("fetch", (event) => {
             (request.mode === "navigate"
               ? caches.match("./index.html")
               : Response.error())))
+  );
+});
+
+/* uu-menu-nav-update-v1: tapping the "update available" phone
+   notification focuses the already-open app (or opens it), so the
+   student lands on the in-app update banner. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = (event.notification.data &&
+    event.notification.data.url) || "./";
+  const url = new URL(target, self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          if ("focus" in client) {
+            if ("navigate" in client) {
+              return client.navigate(url).then((c) => (c || client).focus());
+            }
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(url);
+      })
   );
 });

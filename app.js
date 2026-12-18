@@ -29,12 +29,13 @@ const PWA_MARKER = "uu-pwa-app-v1"; // installable app + Android APK download
 const MOBILE_THEME_UPDATE_MARKER = "uu-mobile-theme-update-v1"; // phone fit + theme choice + update banner
 const FORCE_UPDATE_MARKER = "uu-force-update-v1"; // installed apps self-detect new releases
 const PROFESSIONAL_POLISH_MARKER = "uu-professional-polish-v1"; // menu layering + professional copy
+const MENU_NAV_UPDATE_MARKER = "uu-menu-nav-update-v1"; // fixed menu + nav icons + update notification
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and show the update banner when it
    differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-professional-polish-v1";
+const APP_VERSION = "uu-menu-nav-update-v1";
 const APP_RELEASE_DATE = "2026-12-18";
 const SYNC_POLL_MS = 15000;
 
@@ -66,6 +67,16 @@ const STRINGS = {
       notes: "Notes",
       notifications: "Notifications",
       panel: "CR panel",
+    },
+    navTabs: {
+      home: "Home",
+      today: "Today",
+      notices: "Special",
+      alerts: "Alerts",
+      deadlines: "Due",
+      notes: "Notes",
+      notifications: "Updates",
+      panel: "CR",
     },
     todayTitle: "Today's classes",
     nowRunning: "Running now",
@@ -332,15 +343,38 @@ const STRINGS = {
     themeDark: "Dark",
     themeAuto: "Auto",
     checkUpdates: "Check for updates",
-    updateAvailable: "A new update is ready.",
-    updateRefresh: "Refresh",
-    updateDismiss: "Later",
+    updateAvailable: "A new version is available",
+    updateAvailableBody:
+      "Update now to get the latest improvements. Your login and data will be kept.",
+    updateRefresh: "Update now",
+    updateDismiss: "Dismiss update notice",
+    updateLater: "Later",
     upToDate: "You already have the latest version.",
+    updateNotifications: "Update notifications",
+    updateNotificationsOn: "On",
+    updateNotificationsOff: "Off",
+    updateNotificationsDenied: "Blocked",
+    updateNotificationsUnsupported: "Unavailable",
+    updateNotificationsEnabled:
+      "Update notifications are on. You will be notified on this device when a new version is available.",
+    updateNotificationsDisabled: "Update notifications are off.",
+    updateNotificationsBlocked:
+      "Notifications are blocked for this app. Please allow notifications in your browser or device settings, then try again.",
+    updateNotificationsNotSupported:
+      "Phone notifications are not supported in this app shell. The in-app update banner will still appear when a new version is available.",
+    updateNotificationTitle: "UU ClassBondhu update available",
+    updateNotificationBody:
+      "A new version of UU ClassBondhu is available. Tap to open the app and update.",
     updateHelp:
       "🔄 Updates: the Android app always loads the latest version, so no " +
       "re-download is required. In the installed web app, a banner appears " +
-      "when an update is available; tap Refresh to apply it. Updates can " +
-      "also be checked at any time from ⋮ → “Check for updates”.",
+      "when an update is available; tap “Update now” to apply it. Updates " +
+      "can also be checked at any time from ⋮ → “Check for updates”. " +
+      "Turn on ⋮ → “Update notifications” to also receive a notification " +
+      "on this device when a new version is available. Phone notifications " +
+      "work in the installed web app and supported browsers; the Android " +
+      "APK shell may not support web notifications, in which case the " +
+      "in-app update banner is shown instead.",
     appVersion: "App version",
     discussionForum: "Discussion forum",
     about: "About & help",
@@ -474,6 +508,16 @@ const STRINGS = {
       notes: "নোট",
       notifications: "বিজ্ঞপ্তি",
       panel: "সিআর প্যানেল",
+    },
+    navTabs: {
+      home: "হোম",
+      today: "আজ",
+      notices: "বিশেষ",
+      alerts: "সতর্কতা",
+      deadlines: "ডেডলাইন",
+      notes: "নোট",
+      notifications: "বিজ্ঞপ্তি",
+      panel: "সিআর",
     },
     todayTitle: "আজকের ক্লাস",
     nowRunning: "এখন চলছে",
@@ -735,15 +779,38 @@ const STRINGS = {
     themeDark: "গাঢ়",
     themeAuto: "অটো",
     checkUpdates: "আপডেট যাচাই করুন",
-    updateAvailable: "নতুন আপডেট উপলব্ধ।",
-    updateRefresh: "রিফ্রেশ করুন",
-    updateDismiss: "পরে",
+    updateAvailable: "নতুন সংস্করণ উপলব্ধ",
+    updateAvailableBody:
+      "সর্বশেষ উন্নতিসমূহ পেতে এখনই আপডেট করুন। আপনার লগইন ও তথ্য অপরিবর্তিত থাকবে।",
+    updateRefresh: "আপডেট করুন",
+    updateDismiss: "আপডেটের বার্তা বন্ধ করুন",
+    updateLater: "পরে",
     upToDate: "আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।",
+    updateNotifications: "আপডেটের নোটিফিকেশন",
+    updateNotificationsOn: "চালু",
+    updateNotificationsOff: "বন্ধ",
+    updateNotificationsDenied: "অনুমতি নেই",
+    updateNotificationsUnsupported: "সমর্থিত নয়",
+    updateNotificationsEnabled:
+      "আপডেটের নোটিফিকেশন চালু হয়েছে। নতুন সংস্করণ উপলব্ধ হলে এই ডিভাইসে আপনাকে জানানো হবে।",
+    updateNotificationsDisabled: "আপডেটের নোটিফিকেশন বন্ধ করা হয়েছে।",
+    updateNotificationsBlocked:
+      "এই অ্যাপের জন্য নোটিফিকেশন বন্ধ রাখা হয়েছে। অনুগ্রহ করে ব্রাউজার বা ডিভাইসের সেটিংস থেকে নোটিফিকেশনের অনুমতি দিয়ে আবার চেষ্টা করুন।",
+    updateNotificationsNotSupported:
+      "এই অ্যাপ শেলে ফোন নোটিফিকেশন সমর্থিত নয়। নতুন সংস্করণ উপলব্ধ হলে অ্যাপের ভেতরে আপডেট ব্যানার প্রদর্শিত হবে।",
+    updateNotificationTitle: "UU ClassBondhu-এর আপডেট উপলব্ধ",
+    updateNotificationBody:
+      "UU ClassBondhu-এর নতুন সংস্করণ উপলব্ধ। অ্যাপ খুলে আপডেট করতে নির্বাচন করুন।",
     updateHelp:
       "🔄 আপডেট: Android অ্যাপ সবসময় সর্বশেষ সংস্করণ লোড করে, তাই পুনরায় " +
       "ডাউনলোডের প্রয়োজন হয় না। ইনস্টল করা ওয়েব অ্যাপে আপডেট উপলব্ধ হলে " +
-      "ব্যানার প্রদর্শিত হবে; রিফ্রেশ নির্বাচন করলেই আপডেট প্রয়োগ হবে। যেকোনো " +
-      "সময় ⋮ → “আপডেট যাচাই করুন” থেকেও যাচাই করা যাবে।",
+      "ব্যানার প্রদর্শিত হবে; “আপডেট করুন” নির্বাচন করলেই আপডেট প্রয়োগ হবে। " +
+      "যেকোনো সময় ⋮ → “আপডেট যাচাই করুন” থেকেও যাচাই করা যাবে। নতুন " +
+      "সংস্করণ উপলব্ধ হলে এই ডিভাইসে নোটিফিকেশন পেতে ⋮ → “আপডেটের " +
+      "নোটিফিকেশন” চালু করুন। ফোন নোটিফিকেশন ইনস্টল করা ওয়েব অ্যাপ ও " +
+      "সমর্থিত ব্রাউজারে কাজ করে; Android APK শেলে ওয়েব নোটিফিকেশন " +
+      "সমর্থিত না-ও হতে পারে, সেক্ষেত্রে অ্যাপের ভেতরে আপডেট ব্যানার " +
+      "প্রদর্শিত হবে।",
     appVersion: "অ্যাপের সংস্করণ",
     discussionForum: "আলোচনা ফোরাম",
     about: "সম্পর্কে ও সাহায্য",
@@ -971,8 +1038,10 @@ function installBannerDismissed() {
 
 function renderInstallBanner() {
   let banner = document.getElementById("installBanner");
+  /* uu-menu-nav-update-v1: never stack the install card under the
+     professional update card — the update takes priority. */
   const show = !!installPromptEvent && !isStandaloneApp() &&
-    !installBannerDismissed();
+    !installBannerDismissed() && !updatePending();
   if (!show) { if (banner) banner.remove(); return; }
   if (!banner) {
     banner = document.createElement("div");
@@ -1034,25 +1103,161 @@ let updateReloadPending = false;
    even if no service worker is waiting (WebView/HTTP cache can pin an
    old shell so the new worker is never even discovered). */
 let remoteVersionMismatch = false;
+let remoteVersion = null; // version named by version.json when it differs
+/* uu-menu-nav-update-v1: phone notification when an update arrives.
+   Opt-in only (⋮ menu), permission requested only on that tap, and at
+   most one notification per release version. */
+const UPDATE_NOTIFICATIONS_KEY = "uu-classbondhu-update-notifications-v1";
+const UPDATE_NOTIFIED_VERSION_KEY = "uu-classbondhu-update-notified-version-v1";
+const updateNotificationInFlight = new Set();
+
+function updatePending() {
+  return !!((swRegistration && swRegistration.waiting) ||
+    remoteVersionMismatch);
+}
+
+function pendingUpdateVersion() {
+  if (remoteVersionMismatch && remoteVersion) return remoteVersion;
+  if (swRegistration && swRegistration.waiting) {
+    return "sw-waiting-after-" + APP_VERSION;
+  }
+  return null;
+}
+
+function notificationApi() {
+  try {
+    if (typeof window !== "undefined" && window.Notification) {
+      return window.Notification;
+    }
+  } catch (err) { /* fall through */ }
+  return typeof Notification !== "undefined" ? Notification : null;
+}
+
+function updateNotificationsPreference() {
+  try { return localStorage.getItem(UPDATE_NOTIFICATIONS_KEY) === "1"; }
+  catch (err) { return false; }
+}
+
+function setUpdateNotificationsPreference(on) {
+  try {
+    localStorage.setItem(UPDATE_NOTIFICATIONS_KEY, on ? "1" : "0");
+  } catch (err) { /* preference only */ }
+}
+
+/* "unsupported" | "denied" | "on" | "off" — what the ⋮ menu shows. */
+function updateNotificationsState() {
+  const api = notificationApi();
+  if (!api || typeof api.requestPermission !== "function") {
+    return "unsupported";
+  }
+  if (api.permission === "denied") return "denied";
+  return updateNotificationsPreference() && api.permission === "granted"
+    ? "on" : "off";
+}
+
+/* Show one system notification for this release, if the student opted
+   in and permission is granted. Prefers the service-worker registration
+   (works in the installed PWA; click handled in sw.js), falls back to
+   the Notification constructor. The Android WebView APK shell may have
+   neither — then this quietly does nothing and the banner is the
+   notification. Returns true only when a notification was shown. */
+async function maybeNotifyUpdateAvailable(version) {
+  const release = version || pendingUpdateVersion();
+  if (!release) return false;
+  if (updateNotificationsState() !== "on") return false;
+  try {
+    if (localStorage.getItem(UPDATE_NOTIFIED_VERSION_KEY) === release) {
+      return false; // already notified for this release
+    }
+  } catch (err) { /* storage unavailable: in-flight guard still applies */ }
+  if (updateNotificationInFlight.has(release)) return false;
+  updateNotificationInFlight.add(release);
+  const title = t("updateNotificationTitle");
+  const options = {
+    body: t("updateNotificationBody"),
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    tag: "uu-classbondhu-update-" + release,
+    data: { url: "./" },
+  };
+  try {
+    if (swRegistration &&
+        typeof swRegistration.showNotification === "function") {
+      await swRegistration.showNotification(title, options);
+    } else {
+      const api = notificationApi();
+      const notification = new api(title, options);
+      notification.onclick = () => {
+        try { window.focus(); } catch (err) { /* ignore */ }
+        try { notification.close(); } catch (err) { /* ignore */ }
+      };
+    }
+    try {
+      localStorage.setItem(UPDATE_NOTIFIED_VERSION_KEY, release);
+    } catch (err) { /* ignore */ }
+    return true;
+  } catch (err) {
+    updateNotificationInFlight.delete(release); // allow a later retry
+    return false;
+  }
+}
+
+/* ⋮ menu toggle. Permission is requested ONLY here, on the student's
+   tap — never on load. Turning off only clears our preference (the
+   browser permission itself can be revoked in device settings). */
+async function toggleUpdateNotifications() {
+  const api = notificationApi();
+  if (!api || typeof api.requestPermission !== "function") {
+    return "unsupported";
+  }
+  if (updateNotificationsState() === "on") {
+    setUpdateNotificationsPreference(false);
+    return "off";
+  }
+  if (api.permission === "denied") return "denied";
+  let permission = api.permission;
+  if (permission !== "granted") {
+    try { permission = await api.requestPermission(); }
+    catch (err) { return "denied"; }
+  }
+  if (permission !== "granted") {
+    setUpdateNotificationsPreference(false);
+    return "denied";
+  }
+  setUpdateNotificationsPreference(true);
+  /* If an update is already waiting, tell them about it right away. */
+  maybeNotifyUpdateAvailable();
+  return "on";
+}
 
 function renderUpdateBanner() {
   let banner = document.getElementById("updateBanner");
-  const waiting = swRegistration && swRegistration.waiting;
-  const show = (!!waiting || remoteVersionMismatch) && !updateBannerDismissed;
+  const show = updatePending() && !updateBannerDismissed;
   if (!show) { if (banner) banner.remove(); return; }
+  /* One phone notification per release (opt-in only), even if the
+     banner itself was dismissed earlier in this session. */
+  maybeNotifyUpdateAvailable();
+  const install = document.getElementById("installBanner");
+  if (install) install.remove();
   if (!banner) {
     banner = document.createElement("div");
     banner.id = "updateBanner";
     banner.className = "update-banner";
-    banner.setAttribute("role", "region");
+    banner.setAttribute("role", "status");
     document.body.appendChild(banner);
   }
+  banner.setAttribute("aria-label", t("updateAvailable"));
   banner.innerHTML =
-    '<span class="install-banner-text">🔄 ' + esc(t("updateAvailable")) + "</span>" +
-    '<button type="button" class="btn btn-small" data-action="update-refresh">' +
-    esc(t("updateRefresh")) + "</button>" +
-    '<button type="button" class="icon-btn" data-action="update-dismiss" aria-label="' +
-    esc(t("updateDismiss")) + '">✕</button>';
+    '<span class="update-banner-icon" aria-hidden="true">🔄</span>' +
+    '<span class="update-banner-text"><strong>' +
+    esc(t("updateAvailable")) + "</strong><small>" +
+    esc(t("updateAvailableBody")) + "</small></span>" +
+    '<span class="update-banner-actions">' +
+    '<button type="button" class="btn btn-small update-banner-button" ' +
+    'data-action="update-refresh">' + esc(t("updateRefresh")) + "</button>" +
+    '<button type="button" class="icon-btn" data-action="update-dismiss" ' +
+    'aria-label="' + esc(t("updateDismiss")) + '" title="' +
+    esc(t("updateLater")) + '">✕</button></span>';
 }
 
 /* uu-force-update-v1: nuclear refresh for a stale installed app —
@@ -1112,10 +1317,13 @@ async function checkRemoteVersion() {
     if (data.version !== APP_VERSION) {
       if (!remoteVersionMismatch) updateBannerDismissed = false;
       remoteVersionMismatch = true;
+      remoteVersion = data.version;
       renderUpdateBanner();
+      maybeNotifyUpdateAvailable(data.version);
       return "update-ready";
     }
     remoteVersionMismatch = false;
+    remoteVersion = null;
     renderUpdateBanner();
     return "up-to-date";
   } catch (err) {
@@ -1151,6 +1359,8 @@ function watchServiceWorker(registration) {
   swRegistration = registration;
   if (registration.waiting && navigator.serviceWorker.controller) {
     renderUpdateBanner();
+    maybeNotifyUpdateAvailable();
+    checkRemoteVersion();
   }
   registration.addEventListener("updatefound", () => {
     const installing = registration.installing;
@@ -1160,6 +1370,8 @@ function watchServiceWorker(registration) {
           navigator.serviceWorker.controller) {
         updateBannerDismissed = false;
         renderUpdateBanner();
+        maybeNotifyUpdateAvailable();
+        checkRemoteVersion();
       }
     });
   });
@@ -3726,7 +3938,46 @@ function menuHtml() {
     (installPromptEvent && !isStandaloneApp()
       ? item("menu-install", "📲", t("installApp")) : "") +
     item("menu-update", "🔄", t("checkUpdates")) +
+    updateNotificationsMenuItem() +
     item("menu-about", "ℹ️", t("about"));
+}
+
+function updateNotificationsMenuItem() {
+  const state = updateNotificationsState();
+  const stateLabel = t("updateNotifications" +
+    (state === "on" ? "On" :
+     state === "denied" ? "Denied" :
+     state === "unsupported" ? "Unsupported" : "Off"));
+  return '<button type="button" role="menuitemcheckbox" class="menu-item" ' +
+    'data-action="menu-update-notifications" aria-checked="' +
+    String(state === "on") + '"><span class="menu-icon" aria-hidden="true">' +
+    '🔔</span><span class="menu-item-label">' +
+    esc(t("updateNotifications")) + '</span>' +
+    '<span class="menu-state-pill' + (state === "on" ? " is-on" : "") + '">' +
+    esc(stateLabel) + "</span></button>";
+}
+
+/* uu-menu-nav-update-v1: the dropdown is position:fixed (styles.css),
+   anchored to the ⋮ button here. Fixed positioning takes it out of the
+   header entirely, so no header row (section selector, CR panel
+   button) can ever paint over it — the previous absolute dropdown
+   lived inside the first header row's stacking context, and because
+   .header-main's z-index rule lost to the later .header-inner rule,
+   both rows shared one z-index and the later section row covered the
+   menu's top rows. */
+function positionMenu() {
+  const btn = document.getElementById("menuButton");
+  const drop = document.getElementById("menuDropdown");
+  if (!btn || !drop || !menuOpen) return;
+  const rect = btn.getBoundingClientRect
+    ? btn.getBoundingClientRect() : { bottom: 64, right: 0 };
+  const viewportWidth = window.innerWidth || 360;
+  const viewportHeight = window.innerHeight || 640;
+  const top = Math.max(8, Math.min(rect.bottom + 8, viewportHeight - 120));
+  const right = Math.max(12, viewportWidth - rect.right);
+  drop.style.top = top + "px";
+  drop.style.right = right + "px";
+  drop.style.maxHeight = Math.max(180, viewportHeight - top - 12) + "px";
 }
 
 function renderMenu() {
@@ -3737,6 +3988,7 @@ function renderMenu() {
   btn.setAttribute("aria-expanded", String(menuOpen));
   drop.hidden = !menuOpen;
   drop.innerHTML = menuHtml();
+  if (menuOpen) positionMenu();
   const fab = document.getElementById("forumFab");
   if (fab) {
     fab.setAttribute("aria-label", t("forumOpen"));
@@ -4145,6 +4397,40 @@ async function deleteForumMessage(id) {
 /* ------------------------------------------------------------------ */
 
 const TAB_KEYS = ["home", "today", "notices", "alerts", "deadlines", "notes", "notifications", "panel"];
+/* uu-menu-nav-update-v1: every bottom-nav tab gets an icon above a
+   short professional label (navTabs), so labels never truncate into
+   gibberish on a phone. Desktop pills show icon + full label. */
+const TAB_ICONS = {
+  home: "🏠",
+  today: "📅",
+  notices: "📌",
+  alerts: "⚠️",
+  deadlines: "⏰",
+  notes: "📝",
+  notifications: "🔔",
+  panel: "🔐",
+};
+
+function tabNavHtml() {
+  return TAB_KEYS.map((key) => {
+    const unread = key === "notices" ? unreadNotices().length
+      : key === "notifications" ? unreadNotifications().length : 0;
+    return '<button type="button" class="tab-button" data-action="tab" ' +
+      'data-view="' + key + '"' +
+      (view === key ? ' aria-current="page"' : "") +
+      ' aria-label="' + esc(t("tabs")[key]) +
+      (unread ? " (" + esc(num(unread)) + ")" : "") +
+      '" title="' + esc(t("tabs")[key]) + '">' +
+      '<span class="tab-icon" aria-hidden="true">' + TAB_ICONS[key] +
+      (unread
+        ? '<span class="tab-badge">' + esc(num(unread)) + "</span>" : "") +
+      "</span>" +
+      '<span class="tab-label">' + esc(t("navTabs")[key]) + "</span>" +
+      '<span class="tab-label-full">' + esc(t("tabs")[key]) +
+      (key === "panel" && !isUnlocked() ? " 🔒" : "") + "</span>" +
+      "</button>";
+  }).join("");
+}
 
 function render() {
   renderInstallBanner(); // uu-pwa-app-v1: keep banner language current
@@ -4183,15 +4469,7 @@ function render() {
   renderPollCreate();
   if (forumOpen) renderForum();
 
-  document.getElementById("tabNav").innerHTML = TAB_KEYS.map((key) =>
-    '<button type="button" data-action="tab" data-view="' + key + '"' +
-    (view === key ? ' aria-current="page"' : "") + ">" +
-    esc(t("tabs")[key]) + (key === "panel" && !isUnlocked() ? " 🔒" : "") +
-    (key === "notices" && unreadNotices().length
-      ? ' <span class="badge badge-cancel">' + esc(num(unreadNotices().length)) + "</span>" : "") +
-    (key === "notifications" && unreadNotifications().length
-      ? ' <span class="badge badge-cancel">' + esc(num(unreadNotifications().length)) + "</span>" : "") +
-    "</button>").join("");
+  document.getElementById("tabNav").innerHTML = tabNavHtml();
 
   const banner = document.getElementById("alertBanner");
   const latest = (view === "home" || view === "today") ? sortedAlerts()[0] : null;
@@ -4338,6 +4616,21 @@ document.getElementById("menuButton").addEventListener("click", (event) => {
   setMenuOpen(!menuOpen);
 });
 
+/* Keep the fixed ⋮ menu anchored to its button across rotation,
+   resize and page scroll (uu-menu-nav-update-v1). Scrolling inside the
+   menu itself must not move it. */
+window.addEventListener("resize", () => { if (menuOpen) positionMenu(); });
+window.addEventListener("orientationchange", () => {
+  if (menuOpen) setTimeout(positionMenu, 60);
+});
+window.addEventListener("scroll", (event) => {
+  if (!menuOpen) return;
+  const drop = document.getElementById("menuDropdown");
+  if (drop && event.target && drop.contains &&
+      event.target !== document && drop.contains(event.target)) return;
+  positionMenu();
+}, true);
+
 document.getElementById("forumFab").addEventListener("click", () => openForum());
 document.getElementById("profileButton").addEventListener("click", () => openAuth());
 
@@ -4428,9 +4721,21 @@ document.addEventListener("click", async (event) => {
     // "update-ready" shows the banner; "installing" will banner when ready
   } else if (action === "update-refresh") {
     applyWaitingUpdate();
+  } else if (action === "menu-update-notifications") {
+    const result = await toggleUpdateNotifications();
+    if (result === "on") setFlash("success", t("updateNotificationsEnabled"));
+    else if (result === "off") {
+      setFlash("success", t("updateNotificationsDisabled"));
+    } else if (result === "denied") {
+      setFlash("error", t("updateNotificationsBlocked"));
+    } else {
+      setFlash("error", t("updateNotificationsNotSupported"));
+    }
+    render(); // menu stays open; state pill + flash both update
   } else if (action === "update-dismiss") {
     updateBannerDismissed = true;
     renderUpdateBanner();
+    renderInstallBanner();
   } else if (action === "menu-panel") {
     setMenuOpen(false);
     view = "panel";
@@ -5015,12 +5320,21 @@ if (typeof module !== "undefined" && module.exports) {
     COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
     PWA_MARKER, isStandaloneApp, renderInstallBanner,
     MOBILE_THEME_UPDATE_MARKER, FORCE_UPDATE_MARKER,
-    PROFESSIONAL_POLISH_MARKER, APP_VERSION,
+    PROFESSIONAL_POLISH_MARKER, MENU_NAV_UPDATE_MARKER, APP_VERSION,
+    TAB_ICONS, tabNavHtml, positionMenu,
+    updateNotificationsState, toggleUpdateNotifications,
+    maybeNotifyUpdateAvailable, pendingUpdateVersion,
+    updateNotificationsMenuItem,
     applyTheme, effectiveTheme, checkForUpdates, applyWaitingUpdate,
     checkRemoteVersion, forceRefreshApp,
     renderUpdateBanner,
     getThemeChoice: () => themeChoice,
     setSwRegistrationForTest: (reg) => { swRegistration = reg; },
+    setRemoteVersionForTest: (version) => {
+      remoteVersion = version;
+      remoteVersionMismatch = !!version;
+    },
+    setMenuOpenForTest: (open) => { menuOpen = open; },
     getRemoteVersionMismatch: () => remoteVersionMismatch,
   };
 }

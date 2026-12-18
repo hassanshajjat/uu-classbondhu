@@ -157,11 +157,12 @@ img { height: auto; }
   padding: calc(1rem + env(safe-area-inset-top)) 0 0.85rem;
   box-shadow: var(--shadow);
   position: relative;
-  /* uu-professional-polish-v1 layering scale: page content < bottom nav
+  /* Layering scale (uu-menu-nav-update-v1): page content < bottom nav
      (50) < install banner (54) < forum FAB (55) < update banner (56)
-     < header + ⋮ menu (60) < sheets (65) < lightbox (66). The header
-     must NOT clip (overflow) or the dropdown is cut/under section row;
-     the glow is contained by .header-glow instead. */
+     < header (60) < ⋮ menu dropdown (64, position:fixed — outside the
+     header, so no header row can cover it) < sheets (65) < lightbox
+     (66). The header must NOT clip (overflow); the glow is contained
+     by .header-glow instead. */
   z-index: 60;
 }
 .header-glow {
@@ -179,10 +180,13 @@ img { height: auto; }
   background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 65%);
 }
 
-/* The row holding the ⋮ button must paint above the section row below
-   it, or the open dropdown slides underneath that row
-   (uu-professional-polish-v1). */
-.header-main { z-index: 3; }
+/* The row holding the ⋮ button paints above the section row below it.
+   NOTE (uu-menu-nav-update-v1): this selector must stay MORE specific
+   than .header-inner — as a plain .header-main rule it lost to the
+   later .header-inner rule, both rows got z-index:2, and the section
+   row (later in the DOM) painted over the open menu. The dropdown is
+   position:fixed now, so this is belt-and-braces. */
+.header-inner.header-main { z-index: 3; }
 .header-inner {
   max-width: 960px;
   margin: 0 auto;
@@ -296,13 +300,19 @@ img { height: auto; }
 .menu-button:active { transform: scale(0.94); }
 
 .menu-dropdown {
-  position: absolute;
-  top: calc(100% + 0.55rem);
-  right: 0;
-  z-index: 70;
-  min-width: min(232px, calc(100vw - 2rem));
-  max-width: calc(100vw - 2rem);
-  max-height: calc(100dvh - 7rem);
+  /* uu-menu-nav-update-v1: FIXED, anchored to the ⋮ button by
+     positionMenu() in app.js (top/right/max-height inline). Fixed
+     takes the menu out of the header's stacking contexts entirely —
+     the section selector and CR panel button can never cover it.
+     z-index 64: above header (60), banners and FAB, below sheets. */
+  position: fixed;
+  top: calc(4.4rem + env(safe-area-inset-top));
+  right: max(0.8rem, env(safe-area-inset-right));
+  z-index: 64;
+  width: min(300px, calc(100vw - 1.6rem));
+  min-width: min(248px, calc(100vw - 1.6rem));
+  max-width: calc(100vw - 1.6rem);
+  max-height: calc(100dvh - 6rem);
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--surface-raised);
@@ -336,6 +346,24 @@ img { height: auto; }
 }
 .menu-item:hover { background: var(--accent-soft); }
 .menu-icon { width: 1.35rem; text-align: center; flex: none; }
+.menu-item-label { flex: 1; min-width: 0; }
+/* uu-menu-nav-update-v1: update-notification state in the ⋮ menu */
+.menu-state-pill {
+  flex: none;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.menu-state-pill.is-on {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  border-color: transparent;
+}
 
 .menu-lang {
   display: flex;
@@ -446,6 +474,31 @@ img { height: auto; }
   border-color: transparent;
   color: #fff;
   box-shadow: 0 8px 20px rgba(14, 122, 95, 0.35);
+}
+/* uu-menu-nav-update-v1: icon + label tab buttons. Desktop pills show
+   the full label; phones show icon over a short label (below). */
+.tab-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.tab-icon { position: relative; font-size: 1rem; line-height: 1; flex: none; }
+.tab-label { display: none; }
+.tab-badge {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.65rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 0.22rem;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.05rem;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .card {
@@ -630,7 +683,7 @@ a { color: var(--accent-dark); }
 .forum-fab {
   position: fixed;
   right: 1.05rem;
-  bottom: calc(5.4rem + env(safe-area-inset-bottom));
+  bottom: calc(5.9rem + env(safe-area-inset-bottom));
   z-index: 55;
   width: 58px;
   height: 58px;
@@ -790,36 +843,58 @@ a { color: var(--accent-dark); }
 /* ---------- Bottom navigation on small screens ---------- */
 
 @media (max-width: 719px) {
+  /* uu-menu-nav-update-v1: icon over a short label for every tab,
+     equal flex widths, no scrolling and no truncated gibberish. */
   .tab-nav {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
     backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     margin: 0;
-    padding: 0.45rem 0.4rem calc(0.45rem + env(safe-area-inset-bottom));
+    padding: 0.35rem max(0.3rem, env(safe-area-inset-right))
+      calc(0.35rem + env(safe-area-inset-bottom))
+      max(0.3rem, env(safe-area-inset-left));
     flex-wrap: nowrap;
-    overflow-x: auto;
-    justify-content: space-between;
-    scrollbar-width: none;
+    overflow: visible;
+    gap: 0.15rem;
+    justify-content: stretch;
   }
-  .tab-nav::-webkit-scrollbar { display: none; }
   .tab-nav button {
+    flex: 1 1 0;
+    min-width: 0;
     border: 0;
     background: transparent;
     box-shadow: none;
-    font-size: 0.78rem;
-    padding: 0.5rem 0.6rem;
-    white-space: nowrap;
-    border-radius: 12px;
+    padding: 0.32rem 0.05rem 0.28rem;
+    border-radius: 14px;
   }
+  .tab-button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.14rem;
+  }
+  .tab-icon { font-size: 1.18rem; line-height: 1.15; }
+  .tab-label {
+    display: block;
+    font-size: clamp(10px, 2.9vw, 11px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .tab-label-full { display: none; }
   .tab-nav button[aria-current="page"] {
     background: var(--accent-soft);
     color: var(--accent-dark);
     box-shadow: none;
+  }
+  .tab-nav button[aria-current="page"] .tab-icon {
+    transform: translateY(-1px) scale(1.08);
   }
   .brand h1 { font-size: 1.12rem; }
   .brand-mark { width: 43px; height: 43px; border-radius: 12px; }
@@ -1104,7 +1179,7 @@ code {
    offers installation and the app is not already installed) */
 .install-banner {
   position: fixed; left: 0.8rem; right: 5.6rem;
-  bottom: calc(5.4rem + env(safe-area-inset-bottom));
+  bottom: calc(5.9rem + env(safe-area-inset-bottom));
   z-index: 54; display: flex; align-items: center; gap: 0.6rem;
   padding: 0.65rem 0.8rem; border-radius: var(--radius-sm);
   background: var(--surface); color: var(--text);
@@ -1155,25 +1230,76 @@ code {
   box-shadow: var(--shadow-sm);
 }
 
-/* Update banner: sits above the install banner/FAB, below sheets */
+/* uu-menu-nav-update-v1: professional update card — icon, title,
+   short explanation, primary action + dismiss. Sits above the bottom
+   nav, clear of the forum FAB (right side), below sheets. */
 .update-banner {
-  position: fixed; left: 0.8rem; right: 5.6rem;
-  bottom: calc(9.7rem + env(safe-area-inset-bottom));
-  z-index: 56; display: flex; align-items: center; gap: 0.6rem;
-  padding: 0.65rem 0.8rem; border-radius: var(--radius-sm);
-  background: var(--accent-deep); color: #fff;
-  border: 1px solid var(--border); box-shadow: var(--shadow-lg);
-  font-size: 0.9rem;
+  position: fixed;
+  left: max(0.8rem, env(safe-area-inset-left));
+  right: 5.6rem;
+  bottom: calc(5.9rem + env(safe-area-inset-bottom));
+  z-index: 56;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 18px;
+  background: var(--surface-raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--accent);
+  box-shadow: var(--shadow-lg);
+  animation: update-banner-in 0.28s ease;
 }
-.update-banner .icon-btn {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.3);
+@keyframes update-banner-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.update-banner-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gradient-bright);
   color: #fff;
+  font-size: 1.15rem;
+  box-shadow: 0 8px 18px rgba(14, 122, 95, 0.35);
+}
+.update-banner-text { flex: 1; min-width: 0; }
+.update-banner-text strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.update-banner-text small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.update-banner-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.update-banner-button { white-space: nowrap; }
+@media (max-width: 420px) {
+  /* Very narrow phones: actions drop under the text, still clear of FAB */
+  .update-banner { flex-wrap: wrap; }
+  .update-banner-actions { margin-left: 3.35rem; }
 }
 @media (min-width: 720px) {
   .update-banner {
-    left: auto; width: min(26rem, calc(100vw - 7rem));
-    bottom: calc(5.6rem + env(safe-area-inset-bottom));
+    left: auto;
+    right: 1.6rem;
+    width: min(27rem, calc(100vw - 3.2rem));
+    bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -1201,15 +1327,12 @@ code {
   .forum-form { flex: none; }
   .auth-sheet, .poll-sheet, .about-sheet { align-self: flex-end; }
   .about-sheet { overflow-y: auto; }
-  /* Bottom nav: even split, labels shrink instead of overflowing */
-  .tab-nav button { flex: 1 1 0; min-width: 0; overflow: hidden;
-    text-overflow: ellipsis; }
+  /* Bottom nav labels are short by design (navTabs) — never ellipsis. */
   .card { padding: 1rem; }
   .hero-card { padding: 1.1rem 1.05rem; }
   .hero-card .big { font-size: 1.28rem; }
   .list-item { gap: 0.6rem; }
   .time-chip { font-size: 0.78rem; padding: 0.26rem 0.55rem; }
-  .update-banner { bottom: calc(9.7rem + env(safe-area-inset-bottom)); }
 }
 
 @media (max-width: 380px) {
@@ -1222,7 +1345,7 @@ code {
     padding-left: max(0.75rem, env(safe-area-inset-left));
     padding-right: max(0.75rem, env(safe-area-inset-right));
   }
-  .tab-nav button { font-size: 0.72rem; padding: 0.5rem 0.3rem; }
+  .tab-icon { font-size: 1.1rem; }
   .btn { padding: 0.6rem 0.85rem; }
   .poll-card { padding: 0.85rem 0.8rem; }
   .forum-send-btn { padding: 0.72rem 0.85rem; }
