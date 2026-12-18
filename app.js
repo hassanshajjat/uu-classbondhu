@@ -36,12 +36,14 @@ const CLEANUP_MARKER = "uu-cleanup-v1"; // CR one-tap test-data cleanup
 const FORUM_NOTIFY_MARKER = "uu-forum-notify-v1"; // WhatsApp-like forum + attachments + instant notifications
 const FORUM_UI_MARKER = "uu-forum-ui-v2"; // bottom-pinned scroll, inline poll bubbles, CR pin
 const POLL_HIGHLIGHT_MARKER = "uu-poll-highlight-v1"; // poll question + main titles big/bold/highlighted
+const INAPP_UPDATE_MARKER = "uu-inapp-update-v1"; // auto web update + in-app APK updater, no reinstall
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
-   apps poll version.json (no-store) and show the update banner when it
-   differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-poll-highlight-v1";
+   apps poll version.json (no-store) and AUTO-APPLY the update when it
+   differs from APP_VERSION (uu-inapp-update-v1), so a forgotten bump
+   means no auto-update. */
+const APP_VERSION = "uu-inapp-update-v1";
 const APP_RELEASE_DATE = "2026-12-18";
 /* uu-forum-notify-v1: board/notification/poll fallback poll when the
    Realtime websocket is unavailable (10s; forum itself polls at 3s
@@ -353,7 +355,7 @@ const STRINGS = {
     themeLight: "Light",
     themeDark: "Dark",
     themeAuto: "Auto",
-    checkUpdates: "Check for updates",
+    checkUpdates: "Check for app updates",
     updateAvailable: "A new version is available",
     updateAvailableBody:
       "Update now to get the latest improvements. Your login and data will be kept.",
@@ -376,15 +378,31 @@ const STRINGS = {
     updateNotificationTitle: "UU ClassBondhu update available",
     updateNotificationBody:
       "A new version of UU ClassBondhu is available. Tap to open the app and update.",
+    updatingNow: "Updating… the app will reload in a moment.",
+    apkChecking: "Checking for an app update…",
+    apkDownloading: "Downloading the new app version…",
+    apkInstallerOpened:
+      "The installer is open — tap Install/Update there. It installs " +
+      "over the old app; do not uninstall first. Only if Android shows " +
+      "a signature error, uninstall the old app once and install again.",
+    apkUpToDate: "The app itself is already up to date.",
+    apkUpdateFailed:
+      "The app update could not be downloaded. Check the connection " +
+      "and try again from ⋮ → “Check for app updates”.",
+    apkUnknownApps:
+      "Allow “install unknown apps” for UU ClassBondhu in the settings " +
+      "screen that opened, then come back — the update will continue.",
     updateHelp:
-      "🔄 Updates: the Android app always loads the latest version, so no " +
-      "re-download is required. In the installed web app, a banner appears " +
-      "when an update is available; tap “Update now” to apply it. Updates " +
-      "can also be checked at any time from ⋮ → “Check for updates”. " +
-      "Turn on ⋮ → “Update notifications” to also receive a notification " +
-      "on this device when a new version is available. Phone notifications " +
-      "work in the Android app, the installed web app and supported " +
-      "browsers; tapping the notification opens the app to update.",
+      "🔄 Updates happen inside the app — never uninstall to update. " +
+      "Web updates apply automatically when a new version is published " +
+      "(the app reloads itself; your login and data are kept). If the " +
+      "Android app itself has a newer version, ⋮ → “Check for app " +
+      "updates” downloads it inside the app and opens the installer; " +
+      "it installs over the old app. Only if Android ever shows a " +
+      "signature error should the old app be uninstalled once. Turn " +
+      "on ⋮ → “Update notifications” to be notified on this device " +
+      "when a new version is available; tapping that notification " +
+      "opens the in-app updater.",
     appVersion: "App version",
     discussionForum: "Discussion forum",
     about: "About & help",
@@ -896,7 +914,7 @@ const STRINGS = {
     themeLight: "হালকা",
     themeDark: "গাঢ়",
     themeAuto: "অটো",
-    checkUpdates: "আপডেট যাচাই করুন",
+    checkUpdates: "অ্যাপ আপডেট চেক করুন",
     updateAvailable: "নতুন সংস্করণ উপলব্ধ",
     updateAvailableBody:
       "সর্বশেষ উন্নতিসমূহ পেতে এখনই আপডেট করুন। আপনার লগইন ও তথ্য অপরিবর্তিত থাকবে।",
@@ -919,15 +937,32 @@ const STRINGS = {
     updateNotificationTitle: "UU ClassBondhu-এর আপডেট উপলব্ধ",
     updateNotificationBody:
       "UU ClassBondhu-এর নতুন সংস্করণ উপলব্ধ। অ্যাপ খুলে আপডেট করতে নির্বাচন করুন।",
+    updatingNow: "আপডেট হচ্ছে… একটু পরেই অ্যাপটা আবার লোড হবে।",
+    apkChecking: "অ্যাপ আপডেট আছে কিনা চেক করা হচ্ছে…",
+    apkDownloading: "নতুন অ্যাপ সংস্করণ ডাউনলোড হচ্ছে…",
+    apkInstallerOpened:
+      "ইনস্টলার খুলেছে — ওখানে Install/Update চাপুন। পুরোনো অ্যাপের " +
+      "উপরেই ইনস্টল হবে, আগে আনইনস্টল করবেন না। শুধু Android " +
+      "signature error দেখালে একবার পুরোনো অ্যাপ আনইনস্টল করে " +
+      "আবার ইনস্টল করুন।",
+    apkUpToDate: "অ্যাপটা ইতিমধ্যেই সর্বশেষ সংস্করণে আছে।",
+    apkUpdateFailed:
+      "অ্যাপ আপডেট ডাউনলোড করা যায়নি। সংযোগ দেখে ⋮ → “অ্যাপ " +
+      "আপডেট চেক করুন” থেকে আবার চেষ্টা করুন।",
+    apkUnknownApps:
+      "খোলা সেটিংস স্ক্রিনে UU ClassBondhu-এর জন্য “install " +
+      "unknown apps” অনুমতি দিন, তারপর ফিরে আসুন — আপডেট নিজে " +
+      "থেকেই এগিয়ে যাবে।",
     updateHelp:
-      "🔄 আপডেট: Android অ্যাপ সবসময় সর্বশেষ সংস্করণ লোড করে, তাই পুনরায় " +
-      "ডাউনলোডের প্রয়োজন হয় না। ইনস্টল করা ওয়েব অ্যাপে আপডেট উপলব্ধ হলে " +
-      "ব্যানার দেখাবে; “আপডেট করুন” নির্বাচন করলেই আপডেট প্রয়োগ হবে। " +
-      "যেকোনো সময় ⋮ → “আপডেট যাচাই করুন” থেকেও যাচাই করা যাবে। নতুন " +
-      "সংস্করণ উপলব্ধ হলে এই ডিভাইসে নোটিফিকেশন পেতে ⋮ → “আপডেটের " +
-      "নোটিফিকেশন” চালু করুন। ফোন নোটিফিকেশন Android অ্যাপ, ইনস্টল করা " +
-      "ওয়েব অ্যাপ ও সমর্থিত ব্রাউজারে কাজ করে; নোটিফিকেশনে চাপ দিলে " +
-      "অ্যাপ খুলবে আপডেট করার জন্য।",
+      "🔄 আপডেট অ্যাপের ভেতরেই হয় — আপডেটের জন্য কখনো আনইনস্টল " +
+      "করবেন না। নতুন সংস্করণ এলেই ওয়েব আপডেট নিজে থেকে হয়ে যায় " +
+      "(অ্যাপ নিজে আবার লোড হয়; লগইন ও তথ্য ঠিক থাকে)। Android " +
+      "অ্যাপটারই নতুন সংস্করণ এলে ⋮ → “অ্যাপ আপডেট চেক করুন” চাপলেই " +
+      "অ্যাপের ভেতরে ডাউনলোড হয়ে ইনস্টলার খুলবে; পুরোনো অ্যাপের " +
+      "উপরেই ইনস্টল হবে। শুধু Android signature error দেখালে একবার " +
+      "পুরোনো অ্যাপ আনইনস্টল করতে হবে। নতুন সংস্করণ এলে এই ডিভাইসে " +
+      "নোটিফিকেশন পেতে ⋮ → “আপডেটের নোটিফিকেশন” চালু করুন; ওই " +
+      "নোটিফিকেশনে চাপ দিলে অ্যাপের ভেতরের আপডেটার খুলবে।",
     appVersion: "অ্যাপের সংস্করণ",
     discussionForum: "ডিসকাশন ফোরাম",
     about: "সম্পর্কে ও সাহায্য",
@@ -2017,6 +2052,155 @@ function startRealtime() {
   return true;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* uu-inapp-update-v1: updates apply INSIDE the app — nobody should   */
+/* ever uninstall/reinstall to update.                                */
+/*                                                                    */
+/* Why reinstalling kept happening: (1) the web update needed a tap   */
+/* on a dismissible banner, easy to miss/dismiss, so the stale shell  */
+/* stayed; (2) every CI-built APK was signed with a fresh random      */
+/* debug key, so Android refused to install it over the old app       */
+/* (signature mismatch) and uninstall was the only way. The APK now   */
+/* uses one stable signing key (android/app/build.gradle) and can     */
+/* download + install its own update; web updates auto-apply below.   */
+/* ------------------------------------------------------------------ */
+const AUTO_UPDATE_ATTEMPT_KEY = "uu-classbondhu-auto-update-attempt-v1";
+let autoUpdateInFlight = false;
+let autoUpdateDeferredVersion = null;
+
+/* Never yank the app away mid-typing: a forum draft, a staged
+   attachment, an open poll form, or a focused field with text all
+   defer the auto-reload (banner shows instead; retry on focus-out,
+   foreground and the 5-minute check). */
+function userIsTypingOrDirty() {
+  try {
+    if (typeof forumDraft !== "undefined" && forumDraft &&
+        forumDraft.message && forumDraft.message.trim()) return true;
+    if (typeof pendingAttachment !== "undefined" && pendingAttachment) {
+      return true;
+    }
+    if (typeof pollCreateOpen !== "undefined" && pollCreateOpen) {
+      return true;
+    }
+    const active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName || "") &&
+        String(active.value || "").trim()) return true;
+  } catch (err) { /* when in doubt, do not block the update */ }
+  return false;
+}
+
+function showUpdatingToast() {
+  try {
+    let toast = document.getElementById("updateToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "updateToast";
+      toast.className = "update-banner";
+      toast.setAttribute("role", "status");
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML =
+      '<span class="update-banner-icon" aria-hidden="true">🔄</span>' +
+      '<span class="update-banner-text"><strong>' +
+      esc(t("updatingNow")) + "</strong></span>";
+  } catch (err) { /* toast is a nicety; reload proceeds anyway */ }
+}
+
+/* Auto-apply a detected update exactly once per version: clear
+   caches + drop the service worker + reload with a cache-bust.
+   Loop guard: the attempted version is remembered in sessionStorage;
+   if we come back still mismatched, fall back to the manual banner
+   instead of reloading forever. Login lives in localStorage and is
+   never touched. Returns true when an auto-reload was started. */
+async function maybeAutoApplyUpdate(version) {
+  const target = version || pendingUpdateVersion();
+  if (!target || autoUpdateInFlight) return false;
+  let attempted = null;
+  try { attempted = sessionStorage.getItem(AUTO_UPDATE_ATTEMPT_KEY); }
+  catch (err) { /* storage blocked: in-flight flag still guards */ }
+  if (attempted === target) {
+    updateBannerDismissed = false;
+    renderUpdateBanner(); // manual path; never loop
+    return false;
+  }
+  if (userIsTypingOrDirty()) {
+    autoUpdateDeferredVersion = target;
+    updateBannerDismissed = false;
+    renderUpdateBanner();
+    return false;
+  }
+  autoUpdateInFlight = true;
+  autoUpdateDeferredVersion = null;
+  try { sessionStorage.setItem(AUTO_UPDATE_ATTEMPT_KEY, target); }
+  catch (err) { /* ignore */ }
+  showUpdatingToast();
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  await forceRefreshApp(target);
+  autoUpdateInFlight = false; // page normally reloads; attempt key guards repeats
+  return true;
+}
+
+/* Retry a deferred auto-update once the student stops typing. */
+document.addEventListener("focusout", () => {
+  if (!autoUpdateDeferredVersion) return;
+  setTimeout(() => {
+    if (autoUpdateDeferredVersion && !userIsTypingOrDirty()) {
+      maybeAutoApplyUpdate(autoUpdateDeferredVersion);
+    }
+  }, 800);
+});
+
+/* Native APK self-update bridge (uu-inapp-update-v1): the Android
+   shell downloads the newest APK from the GitHub app-latest release
+   inside the app and opens the package installer over the old app. */
+function androidUpdateBridge() {
+  try {
+    if (typeof window !== "undefined" && window.UUAndroidUpdate &&
+        typeof window.UUAndroidUpdate.checkForApkUpdate === "function") {
+      return window.UUAndroidUpdate;
+    }
+  } catch (err) { /* fall through */ }
+  return null;
+}
+
+if (typeof window !== "undefined") {
+  /* Called by the Android shell during an in-app APK update:
+     "downloading" (+percent) | "installer" | "up-to-date" |
+     "unknown-apps" | "failed". */
+  window.__uuApkUpdateResult = (status, detail) => {
+    if (status === "downloading") {
+      const pct = detail ? " " + detail + "%" : "";
+      setFlash("info", "⬇️ " + t("apkDownloading") + pct);
+    } else if (status === "installer") {
+      setFlash("success", t("apkInstallerOpened"));
+    } else if (status === "up-to-date") {
+      setFlash("success", t("apkUpToDate"));
+    } else if (status === "unknown-apps") {
+      setFlash("info", t("apkUnknownApps"));
+    } else if (status === "failed") {
+      setFlash("info", t("apkUpdateFailed"));
+    }
+    render();
+  };
+}
+
+/* ⋮ → “অ্যাপ আপডেট চেক করুন / Check for app updates”: web update
+   first (auto-applies), then the native APK update in the Android
+   app, then the service-worker check in the PWA. */
+async function checkForAppUpdates() {
+  const remote = await checkRemoteVersion();
+  if (remote === "update-ready") return "update-ready";
+  const bridge = androidUpdateBridge();
+  if (bridge) {
+    try {
+      bridge.checkForApkUpdate(lang);
+      return "apk-checking";
+    } catch (err) { /* fall through to the web check */ }
+  }
+  return checkForUpdates();
+}
+
 function renderUpdateBanner() {
   let banner = document.getElementById("updateBanner");
   const show = updatePending() && !updateBannerDismissed;
@@ -2051,7 +2235,7 @@ function renderUpdateBanner() {
    delete every Cache Storage cache, drop the service worker, then
    reload so the shell is fetched fresh from the network. Login/session
    live in localStorage and are NOT touched. */
-async function forceRefreshApp() {
+async function forceRefreshApp(version) {
   try {
     if (window.caches && caches.keys) {
       const keys = await caches.keys();
@@ -2068,7 +2252,15 @@ async function forceRefreshApp() {
       }));
     }
   } catch (err) { /* ignore */ }
-  window.location.reload();
+  /* Reload with a cache-busting query so even a stubborn WebView/HTTP
+     cache must fetch the new shell (hash/deep link preserved). */
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("uu-update", version || String(Date.now()));
+    window.location.replace(url.href);
+  } catch (err) {
+    window.location.reload();
+  }
   return true;
 }
 
@@ -2111,6 +2303,9 @@ async function checkRemoteVersion() {
       remoteVersion = data.version;
       renderUpdateBanner();
       maybeNotifyUpdateAvailable(data.version);
+      /* uu-inapp-update-v1: apply it ourselves, no banner tap needed
+         (deferred only while typing; loop-guarded). */
+      maybeAutoApplyUpdate(data.version);
       return "update-ready";
     }
     remoteVersionMismatch = false;
@@ -2152,6 +2347,7 @@ function watchServiceWorker(registration) {
     renderUpdateBanner();
     maybeNotifyUpdateAvailable();
     checkRemoteVersion();
+    maybeAutoApplyUpdate(pendingUpdateVersion());
   }
   registration.addEventListener("updatefound", () => {
     const installing = registration.installing;
@@ -2163,6 +2359,7 @@ function watchServiceWorker(registration) {
         renderUpdateBanner();
         maybeNotifyUpdateAvailable();
         checkRemoteVersion();
+        maybeAutoApplyUpdate(pendingUpdateVersion());
       }
     });
   });
@@ -5194,6 +5391,9 @@ function renderAbout() {
     '<p>' + esc(t("forumHelp")) + "</p>" +
     '<p>' + esc(t("headlineHelp")) + "</p>" +
     '<p>' + esc(t("updateHelp")) + "</p>" +
+    '<p><button type="button" class="btn btn-small" ' +
+    'data-action="menu-update">🔄 ' + esc(t("checkUpdates")) +
+    "</button></p>" +
     '<p class="about-version">' + esc(t("appVersion")) + ": " +
     esc(APP_RELEASE_DATE + " · " + APP_VERSION) + "</p>";
 }
@@ -6531,12 +6731,18 @@ document.addEventListener("click", async (event) => {
     renderMenu(); // stay open so the student sees the theme change
   } else if (action === "menu-update") {
     setMenuOpen(false);
-    const result = await checkForUpdates();
-    if (result === "up-to-date" || result === "unsupported") {
+    aboutOpen = false;
+    renderAbout();
+    const result = await checkForAppUpdates();
+    if (result === "apk-checking") {
+      setFlash("info", t("apkChecking"));
+      render();
+    } else if (result === "up-to-date" || result === "unsupported") {
       setFlash("success", t("upToDate"));
       render();
     }
-    // "update-ready" shows the banner; "installing" will banner when ready
+    // "update-ready" auto-applies (or banners while typing);
+    // "installing" will auto-apply when the worker is ready
   } else if (action === "update-refresh") {
     applyWaitingUpdate();
   } else if (action === "menu-update-notifications") {
@@ -7221,7 +7427,9 @@ if (typeof module !== "undefined" && module.exports) {
     createPoll, votePoll, pollResults, pollCardHtml, homePollsHtml,
     forumPollsHtml: forumStreamHtml, forumStreamHtml, forumStreamItems,
     forumPinnedItem, forumPinnedBarHtml, setForumPinned, forumPollBubbleHtml,
-    FORUM_UI_MARKER, POLL_HIGHLIGHT_MARKER, forumNearBottom, pinForumToBottom,
+    FORUM_UI_MARKER, POLL_HIGHLIGHT_MARKER, INAPP_UPDATE_MARKER,
+    maybeAutoApplyUpdate, userIsTypingOrDirty, checkForAppUpdates,
+    androidUpdateBridge, AUTO_UPDATE_ATTEMPT_KEY, forumNearBottom, pinForumToBottom,
     avatarHtml, studentsPanelHtml, renderAuth, openAuth,
     openPollCreate, renderPollCreate,
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
@@ -7281,6 +7489,9 @@ if (typeof module !== "undefined" && module.exports) {
     getPinSupportedForTest: () => ({
       forum: forumPinSupported, poll: pollPinSupported }),
     setForumOpenForTest: (open) => { forumOpen = open; },
+    setForumDraftForTest: (msg) => { forumDraft = { name: "", message: msg }; },
+    getAutoUpdateStateForTest: () => ({ inFlight: autoUpdateInFlight,
+      deferred: autoUpdateDeferredVersion }),
     resetNotifiedIdsForTest: () => {
       notifiedIdsStore = { primed: {}, forum: [], notice: [], poll: [] };
     },
@@ -7328,6 +7539,10 @@ function handleNotificationDeepLink() {
   } else if (hash === "#notifications") {
     view = "notifications";
     render();
+  } else if (hash === "#app-update") {
+    /* uu-inapp-update-v1: update-notification tap lands in the
+       in-app updater, not just a banner. */
+    checkForAppUpdates();
   }
 }
 window.addEventListener("hashchange", handleNotificationDeepLink);

@@ -26,23 +26,35 @@ a notification whenever an update is published — in
   — download the APK, open it, and if Android asks, allow installs from
   **unknown apps** (for your browser/Files app). The APK is a small
   native shell around the live web app, so it always stays up to date.
-  It is debug-signed: if updating over an older install fails with a
-  signature error, uninstall the old app first, then install the new one.
+  Since **uu-inapp-update-v1** every APK is signed with one stable
+  key, so updates install **over** the old app — never uninstall to
+  update. (Builds before that used a random CI debug key each time,
+  which is why updating used to demand an uninstall; moving from one
+  of those old builds to the first stable-key build is the one last
+  time Android may show a signature error and need an uninstall.)
   (APK ডাউনলোড করে খুলুন; Android জিজ্ঞেস করলে "unknown apps" থেকে
   ইনস্টলের অনুমতি দিন।)
 - **Install from the browser (PWA, no APK):** open the live link in
   Chrome on Android and tap **⋮ → Install app** (or the install banner) —
   it is added to the home screen and opens fullscreen, with
   automatic updates. On iPhone/iPad: **Share → Add to Home Screen**.
-- **🔄 Updates:** the APK always loads the live version, so it updates
-  itself — no need to download again. Installed apps (APK and PWA) also
-  check `version.json` on the server when opened, every 5 minutes, and
-  when brought back to the foreground; if a newer release exists, a
-  professional "নতুন সংস্করণ উপলব্ধ / A new version is available" card
-  appears and tapping **আপডেট করুন / Update now** clears the app caches
-  and reloads the new version (login and data are kept). You can also
-  check any time from the app's **⋮ → Check for updates**. The app
-  version is shown in **⋮ → About & help**.
+- **🔄 Updates happen inside the app (uu-inapp-update-v1) — never
+  uninstall to update.** Web updates apply **automatically**: installed
+  apps (APK and PWA) check `version.json` when opened, every 5 minutes,
+  and when brought back to the foreground; on a newer release the app
+  shows "আপডেট হচ্ছে…" and reloads itself into the new version (login
+  and data are kept; deferred only while typing in the forum/a form,
+  with the "নতুন সংস্করণ উপলব্ধ / A new version is available" card as
+  the manual fallback, loop-guarded so it can never reload forever).
+  When the **Android app itself** has a newer version,
+  **⋮ → অ্যাপ আপডেট চেক করুন / Check for app updates** (also in
+  About & help, and where update-notification taps land) downloads the
+  new APK from the GitHub `app-latest` release inside the app with
+  progress and opens the installer over the old install; Android may
+  ask once for the per-app "install unknown apps" grant, after which
+  the update continues by itself. Only a signature error — possible
+  once, when moving from a pre-uu-inapp-update-v1 build — needs an
+  uninstall. The app version is shown in **⋮ → About & help**.
   - **🔔 Update notifications (opt-in):** turn on
     **⋮ → আপডেটের নোটিফিকেশন / Update notifications** and allow the
     permission to also receive a **phone notification** when a new
@@ -61,9 +73,11 @@ a notification whenever an update is published — in
   - *Maintainers (uu-force-update-v1):* on **every push** that changes
     the app, bump `APP_VERSION` in `app.js`, `"version"` in
     `version.json`, and `CACHE_NAME` in `sw.js` to the same new value —
-    installed apps only show the update banner when `version.json`
-    differs from their built-in `APP_VERSION`, so a forgotten bump
-    means no banner.
+    installed apps only auto-update when `version.json` differs from
+    their built-in `APP_VERSION`, so a forgotten bump means no
+    auto-update. APK signing must stay on the stable key in
+    `android/app/build.gradle` (uu-inapp-update-v1) or over-install
+    updates break again.
 - **🌙 Theme:** Light / Dark / Auto (follows the phone) from the app's
   **⋮ menu**; the choice is remembered on the device.
 

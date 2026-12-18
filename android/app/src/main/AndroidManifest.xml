@@ -16,6 +16,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission
         android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- uu-inapp-update-v1: install the downloaded APK update from
+         inside the app (over the old install, no uninstall). The
+         per-app "install unknown apps" grant is still asked by
+         Android the first time. -->
+    <uses-permission
+        android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:label="@string/app_name"
@@ -37,6 +43,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- uu-inapp-update-v1: serves the downloaded update APK to
+             the package installer (temporary URI grants only). -->
+        <provider
+            android:name=".ApkFileProvider"
+            android:authorities="io.github.hassanshajjat.uuclassbondhu.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <service
             android:name=".UpdateCheckJobService"

@@ -343,16 +343,16 @@ final class UpdateNotifications {
                         ? "UU ClassBondhu-এর আপডেট উপলব্ধ"
                         : "UU ClassBondhu update available")
                 .setContentText(bn
-                        ? "নতুন সংস্করণ উপলব্ধ। অ্যাপ খুলে আপডেট করুন।"
-                        : "A new version is available. Tap to update.")
+                        ? "নতুন সংস্করণ উপলব্ধ। চাপ দিলেই অ্যাপের ভেতরে আপডেট হবে।"
+                        : "A new version is available. Tap to update in the app.")
                 .setStyle(new Notification.BigTextStyle().bigText(bn
                         ? "UU ClassBondhu-এর নতুন সংস্করণ উপলব্ধ। "
-                                + "অ্যাপ খুলে “আপডেট করুন” নির্বাচন করুন। "
+                                + "চাপ দিলে অ্যাপের ভেতরেই আপডেট হবে, "
                                 + "আপনার লগইন ও তথ্য অপরিবর্তিত থাকবে।"
                         : "A new version of UU ClassBondhu is available. "
-                                + "Tap to open the app and update. "
+                                + "Tap to update inside the app. "
                                 + "Your login and data will be kept."))
-                .setContentIntent(openAppIntent(context, null, 0))
+                .setContentIntent(openAppIntent(context, "app-update", 0))
                 .setAutoCancel(true)
                 .build();
         manager.notify(NOTIFICATION_ID_UPDATE, notification);

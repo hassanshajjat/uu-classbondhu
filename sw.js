@@ -1,7 +1,8 @@
 /* UU ClassBondhu service worker (uu-pwa-app-v1, uu-mobile-theme-update-v1,
    uu-force-update-v1, uu-professional-polish-v1,
    uu-menu-nav-update-v1,
-   uu-forum-notify-v1, uu-forum-ui-v2, uu-poll-highlight-v1).
+   uu-forum-notify-v1, uu-forum-ui-v2, uu-poll-highlight-v1,
+   uu-inapp-update-v1).
    Makes the app installable and usable offline for the app shell.
    Strategy: network-first for the shell (HTML/CSS/JS/manifest) so new
    versions arrive immediately, cache fallback when offline; cache-first
@@ -11,11 +12,12 @@
 "use strict";
 
 /* Cache version = release marker: bumping it makes browsers install a
-   new worker, which then WAITS until the student taps Refresh on the
-   update banner (or the ⋮ menu check finds it).
+   new worker; the page then auto-applies the update itself
+   (uu-inapp-update-v1, deferred only while typing, loop-guarded),
+   with the banner as the manual fallback.
    RELEASE CHECKLIST (uu-force-update-v1): bump this together with
    APP_VERSION in app.js and "version" in version.json on every push. */
-const CACHE_NAME = "uu-poll-highlight-v1";
+const CACHE_NAME = "uu-inapp-update-v1";
 const SHELL = [
   "./",
   "./index.html",

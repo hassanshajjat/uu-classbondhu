@@ -5,6 +5,80 @@ plugins {
 // CI passes GITHUB_RUN_NUMBER so every published APK is a newer version.
 def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
 
+// uu-inapp-update-v1: ONE stable signing key for every build.
+// Before this, CI used the default debug keystore, which is generated
+// fresh (random) on every runner — so each new APK had a different
+// signature and Android refused to install it over the old app,
+// forcing students to uninstall/reinstall on every update. With a
+// stable key, updates install over the old app and the in-app
+// updater (ApkUpdater) works. This is a sideload/debug key embedded
+// as text because binary files cannot be pushed through the usual
+// tooling; it is NOT a Play Store release key. Trade-off, accepted
+// for this student app: anyone with the repo could sign an APK with
+// the same key, so students must only update from inside the app /
+// the official GitHub release (the in-app updater only ever
+// downloads from that fixed HTTPS release URL).
+def signingKeyFile = new File(layout.buildDirectory.get().asFile, "uu-signing.p12")
+signingKeyFile.parentFile.mkdirs()
+signingKeyFile.bytes = (
+        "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" +
+        "qi75D1085hJtDgQI7KgHuuDHmygCAggA"
+).decodeBase64()
+
 android {
     namespace "io.github.hassanshajjat.uuclassbondhu"
     compileSdk 34
@@ -17,13 +91,25 @@ android {
         versionName "1.0.${runNumber}"
     }
 
+    signingConfigs {
+        stable {
+            storeFile signingKeyFile
+            storeType "PKCS12"
+            storePassword "uuclassbondhu"
+            keyAlias "uu"
+            keyPassword "uuclassbondhu"
+        }
+    }
+
     buildTypes {
         debug {
-            // Debug-signed on purpose: installable straight from the
-            // GitHub Release without a Play Store / keystore setup.
+            // Stable-key signed (uu-inapp-update-v1) so every update
+            // installs over the previous install — no uninstall.
+            signingConfig signingConfigs.stable
             minifyEnabled false
         }
         release {
+            signingConfig signingConfigs.stable
             minifyEnabled false
         }
     }

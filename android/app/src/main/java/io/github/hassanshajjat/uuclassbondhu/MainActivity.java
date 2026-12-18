@@ -31,8 +31,8 @@ public class MainActivity extends Activity {
     private static final String APP_URL =
             "https://hassanshajjat.github.io/uu-classbondhu/";
     private static final String APP_HOST = "hassanshajjat.github.io";
-    /** Notification tap target: "forum" | "notifications"
-     *  (uu-forum-notify-v1). */
+    /** Notification tap target: "forum" | "notifications" |
+     *  "app-update" (uu-forum-notify-v1, uu-inapp-update-v1). */
     static final String EXTRA_OPEN = "open";
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 1003;
@@ -105,6 +105,11 @@ public class MainActivity extends Activity {
         // checks version.json and notifies about new releases.
         webView.addJavascriptInterface(new UpdateNotificationBridge(),
                 "UUAndroidNotifications");
+        // uu-inapp-update-v1: in-app APK self-update bridge
+        // (window.UUAndroidUpdate) — check/download/install the new
+        // APK from inside the app, over the old install.
+        webView.addJavascriptInterface(new AppUpdateBridge(),
+                "UUAndroidUpdate");
         // uu-forum-notify-v1: keep the background notification check
         // scheduled, restart instant mode if it was on, and check
         // right away so opening the app surfaces anything missed.
@@ -169,6 +174,9 @@ public class MainActivity extends Activity {
         }
         if ("notifications".equals(open)) {
             return "#notifications";
+        }
+        if ("app-update".equals(open)) {
+            return "#app-update";
         }
         return "";
     }
@@ -259,6 +267,37 @@ public class MainActivity extends Activity {
             UpdateNotifications.notifyMessage(
                     MainActivity.this, kind, id, title, body);
         }
+    }
+
+    /** uu-inapp-update-v1: forward ApkUpdater status to the web app. */
+    private void reportApkUpdateStatus(String status, String detail) {
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript(
+                        "window.__uuApkUpdateResult && "
+                                + "window.__uuApkUpdateResult('"
+                                + status + "', '" + detail + "')",
+                        null);
+            }
+        });
+    }
+
+    /** Bridge used by the web app (window.UUAndroidUpdate). */
+    private class AppUpdateBridge {
+
+        @JavascriptInterface
+        public void checkForApkUpdate(String lang) {
+            ApkUpdater.checkAndUpdate(MainActivity.this,
+                    MainActivity.this::reportApkUpdateStatus);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // uu-inapp-update-v1: returning from the unknown-apps
+        // settings screen continues a downloaded update by itself.
+        ApkUpdater.resumePendingInstall(this, this::reportApkUpdateStatus);
     }
 
     @Override
