@@ -192,11 +192,12 @@ a notification whenever an update is published — in
   (fixed-position, always above the header) holds the language switch
   (English/বাংলা), theme, CR panel, notifications, discussion forum,
   update check, update-notification toggle and about/help
-- **One CR account in Supabase** — exactly one authenticated user exists
-  (`cr@uu-classbondhu.app`, user ID `cr`), created in the Supabase
-  dashboard and **given only to the CR, nobody else**. Public sign-ups are
-  disabled, so nobody else can become a writer. The CR logs in from the
-  panel with that user ID + password (Supabase Auth); students use the
+- **Two CR accounts in Supabase** — exactly two authenticated users exist
+  (`cr@uu.app`, user ID `cr`, and `cr2@uu.app`, user ID `cr2`), created in
+  the Supabase dashboard and **given only to the two CRs, nobody else**.
+  Public sign-ups are disabled, so nobody else can become a writer. Each
+  CR logs in from the panel with their user ID + password (Supabase Auth);
+  students use the
   separate university-ID + PIN login above, which cannot touch notices
 - **Shared board + change notifications (Supabase)** — the board lives in
   Supabase (`board_state`), so every student on every device sees the same
@@ -299,8 +300,8 @@ the real enforcement (see below).
   polls, poll votes, and their own profile row/photo.** Supabase Row Level
   Security (`supabase/schema.sql`) allows public `SELECT` on the board,
   notifications and note pictures, and allows `UPDATE`/`INSERT`/uploads
-  only to an **authenticated** user. There is exactly one such user — the
-  CR account (`cr@uu-classbondhu.app`) — and **public sign-ups are
+  only to an **authenticated** user. There are exactly two such users —
+  the CR accounts (`cr@uu.app` and `cr2@uu.app`) — and **public sign-ups are
   disabled** in the dashboard, so nobody else can register and write.
 - **Give the CR user ID and password only to the CR.** To rotate the
   password, change it in Supabase (**Authentication → Users**) and give
@@ -327,9 +328,9 @@ region). To recreate it from scratch:
    over Realtime (uu-forum-notify-v1); until then tight polling covers
    delivery a few seconds slower. Forum attachments need no schema
    change.
-3. In **Authentication → Users**, create the single CR user
-   `cr@uu-classbondhu.app` with a strong password, and give the user ID
-   (`cr`) and password **only to the CR**.
+3. In **Authentication → Users**, create the two CR users
+   `cr@uu.app` and `cr2@uu.app`, each with a strong password, and give
+   each user ID (`cr` / `cr2`) and password **only to that CR**.
 4. In **Authentication → Providers → Email**, turn **off** "Allow new
    users to sign up".
 5. Put the project URL and publishable (anon) key in the config block at

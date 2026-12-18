@@ -18,7 +18,7 @@
 
 const SUPABASE_URL = "https://khemcrppvyzvdjbsksbe.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zFBwvVJfIosrnvUn-ce-ng_dItusr3-";
-const SUPABASE_CR_EMAIL_DOMAIN = "uu-classbondhu.app"; // CR user ID "cr" -> cr@uu-classbondhu.app
+const SUPABASE_CR_EMAIL_DOMAIN = "uu.app"; // CR user IDs "cr"/"cr2" -> cr@uu.app / cr2@uu.app (uu-cr-login-v1)
 const SUPABASE_NOTES_BUCKET = "class-notes";
 const SUPABASE_PHOTOS_BUCKET = "profile-photos";
 const FEATURE_MARKER = "uu-students-polls-v1"; // student login + profile + polls
@@ -45,7 +45,7 @@ const CRASH_FIX_MARKER = "uu-crash-fix-v1"; // no installer/FGS/reload crash loo
    apps poll version.json (no-store) and AUTO-APPLY the update when it
    differs from APP_VERSION (uu-inapp-update-v1), so a forgotten bump
    means no auto-update. */
-const APP_VERSION = "uu-crash-fix-v1"; // uu-crash-fix-v1: no crash/reload loops
+const APP_VERSION = "uu-cr-login-v1"; // uu-cr-login-v1: CR login domain uu.app
 const APP_RELEASE_DATE = "2026-12-18";
 /* uu-forum-notify-v1: board/notification/poll fallback poll when the
    Realtime websocket is unavailable (10s; forum itself polls at 3s
@@ -4154,9 +4154,9 @@ function viewTeachers() {
 }
 
 /* ------------------------------------------------------------------ */
-/* CR login: Supabase Auth (see the Supabase layer above). Exactly one */
-/* CR account exists (cr@uu-classbondhu.app), created in the Supabase  */
-/* dashboard and given only to the CR; public sign-ups are disabled.   */
+/* CR login: Supabase Auth (see the Supabase layer above). Two CR      */
+/* accounts exist (cr@uu.app and cr2@uu.app), created in the Supabase  */
+/* dashboard and given only to the two CRs; public sign-ups disabled.  */
 /* The helpers below only serve the dormant forum code.                */
 /* ------------------------------------------------------------------ */
 

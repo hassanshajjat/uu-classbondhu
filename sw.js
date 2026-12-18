@@ -17,7 +17,7 @@
    with the banner as the manual fallback.
    RELEASE CHECKLIST (uu-force-update-v1): bump this together with
    APP_VERSION in app.js and "version" in version.json on every push. */
-const CACHE_NAME = "uu-crash-fix-v1";
+const CACHE_NAME = "uu-cr-login-v1";
 const SHELL = [
   "./",
   "./index.html",
