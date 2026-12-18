@@ -434,15 +434,8 @@ a { color: var(--accent-dark); }
 
 .tab-nav .badge { vertical-align: middle; }
 
-/* ---------- Home front page / grouped deadlines ---------- */
+/* ---------- Home front page / deadline notices ---------- */
 
 .deadline-group { padding: 0.6rem 0 0.2rem; }
 .deadline-group + .deadline-group { border-top: 1px solid var(--border); margin-top: 0.6rem; }
 .deadline-group-head { margin-bottom: 0.3rem; }
-.deadline-add-form {
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.9rem;
-  margin: 0.7rem 0 0.4rem;
-}

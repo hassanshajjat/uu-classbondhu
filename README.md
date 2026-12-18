@@ -40,14 +40,16 @@ No Banglish in the UI.
   (defaults to tomorrow); it appears as a banner, on the Today view, and in
   a notifications list with an unread indicator. These are in-app
   notifications only — true push notifications need a backend
-- **Deadline countdown** — assignments, **lab reports**, quizzes, exams and
-  presentations with days-left badges, grouped by type on the Home page and
-  in the Deadlines tab. Each group has a **"+ Add …"** button with **no
-  limit** — e.g. three assignments from three subjects can all be added and
-  listed, and the same goes for lab reports. **Presentations** carry a
-  **topic and presentation date** (plus subject/course) and can also be
-  added without limit. Students can add deadlines and mark them done; the
-  CR edits/deletes them in the panel
+- **Deadline notices with countdown** — assignments, **lab reports**,
+  quizzes, exams and presentations are shown like notices with days-left
+  countdown badges, grouped by type on the Home page and in the Deadlines
+  tab. **Only the CR adds them**, from the unlocked CR panel, with **no
+  limit** — e.g. three assignments from three subjects can all be added one
+  after another (the form stays ready for the next entry), and the same
+  goes for lab reports. **Presentations** carry a **topic and presentation
+  date** (plus subject/course) and can also be added without limit.
+  Students only view the notices — there is no add/edit/delete button for
+  them; the CR adds, edits, marks done and deletes in the panel
 - **Section discussion forum** — students create an account with their
   **university ID** plus a separate app password (never the My UU password),
   select their section, and chat in that section's forum: post, reply, pin
