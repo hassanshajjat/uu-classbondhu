@@ -164,6 +164,15 @@ a notification whenever an update is published — in
   routine PDF, and add/edit/delete routine classes, alerts, special notices,
   deadlines and notes (with pictures); remove all sample content in one
   click once official data is entered
+- **🧹 Clean test data (uu-cleanup-v1)** — in the CR panel, the CR can
+  delete test junk in one go with checkboxes and a confirmation step
+  showing live counts: forum messages, polls (votes cascade),
+  notifications, and this section's special notices / CR alerts /
+  deadlines. Class notes are opt-in (off by default). Routine/classes,
+  section info and student IDs/PINs/photos are never touched, and the
+  individual delete buttons elsewhere still work. টেস্ট ডেটা পরিষ্কার:
+  সিআর প্যানেল থেকে ফোরামের মেসেজ, পোল, নোটিফিকেশন ও বোর্ডের টেস্ট
+  আইটেম একবারে মোছা যায়; রুটিন ও স্টুডেন্ট আইডি মোছা হয় না।
 - **CR login** — the board is open for everyone to view, but the entry panel
   stays locked until the CR user ID + password are entered (Supabase Auth;
   see the security note below)

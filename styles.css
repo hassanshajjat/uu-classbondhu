@@ -1422,3 +1422,11 @@ code {
   .poll-card { padding: 0.85rem 0.8rem; }
   .forum-send-btn { padding: 0.72rem 0.85rem; }
 }
+
+/* uu-cleanup-v1: CR test-data cleanup */
+.cleanup-row { padding: 0.45rem 0; border-bottom: 1px solid var(--border); }
+.cleanup-row:last-of-type { border-bottom: none; }
+.cleanup-count { margin-left: auto; white-space: nowrap; }
+.cleanup-confirm ul { margin: 0.4rem 0 0.8rem; padding-left: 1.2rem; }
+.cleanup-results { margin: 0.6rem 0; }
+.badge-fail { background: var(--red-soft); color: var(--red); }

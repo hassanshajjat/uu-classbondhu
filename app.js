@@ -32,12 +32,13 @@ const PROFESSIONAL_POLISH_MARKER = "uu-professional-polish-v1"; // menu layering
 const MENU_NAV_UPDATE_MARKER = "uu-menu-nav-update-v1"; // fixed menu + nav icons + update notification
 const COLOR_COPY_MARKER = "uu-color-copy-v1"; // per-section colors + natural Bangla + calm info banner
 const APK_NOTIFICATION_MARKER = "uu-apk-notification-v1"; // native APK update notification bridge
+const CLEANUP_MARKER = "uu-cleanup-v1"; // CR one-tap test-data cleanup
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and show the update banner when it
    differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-apk-notification-v1";
+const APP_VERSION = "uu-cleanup-v1";
 const APP_RELEASE_DATE = "2026-12-18";
 const SYNC_POLL_MS = 15000;
 
@@ -485,6 +486,36 @@ const STRINGS = {
     noPolls: "No polls yet.",
     homePollsHelp: "Sign in with your university ID to vote. Each vote is final.",
     pollNotification: "New poll on the home page",
+    cleanupTitle: "🧹 Clean test data",
+    cleanupHelp:
+      "Remove test messages, polls and board items in one go. " +
+      "Routine/classes, section info and student IDs/PINs/photos are " +
+      "never touched. Individual delete buttons elsewhere still work.",
+    cleanupForum: "Forum messages",
+    cleanupPolls: "Polls and their votes",
+    cleanupNotifications: "Notifications",
+    cleanupNotices: "Special notices (this section)",
+    cleanupAlerts: "CR alerts (this section)",
+    cleanupDeadlines:
+      "Deadlines — assignment/lab report/presentation/quiz/exam (this section)",
+    cleanupNotes: "Class notes (this section) — off by default",
+    cleanupCountLoading: "Counting…",
+    cleanupItems: "items",
+    cleanupButton: "Clean selected",
+    cleanupConfirmTitle: "Are you sure?",
+    cleanupConfirmHelp:
+      "These will be deleted permanently and cannot be undone:",
+    cleanupConfirmButton: "Yes, delete permanently",
+    cleanupNone: "Select at least one item to clean.",
+    cleanupDone: "Cleanup finished.",
+    cleanupPartial:
+      "Some items could not be deleted. Check the connection and try " +
+      "again — items already deleted stay deleted.",
+    cleanupResultOk: "deleted",
+    cleanupResultFail: "could not be deleted",
+    cleanupSafeNote:
+      "Safe: routine/classes, section, student IDs, PINs and profile " +
+      "photos will not be deleted.",
   },
   bn: {
     skip: "মূল অংশে যান",
@@ -920,6 +951,36 @@ const STRINGS = {
     noPolls: "এখনো কোনো পোল নেই।",
     homePollsHelp: "ভোট দিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন। প্রতিটি ভোট চূড়ান্ত।",
     pollNotification: "হোম পেজে নতুন পোল",
+    cleanupTitle: "🧹 টেস্ট ডেটা পরিষ্কার",
+    cleanupHelp:
+      "টেস্ট মেসেজ, পোল আর বোর্ডের আইটেম একবারে মুছে ফেলুন। " +
+      "রুটিন/ক্লাস, সেকশনের তথ্য আর স্টুডেন্ট আইডি/PIN/ছবি কখনোই " +
+      "মোছা হবে না। আলাদা আলাদা ডিলিট বাটনগুলো আগের মতোই কাজ করবে।",
+    cleanupForum: "ফোরামের মেসেজ",
+    cleanupPolls: "পোল ও তার ভোট",
+    cleanupNotifications: "নোটিফিকেশন",
+    cleanupNotices: "বিশেষ নোটিশ (এই সেকশন)",
+    cleanupAlerts: "CR অ্যালার্ট (এই সেকশন)",
+    cleanupDeadlines:
+      "ডেডলাইন — অ্যাসাইনমেন্ট/ল্যাব রিপোর্ট/প্রেজেন্টেশন/কুইজ/পরীক্ষা (এই সেকশন)",
+    cleanupNotes: "ক্লাস নোট (এই সেকশন) — ডিফল্টে বন্ধ",
+    cleanupCountLoading: "গুনছি…",
+    cleanupItems: "টি",
+    cleanupButton: "সিলেক্ট করা আইটেম পরিষ্কার করুন",
+    cleanupConfirmTitle: "আপনি কি নিশ্চিত?",
+    cleanupConfirmHelp:
+      "নিচের আইটেমগুলো স্থায়ীভাবে মুছে যাবে, ফেরত আনা যাবে না:",
+    cleanupConfirmButton: "হ্যাঁ, স্থায়ীভাবে মুছুন",
+    cleanupNone: "পরিষ্কার করতে অন্তত একটি আইটেম সিলেক্ট করুন।",
+    cleanupDone: "পরিষ্কার সম্পন্ন হয়েছে।",
+    cleanupPartial:
+      "কিছু আইটেম মোছা যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন — " +
+      "যেগুলো মুছেছে সেগুলো মুছেই থাকবে।",
+    cleanupResultOk: "মোছা হয়েছে",
+    cleanupResultFail: "মোছা যায়নি",
+    cleanupSafeNote:
+      "নিরাপদ: রুটিন/ক্লাস, সেকশন, স্টুডেন্ট আইডি, PIN আর প্রোফাইল " +
+      "ছবি মোছা হবে না।",
   },
 };
 
@@ -1489,6 +1550,18 @@ let studentsDirectory = {}; // student_id -> {name, photo_url}
 let pollCreateOpen = false;
 let pollCreateState = { location: "home", options: ["", ""] };
 let pollNotice = null;
+/* uu-cleanup-v1: CR test-data cleanup state. Notes default OFF;
+   routine/classes, sections and students are never offered. */
+const CLEANUP_DEFAULTS = {
+  forum: true, polls: true, notifications: true,
+  notices: true, alerts: true, deadlines: true, notes: false,
+};
+let cleanupSelection = Object.assign({}, CLEANUP_DEFAULTS);
+let cleanupCounts = null; // { forum, polls, notifications } live counts
+let cleanupCountsLoading = false;
+let cleanupConfirmOpen = false;
+let cleanupBusy = false;
+let cleanupResults = null; // [{ key, ok }] per-item outcome
 
 function uid() {
   if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -1838,7 +1911,9 @@ async function crLogout() {
 
 /* Push the current board to Supabase and post the change notification.
    Returns true only when the shared board really was updated. */
-async function pushBoardAndNotify(kind, action, detail) {
+/* Push only the board, no notification (uu-cleanup-v1: cleaning test
+   data must not create a fresh notification of its own). */
+async function pushBoardOnly() {
   if (!(await ensureFreshCrToken())) throw new Error("session-expired");
   const updatedAt = new Date().toISOString();
   const boardResponse = await sbFetch("/rest/v1/board_state?id=eq.1", {
@@ -1850,6 +1925,11 @@ async function pushBoardAndNotify(kind, action, detail) {
   if (!boardResponse.ok) throw new Error("board save " + boardResponse.status);
   serverSeeded = true;
   lastBoardUpdatedAt = updatedAt;
+  return true;
+}
+
+async function pushBoardAndNotify(kind, action, detail) {
+  await pushBoardOnly();
 
   const messages = notificationMessages(kind, action, detail);
   const notifyResponse = await sbFetch("/rest/v1/notifications", {
@@ -3102,6 +3182,211 @@ function routinePdfHtml(sec) {
     pdfReviewHtml() + "</div>";
 }
 
+
+/* ------------------------------------------------------------------ */
+/* Test-data cleanup (uu-cleanup-v1)                                   */
+/*                                                                     */
+/* One-tap removal of test junk from the CR panel: forum messages,    */
+/* polls (+votes cascade), notifications, and this section's special  */
+/* notices / CR alerts / deadlines. Class notes are opt-in (default   */
+/* off). Routine/classes, section info and students (IDs/PINs/photos) */
+/* are NEVER touched. Deletes use the authenticated CR session; RLS   */
+/* only allows the CR to delete these rows.                           */
+/* ------------------------------------------------------------------ */
+
+const CLEANUP_BOARD_COLLECTIONS = {
+  notices: "notices", alerts: "alerts",
+  deadlines: "deadlines", notes: "resources",
+};
+const CLEANUP_TABLES = {
+  forum: "forum_messages", polls: "polls", notifications: "notifications",
+};
+
+function cleanupBoardCount(key) {
+  const sec = currentSection();
+  const collection = CLEANUP_BOARD_COLLECTIONS[key];
+  if (!sec || !collection) return 0;
+  return (data[collection] || [])
+    .filter((item) => item.sectionId === sec.id).length;
+}
+
+function cleanupCountFor(key) {
+  if (CLEANUP_TABLES[key]) {
+    return cleanupCounts ? cleanupCounts[key] : null;
+  }
+  return cleanupBoardCount(key);
+}
+
+async function fetchTableCount(table) {
+  const response = await sbFetch("/rest/v1/" + table + "?select=id", {
+    headers: { Prefer: "count=exact", Range: "0-0" },
+  });
+  if (!response.ok) throw new Error("count " + table + " " + response.status);
+  const range = response.headers && response.headers.get
+    ? response.headers.get("content-range") : null;
+  const total = range ? Number(String(range).split("/")[1]) : NaN;
+  if (Number.isFinite(total)) return total;
+  const rows = await response.json().catch(() => []);
+  return Array.isArray(rows) ? rows.length : 0;
+}
+
+async function refreshCleanupCounts() {
+  if (cleanupCountsLoading || !isUnlocked()) return;
+  cleanupCountsLoading = true;
+  try {
+    const [forum, polls, notifications] = await Promise.all([
+      fetchTableCount("forum_messages"),
+      fetchTableCount("polls"),
+      fetchTableCount("notifications"),
+    ]);
+    cleanupCounts = { forum, polls, notifications };
+  } catch (err) {
+    cleanupCounts = cleanupCounts || { forum: null, polls: null, notifications: null };
+  }
+  cleanupCountsLoading = false;
+  if (view === "panel" && isUnlocked()) render();
+}
+
+function cleanupSelectedKeys() {
+  return Object.keys(CLEANUP_DEFAULTS)
+    .filter((key) => cleanupSelection[key]);
+}
+
+function cleanupLabel(key) {
+  return t("cleanup" + key.charAt(0).toUpperCase() + key.slice(1));
+}
+
+function cleanupCountText(key) {
+  const count = cleanupCountFor(key);
+  if (count === null || count === undefined) return t("cleanupCountLoading");
+  return num(count) + " " + t("cleanupItems");
+}
+
+function cleanupPanelHtml() {
+  if (cleanupCounts === null && !cleanupCountsLoading) refreshCleanupCounts();
+  let html = '<div class="panel-section card cleanup-card"><h2>' +
+    esc(t("cleanupTitle")) + "</h2>" +
+    "<p>" + esc(t("cleanupHelp")) + "</p>" +
+    '<div class="notice notice-info">' + esc(t("cleanupSafeNote")) + "</div>";
+  Object.keys(CLEANUP_DEFAULTS).forEach((key) => {
+    html += '<label class="checkbox-row cleanup-row">' +
+      '<input type="checkbox" data-cleanup-key="' + key + '"' +
+      (cleanupSelection[key] ? " checked" : "") +
+      (cleanupBusy ? " disabled" : "") + "> " +
+      "<span>" + esc(cleanupLabel(key)) + "</span>" +
+      '<span class="meta cleanup-count">' + esc(cleanupCountText(key)) +
+      "</span></label>";
+  });
+  if (cleanupResults && cleanupResults.length) {
+    html += '<ul class="list cleanup-results">' + cleanupResults.map((r) =>
+      '<li class="list-item"><span class="grow">' + esc(cleanupLabel(r.key)) +
+      '</span><span class="badge ' + (r.ok ? "badge-type" : "badge-fail") +
+      '">' + esc(r.ok ? t("cleanupResultOk") : t("cleanupResultFail")) +
+      "</span></li>").join("") + "</ul>";
+  }
+  if (cleanupConfirmOpen) {
+    const keys = cleanupSelectedKeys();
+    html += '<div class="notice notice-warning cleanup-confirm" role="alertdialog">' +
+      "<strong>" + esc(t("cleanupConfirmTitle")) + "</strong>" +
+      "<p>" + esc(t("cleanupConfirmHelp")) + "</p><ul>" +
+      keys.map((key) => "<li>" + esc(cleanupLabel(key)) + " — " +
+        esc(cleanupCountText(key)) + "</li>").join("") + "</ul>" +
+      '<button type="button" class="btn btn-danger" data-action="cleanup-confirm"' +
+      (cleanupBusy ? " disabled" : "") + ">" +
+      esc(t("cleanupConfirmButton")) + "</button> " +
+      '<button type="button" class="btn btn-secondary" data-action="cleanup-cancel"' +
+      (cleanupBusy ? " disabled" : "") + ">" + esc(t("cancel")) +
+      "</button></div>";
+  } else {
+    html += '<button type="button" class="btn btn-danger" data-action="cleanup-open"' +
+      (cleanupBusy ? " disabled" : "") + ">" + esc(t("cleanupButton")) +
+      "</button>";
+  }
+  return html + "</div>";
+}
+
+/* Authenticated delete-all for one table. PostgREST needs a filter;
+   id=not.is.null matches every row. Returns true only on success. */
+async function cleanupDeleteTable(table) {
+  if (!(await ensureFreshCrToken())) return false;
+  let response = await sbFetch("/rest/v1/" + table + "?id=not.is.null", {
+    method: "DELETE", authenticated: true,
+    headers: { Prefer: "return=minimal" },
+  });
+  if (response.status === 401 && await refreshCrSession()) {
+    response = await sbFetch("/rest/v1/" + table + "?id=not.is.null", {
+      method: "DELETE", authenticated: true,
+      headers: { Prefer: "return=minimal" },
+    });
+  }
+  return response.ok;
+}
+
+/* Run the confirmed cleanup. Each selected item is attempted and
+   reported separately; a failure never blocks or hides the rest. */
+async function runCleanup() {
+  if (!isUnlocked() || cleanupBusy) return [];
+  const keys = cleanupSelectedKeys();
+  if (!keys.length) return [];
+  cleanupBusy = true;
+  cleanupResults = [];
+  render();
+  const sec = currentSection();
+  const boardKeys = keys.filter((key) => CLEANUP_BOARD_COLLECTIONS[key]);
+  // Snapshot board collections so a failed save restores them locally.
+  const snapshot = {};
+  boardKeys.forEach((key) => {
+    const collection = CLEANUP_BOARD_COLLECTIONS[key];
+    snapshot[collection] = data[collection];
+    if (sec) {
+      data[collection] = data[collection]
+        .filter((item) => item.sectionId !== sec.id);
+    }
+  });
+  let boardOk = true;
+  if (boardKeys.length) {
+    saveData();
+    try {
+      await pushBoardOnly();
+    } catch (err) {
+      boardOk = false;
+      boardKeys.forEach((key) => {
+        data[CLEANUP_BOARD_COLLECTIONS[key]] =
+          snapshot[CLEANUP_BOARD_COLLECTIONS[key]];
+      });
+      saveData();
+    }
+  }
+  for (const key of keys) {
+    let ok;
+    if (CLEANUP_TABLES[key]) {
+      try { ok = await cleanupDeleteTable(CLEANUP_TABLES[key]); }
+      catch (err) { ok = false; }
+      if (ok && key === "forum") forumMessagesServer = [];
+      if (ok && key === "polls") {
+        pollsServer = []; pollVotesServer = [];
+        fetchPolls._signature = null;
+      }
+      if (ok && key === "notifications") serverNotifications = [];
+    } else {
+      ok = boardOk;
+    }
+    cleanupResults.push({ key, ok });
+  }
+  cleanupBusy = false;
+  cleanupConfirmOpen = false;
+  cleanupCounts = null; // recount live after deletion
+  const allOk = cleanupResults.every((r) => r.ok);
+  setFlash(allOk ? "success" : "error",
+    allOk ? t("cleanupDone") : t("cleanupPartial"));
+  // Refresh everything the cleanup may have emptied.
+  try { await syncFromServer(); } catch (err) { /* flash already honest */ }
+  if (forumOpen) { try { await refreshForum(); } catch (err) { /* ignore */ } }
+  render();
+  if (forumOpen) renderForum();
+  return cleanupResults;
+}
+
 function lockedPanelHtml() {
   return '<div class="card"><h2>' + esc(t("loginTitle")) + "</h2>" +
     "<p>" + esc(t("loginHelp")) + "</p>" +
@@ -3191,6 +3476,8 @@ function viewPanel() {
       title: pick(r, "title"),
       meta: num(r.course) + " · " + (t("resourceTypes")[r.type] || r.type),
     })) + "</div>";
+
+  html += cleanupPanelHtml();
 
   if (data.demo) {
     html += '<div class="panel-section card"><h2>' + esc(t("clearDemo")) + "</h2>" +
@@ -4769,6 +5056,14 @@ document.addEventListener("input", (event) => {
   }
 });
 
+document.addEventListener("change", (event) => {
+  const box = event.target.closest
+    ? event.target.closest("[data-cleanup-key]") : null;
+  if (!box || !isUnlocked()) return;
+  cleanupSelection[box.dataset.cleanupKey] = !!box.checked;
+  cleanupConfirmOpen = false; // selection changed: re-confirm
+});
+
 document.addEventListener("change", async (event) => {
   if (event.target.id === "studentsFile") {
     const file = event.target.files && event.target.files[0];
@@ -5023,6 +5318,23 @@ document.addEventListener("click", async (event) => {
     const shared = await commitChange("section", "deleted", sectionLabel(sec));
     if (shared) setFlash("success", t("deleted"));
     render();
+  } else if (action === "cleanup-open") {
+    if (!isUnlocked() || cleanupBusy) return;
+    if (!cleanupSelectedKeys().length) {
+      setFlash("info", t("cleanupNone"));
+      render();
+      return;
+    }
+    cleanupResults = null;
+    cleanupConfirmOpen = true;
+    refreshCleanupCounts();
+    render();
+  } else if (action === "cleanup-cancel") {
+    cleanupConfirmOpen = false;
+    render();
+  } else if (action === "cleanup-confirm") {
+    if (!isUnlocked() || cleanupBusy || !cleanupConfirmOpen) return;
+    await runCleanup();
   } else if (action === "clear-demo") {
     if (!isUnlocked()) return;
     if (!window.confirm(t("confirmClearDemo"))) return;
@@ -5411,6 +5723,14 @@ if (typeof module !== "undefined" && module.exports) {
     MOBILE_THEME_UPDATE_MARKER, FORCE_UPDATE_MARKER,
     PROFESSIONAL_POLISH_MARKER, MENU_NAV_UPDATE_MARKER, COLOR_COPY_MARKER,
     APK_NOTIFICATION_MARKER, androidNotificationBridge, APP_VERSION,
+    CLEANUP_MARKER, CLEANUP_DEFAULTS, cleanupPanelHtml, runCleanup,
+    cleanupSelectedKeys, cleanupBoardCount, refreshCleanupCounts,
+    getCleanupState: () => ({ selection: cleanupSelection,
+      counts: cleanupCounts, confirmOpen: cleanupConfirmOpen,
+      results: cleanupResults }),
+    setCleanupSelectionForTest: (sel) => { cleanupSelection = sel; },
+    setCleanupConfirmForTest: (open) => { cleanupConfirmOpen = open; },
+    getDataForTest: () => data,
     TAB_ICONS, tabNavHtml, positionMenu,
     updateNotificationsState, toggleUpdateNotifications,
     maybeNotifyUpdateAvailable, pendingUpdateVersion,
