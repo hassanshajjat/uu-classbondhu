@@ -30,7 +30,7 @@ const STRINGS = {
       notices: "Special notices",
       deadlines: "Deadlines",
       notes: "Notes",
-      forum: "Discussion",
+      notifications: "Notifications",
       panel: "CR panel",
     },
     todayTitle: "Today's classes",
@@ -252,6 +252,37 @@ const STRINGS = {
     imageInvalid: "Please choose an image file.",
     storageFull: "Browser storage is full. Delete some note pictures or old entries and try again.",
     classDate: "Class date",
+    noticeBoard: "Notice board",
+    viewOnlyNote:
+      "Everything here is posted by the CR as notices. Students can only view — " +
+      "only the CR can change anything in this app.",
+    notificationsTitle: "Notifications",
+    noNotifications: "No notifications yet. When the CR changes anything, it will appear here.",
+    crCredential: "CR user ID and password",
+    crUserId: "CR user ID",
+    generateCredential: "Generate CR user ID and password",
+    generateHelp:
+      "The app will randomly generate one CR user ID and password. Anyone who " +
+      "enters them can open the CR/admin panel, so give them only to the CR — " +
+      "to nobody else.",
+    credentialOnce:
+      "Save this now — it is shown only once. Give it only to the CR, nobody else.",
+    copyCredential: "Copy",
+    credentialCopied: "Copied.",
+    credentialSaved: "I have saved it",
+    regenerateCredential: "Generate a new CR user ID and password",
+    regenerateHelp:
+      "Generating a new one immediately cancels the old user ID and password. " +
+      "The new one is shown only once — give it only to the CR.",
+    confirmRegenerate: "Generate a new CR user ID and password? The old one will stop working.",
+    migrateTitle: "New CR user ID and password",
+    migrateHelp:
+      "This app now uses one randomly generated CR user ID and password, given " +
+      "only to the CR. Generate it now to continue into the panel; the old " +
+      "password will stop working.",
+    loginHelpNew: "Enter the CR user ID and password to unlock the panel.",
+    wrongCredential: "Wrong CR user ID or password. Please try again.",
+    credentialReady: "CR user ID and password generated. The panel is unlocked.",
     emptyList: "Nothing here yet.",
   },
   bn: {
@@ -275,7 +306,7 @@ const STRINGS = {
       notices: "বিশেষ বিজ্ঞপ্তি",
       deadlines: "সময়সীমা",
       notes: "নোট",
-      forum: "আলোচনা",
+      notifications: "বিজ্ঞপ্তি",
       panel: "সিআর প্যানেল",
     },
     todayTitle: "আজকের ক্লাস",
@@ -494,6 +525,37 @@ const STRINGS = {
     imageInvalid: "অনুগ্রহ করে একটি ছবির ফাইল বেছে নিন।",
     storageFull: "ব্রাউজারের সংরক্ষণ পূর্ণ হয়ে গেছে। কিছু নোটের ছবি বা পুরোনো তথ্য মুছে আবার চেষ্টা করুন।",
     classDate: "ক্লাসের তারিখ",
+    noticeBoard: "বিজ্ঞপ্তি বোর্ড",
+    viewOnlyNote:
+      "এখানে সবকিছু সিআর বিজ্ঞপ্তি হিসেবে দেন। শিক্ষার্থীরা শুধু দেখতে পারবেন — " +
+      "এই অ্যাপে শুধু সিআরই কিছু পরিবর্তন করতে পারবেন।",
+    notificationsTitle: "বিজ্ঞপ্তি",
+    noNotifications: "এখনো কোনো বিজ্ঞপ্তি নেই। সিআর কিছু পরিবর্তন করলেই এখানে দেখা যাবে।",
+    crCredential: "সিআরের ইউজার আইডি ও পাসওয়ার্ড",
+    crUserId: "সিআরের ইউজার আইডি",
+    generateCredential: "সিআরের ইউজার আইডি ও পাসওয়ার্ড তৈরি করুন",
+    generateHelp:
+      "অ্যাপটি এলোমেলোভাবে একটি সিআর ইউজার আইডি ও পাসওয়ার্ড তৈরি করবে। যিনি " +
+      "এগুলো দেবেন তিনিই সিআর/অ্যাডমিন প্যানেলে ঢুকতে পারবেন, তাই এগুলো শুধু " +
+      "সিআরকেই দিন — আর কাউকে নয়।",
+    credentialOnce:
+      "এখনই সংরক্ষণ করুন — এটি শুধু একবারই দেখানো হচ্ছে। শুধু সিআরকেই দিন, আর কাউকে নয়।",
+    copyCredential: "কপি করুন",
+    credentialCopied: "কপি হয়েছে।",
+    credentialSaved: "সংরক্ষণ করেছি",
+    regenerateCredential: "নতুন সিআর ইউজার আইডি ও পাসওয়ার্ড তৈরি করুন",
+    regenerateHelp:
+      "নতুন তৈরি করলেই পুরোনো ইউজার আইডি ও পাসওয়ার্ড সঙ্গে সঙ্গে বাতিল হয়ে যাবে। " +
+      "নতুনটি শুধু একবারই দেখানো হবে — শুধু সিআরকেই দিন।",
+    confirmRegenerate: "নতুন সিআর ইউজার আইডি ও পাসওয়ার্ড তৈরি করবেন? পুরোনোটি আর কাজ করবে না।",
+    migrateTitle: "নতুন সিআর ইউজার আইডি ও পাসওয়ার্ড",
+    migrateHelp:
+      "এই অ্যাপে এখন এলোমেলোভাবে তৈরি একটি সিআর ইউজার আইডি ও পাসওয়ার্ড ব্যবহার হয়, " +
+      "যা শুধু সিআরকেই দেওয়া হবে। প্যানেলে ঢুকতে এখনই এটি তৈরি করুন; পুরোনো " +
+      "পাসওয়ার্ড আর কাজ করবে না।",
+    loginHelpNew: "প্যানেল খুলতে সিআরের ইউজার আইডি ও পাসওয়ার্ড দিন।",
+    wrongCredential: "ভুল সিআর ইউজার আইডি অথবা পাসওয়ার্ড। আবার চেষ্টা করুন।",
+    credentialReady: "সিআরের ইউজার আইডি ও পাসওয়ার্ড তৈরি হয়েছে। প্যানেল খোলা হয়েছে।",
     emptyList: "এখানে এখনো কিছু নেই।",
   },
 };
@@ -515,6 +577,7 @@ const AUTH_KEY = "uu-classbondhu-auth-v1";
 const SESSION_KEY = "uu-classbondhu-cr-unlocked";
 const STUDENT_SESSION_KEY = "uu-classbondhu-student-id";
 const READ_NOTICES_KEY = "uu-classbondhu-read-notices-v1";
+const READ_NOTIFICATIONS_KEY = "uu-classbondhu-read-notifications-v1";
 const MAX_NOTE_IMAGE_CHARS = 750000; // ~0.75 MB data URL guard for localStorage
 
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "bn"; // Bangla default
@@ -526,7 +589,8 @@ let pdfReviewRows = null; // editable rows parsed from an uploaded routine PDF
 let pdfFileMeta = null; // { name } of the PDF being reviewed
 let replyToId = null;
 let lightboxResourceId = null;
-let lastDeadlineType = "assignment"; // CR panel remembers the last type for adding several in a row
+let lastDeadlineType = "assignment";
+let pendingCredential = null; // generated CR credential, shown once, memory only // CR panel remembers the last type for adding several in a row
 
 function uid() {
   if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -629,6 +693,7 @@ function seedDemoData() {
         parentId: null, pinned: false, createdAt: Date.now() - 3600000 },
     ],
     students: [],
+    notifications: [],
     teachers: [
       { id: uid(), sectionId, day: 0, start: "12:30", end: "13:30", room: "712", demo: true,
         nameEn: "Dr. Farhana Rahman", nameBn: "ড. ফারহানা রহমান",
@@ -660,7 +725,7 @@ let data = loadData();
 
 function normalizeData(parsed) {
   ["sections", "classes", "alerts", "deadlines", "resources", "teachers",
-   "notices", "forumMessages", "students"].forEach((key) => {
+   "notices", "forumMessages", "students", "notifications"].forEach((key) => {
     if (!Array.isArray(parsed[key])) parsed[key] = [];
   });
   return parsed;
@@ -807,6 +872,99 @@ function noticeItemHtml(notice, unread) {
     (pick(notice, "body") ? "<div>" + esc(pick(notice, "body")) + "</div>" : "") +
     '<div class="meta">' + esc(t("specialFor")) + ": " + esc(fmtDate(notice.date)) +
     "</div></div></li>";
+}
+
+/* ------------------------------------------------------------------ */
+/* Change notifications: every CR change posts a notification that    */
+/* all viewers see (unread badge + list). In this static copy they    */
+/* live in this browser only; phone push needs a backend.             */
+/* ------------------------------------------------------------------ */
+
+const NOTIFY_KINDS = {
+  classes: ["routine class", "রুটিনের ক্লাস"],
+  alerts: ["CR alert", "সিআর সতর্কবার্তা"],
+  deadlines: ["deadline notice", "সময়সীমার বিজ্ঞপ্তি"],
+  resources: ["note", "নোট"],
+  notices: ["special notice", "বিশেষ বিজ্ঞপ্তি"],
+  teachers: ["teacher entry", "শিক্ষকের তথ্য"],
+  routine: ["class routine", "ক্লাস রুটিন"],
+  room: ["classroom", "ক্লাসের কক্ষ"],
+  section: ["section", "সেকশন"],
+  demo: ["demo data", "ডেমো তথ্য"],
+};
+
+function notifyChange(kind, action, detail, sectionId) {
+  const sec = currentSection();
+  const labels = NOTIFY_KINDS[kind] || [kind, kind];
+  const verbs = {
+    added: ["added", "যোগ করা হয়েছে"],
+    updated: ["updated", "হালনাগাদ করা হয়েছে"],
+    deleted: ["deleted", "মুছে ফেলা হয়েছে"],
+    changed: ["changed", "পরিবর্তন করা হয়েছে"],
+  };
+  const verb = verbs[action] || verbs.changed;
+  const suffix = detail ? ": " + detail : "";
+  data.notifications.push({
+    id: uid(),
+    sectionId: sectionId !== undefined ? sectionId : (sec ? sec.id : null),
+    kind, action, demo: false, createdAt: Date.now(),
+    textEn: "CR " + verb[0] + " a " + labels[0] + suffix,
+    textBn: "সিআর " + labels[1] + " " + verb[1] + suffix,
+  });
+  if (data.notifications.length > 200) {
+    data.notifications = data.notifications.slice(-200);
+  }
+  saveData();
+}
+
+function sortedNotifications() {
+  const sec = currentSection();
+  return data.notifications
+    .filter((n) => !sec || n.sectionId === sec.id || n.sectionId == null)
+    .slice().sort((a, b) => b.createdAt - a.createdAt);
+}
+
+function readNotificationIds() {
+  try {
+    const raw = localStorage.getItem(READ_NOTIFICATIONS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) { return []; }
+}
+
+function unreadNotifications() {
+  const read = readNotificationIds();
+  return sortedNotifications().filter((n) => !read.includes(n.id));
+}
+
+function markNotificationsRead(ids) {
+  const merged = Array.from(new Set(readNotificationIds().concat(ids)));
+  try { localStorage.setItem(READ_NOTIFICATIONS_KEY, JSON.stringify(merged)); } catch (err) { /* ignore */ }
+}
+
+function viewNotifications() {
+  const items = sortedNotifications();
+  const unread = unreadNotifications();
+  const unreadIds = unread.map((n) => n.id);
+  return '<div class="card"><div class="toolbar"><h2 style="margin:0">🔔 ' +
+    esc(t("notificationsTitle")) + "</h2>" +
+    (unread.length
+      ? '<span class="badge badge-room">' + esc(num(unread.length)) + " " + esc(t("unread")) +
+        '</span><span class="spacer"></span>' +
+        '<button type="button" class="btn btn-secondary btn-small" data-action="mark-notifications-read">' +
+        esc(t("markAllRead")) + "</button>"
+      : "") +
+    "</div>" +
+    (items.length
+      ? '<ul class="list">' + items.map((n) =>
+          '<li class="list-item"><div class="grow"><div class="title">' +
+          esc(lang === "bn" ? n.textBn : n.textEn) +
+          (unreadIds.includes(n.id)
+            ? ' <span class="badge badge-room">' + esc(t("unread")) + "</span>" : "") +
+          '</div><div class="meta">' + esc(fmtDateTime(n.createdAt)) +
+          "</div></div></li>").join("") + "</ul>"
+      : '<div class="empty">' + esc(t("noNotifications")) + "</div>") +
+    '<p class="meta">' + esc(t("notificationsNote")) + "</p></div>";
 }
 
 function viewNotices() {
@@ -1339,9 +1497,10 @@ function specialCardHtml() {
     "</ul></div>";
 }
 
-/* Front page: everything important at a glance — today's classes in one
-   box, then assignment / lab-report / presentation deadlines below.
-   Notes and forum chat deliberately do not appear here. */
+/* Front page = notice board: special notices, CR alerts, today's class
+   routine and assignment / lab-report / presentation deadline notices
+   with countdowns — everything notice-style, view-only for students.
+   Notes deliberately do not appear here. */
 function viewHome() {
   if (!currentSection()) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
   const now = new Date();
@@ -1350,7 +1509,14 @@ function viewHome() {
     ? '<div class="deadline-group"><h3>' + esc(t("otherDeadlines")) + "</h3>" +
       '<ul class="list">' + other.map((d) => deadlineItemHtml(d)).join("") + "</ul></div>"
     : "";
-  return heroHtml(now) + specialCardHtml() + todayClassesCardHtml(now) +
+  const alerts = sortedAlerts().slice(0, 3);
+  const alertsHtml = '<div class="card"><h2>' + esc(t("tabs").alerts) + "</h2>" +
+    (alerts.length
+      ? '<ul class="list">' + alerts.map(alertItemHtml).join("") + "</ul>"
+      : '<div class="empty">' + esc(t("noAlerts")) + "</div>") + "</div>";
+  return '<div class="card"><h2 style="margin:0">📌 ' + esc(t("noticeBoard")) + "</h2>" +
+    '<p class="meta">' + esc(t("viewOnlyNote")) + "</p></div>" +
+    heroHtml(now) + specialCardHtml() + alertsHtml + todayClassesCardHtml(now) +
     '<div class="card"><h2>' + esc(t("tabs").deadlines) + "</h2>" +
     '<p class="meta">' + esc(t("deadlineNoticeNote")) + "</p>" +
     deadlineGroupHtml("assignment", "home", false) +
@@ -1519,10 +1685,48 @@ function cryptoAvailable() {
   return !!(window.crypto && crypto.subtle && typeof crypto.subtle.digest === "function");
 }
 
-async function setCrPassword(password) {
+/* One shared CR credential: the app randomly generates a user ID and
+   password; whoever enters them unlocks the CR/admin panel, so they are
+   given only to the CR. Only a salted SHA-256 hash is stored — the
+   password itself is shown once at generation and never saved. */
+const CREDENTIAL_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
+
+function randomCredentialPart(length) {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => CREDENTIAL_ALPHABET[b % CREDENTIAL_ALPHABET.length]).join("");
+}
+
+function generateCrCredential() {
+  return {
+    userId: "CR-" + randomCredentialPart(6),
+    password: [randomCredentialPart(4), randomCredentialPart(4), randomCredentialPart(4)].join("-"),
+  };
+}
+
+async function storeCrCredential(credential) {
   const salt = randomSaltHex();
-  const hash = await hashPassword(salt, password);
-  localStorage.setItem(AUTH_KEY, JSON.stringify({ salt, hash }));
+  const hash = await hashPassword(salt, credential.userId + ":" + credential.password);
+  localStorage.setItem(AUTH_KEY, JSON.stringify({
+    version: 2, userId: credential.userId, salt, hash, createdAt: Date.now(),
+  }));
+}
+
+async function verifyCrCredential(userId, password) {
+  const auth = getAuth();
+  if (!auth || !auth.userId) return false;
+  const normalized = String(userId || "").trim().toUpperCase();
+  if (normalized !== auth.userId) return false;
+  const hash = await hashPassword(auth.salt, normalized + ":" + password);
+  return hash === auth.hash;
+}
+
+/* Legacy (pre-credential) auth: a self-chosen password hash with no
+   userId. It still unlocks once, then the panel forces generating the
+   random credential, which replaces it. */
+function hasLegacyAuth() {
+  const auth = getAuth();
+  return !!auth && !auth.userId;
 }
 
 async function verifyCrPassword(password) {
@@ -1707,32 +1911,62 @@ function routinePdfHtml(sec) {
     pdfReviewHtml() + "</div>";
 }
 
+function credentialRevealHtml() {
+  if (!pendingCredential) return "";
+  return '<div class="card"><h2>🔐 ' + esc(t("crCredential")) + "</h2>" +
+    '<div class="notice notice-security">' + esc(t("credentialOnce")) + "</div>" +
+    '<p><strong>' + esc(t("crUserId")) + ":</strong> <code>" +
+    esc(pendingCredential.userId) + "</code><br>" +
+    "<strong>" + esc(t("password")) + ":</strong> <code>" +
+    esc(pendingCredential.password) + "</code></p>" +
+    '<div class="row-actions">' +
+    '<button type="button" class="btn btn-secondary" data-action="copy-credential">' +
+    esc(t("copyCredential")) + "</button>" +
+    '<button type="button" class="btn" data-action="dismiss-credential">' +
+    esc(t("credentialSaved")) + "</button></div></div>";
+}
+
+function generateCredentialHtml(titleKey, helpKey) {
+  return '<div class="card"><h2>' + esc(t(titleKey)) + "</h2>" +
+    "<p>" + esc(t(helpKey)) + "</p>" +
+    '<form id="authGenerateForm"><button type="submit" class="btn">' +
+    esc(t("generateCredential")) + "</button></form></div>" +
+    '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>";
+}
+
 function lockedPanelHtml() {
-  const hasAuth = !!getAuth();
-  const form = hasAuth
-    ? '<form id="authLoginForm"><div class="field"><label for="loginPassword">' + esc(t("password")) +
+  const auth = getAuth();
+  if (!auth) return generateCredentialHtml("crCredential", "generateHelp");
+  if (hasLegacyAuth()) {
+    return '<div class="card"><h2>' + esc(t("loginTitle")) + "</h2>" +
+      "<p>" + esc(t("loginHelp")) + "</p>" +
+      '<form id="authLoginForm"><div class="field"><label for="loginPassword">' + esc(t("password")) +
       '</label><input id="loginPassword" name="password" type="password" required autocomplete="current-password"></div>' +
-      '<button type="submit" class="btn">' + esc(t("login")) + "</button></form>"
-    : '<form id="authSetupForm">' +
-      '<div class="field"><label for="setupPassword">' + esc(t("password")) +
-      '</label><input id="setupPassword" name="password" type="password" required minlength="6" autocomplete="new-password"></div>' +
-      '<div class="field"><label for="setupConfirm">' + esc(t("confirmPassword")) +
-      '</label><input id="setupConfirm" name="confirm" type="password" required minlength="6" autocomplete="new-password"></div>' +
-      '<button type="submit" class="btn">' + esc(t("setPassword")) + "</button></form>";
-  return '<div class="card"><h2>' + esc(hasAuth ? t("loginTitle") : t("setupTitle")) + "</h2>" +
-    "<p>" + esc(hasAuth ? t("loginHelp") : t("setupHelp")) + "</p>" + form + "</div>" +
+      '<button type="submit" class="btn">' + esc(t("login")) + "</button></form></div>" +
+      '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>";
+  }
+  return '<div class="card"><h2>' + esc(t("loginTitle")) + "</h2>" +
+    "<p>" + esc(t("loginHelpNew")) + "</p>" +
+    '<form id="authCredentialLoginForm">' +
+    '<div class="field"><label for="loginUserId">' + esc(t("crUserId")) +
+    '</label><input id="loginUserId" name="userId" required autocomplete="username" placeholder="CR-XXXXXX"></div>' +
+    '<div class="field"><label for="loginPassword">' + esc(t("password")) +
+    '</label><input id="loginPassword" name="password" type="password" required autocomplete="current-password"></div>' +
+    '<button type="submit" class="btn">' + esc(t("login")) + "</button></form></div>" +
     '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>";
 }
 
 function viewPanel() {
   if (!isUnlocked()) return lockedPanelHtml();
+  if (hasLegacyAuth()) return generateCredentialHtml("migrateTitle", "migrateHelp");
   const sec = currentSection();
   let html = '<div class="toolbar"><h2 style="margin:0">' + esc(t("panelTitle")) + "</h2>" +
     '<span class="spacer"></span>' +
     '<button type="button" class="btn btn-secondary" data-action="lock">' + esc(t("lock")) +
     "</button></div>" +
     "<p>" + esc(t("panelIntro")) + "</p>" +
-    '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>";
+    '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>" +
+    credentialRevealHtml();
 
   // Section management
   html += '<div class="panel-section card"><h2>' + esc(t("createSection")) + "</h2>" +
@@ -1798,15 +2032,14 @@ function viewPanel() {
       esc(t("clearDemo")) + "</button></div>";
   }
 
-  html += '<div class="panel-section card"><h2>' + esc(t("changePassword")) + "</h2>" +
-    '<form id="changePasswordForm">' +
-    '<div class="field"><label for="cpCurrent">' + esc(t("currentPassword")) +
-    '</label><input id="cpCurrent" name="current" type="password" required autocomplete="current-password"></div>' +
-    '<div class="field"><label for="cpNew">' + esc(t("newPassword")) +
-    '</label><input id="cpNew" name="next" type="password" required minlength="6" autocomplete="new-password"></div>' +
-    '<div class="field"><label for="cpConfirm">' + esc(t("confirmPassword")) +
-    '</label><input id="cpConfirm" name="confirm" type="password" required minlength="6" autocomplete="new-password"></div>' +
-    '<button type="submit" class="btn">' + esc(t("changePassword")) + "</button></form></div>";
+  const auth = getAuth();
+  html += '<div class="panel-section card"><h2>' + esc(t("crCredential")) + "</h2>" +
+    (auth && auth.userId
+      ? '<p class="meta">' + esc(t("crUserId")) + ": <code>" + esc(auth.userId) + "</code></p>"
+      : "") +
+    "<p>" + esc(t("regenerateHelp")) + "</p>" +
+    '<button type="button" class="btn btn-danger" data-action="regenerate-credential">' +
+    esc(t("regenerateCredential")) + "</button></div>";
 
   return html;
 }
@@ -1815,7 +2048,7 @@ function viewPanel() {
 /* Rendering                                                           */
 /* ------------------------------------------------------------------ */
 
-const TAB_KEYS = ["home", "today", "notices", "alerts", "deadlines", "notes", "forum", "panel"];
+const TAB_KEYS = ["home", "today", "notices", "alerts", "deadlines", "notes", "notifications", "panel"];
 
 function render() {
   document.documentElement.lang = lang === "bn" ? "bn" : "en";
@@ -1853,6 +2086,8 @@ function render() {
     esc(t("tabs")[key]) + (key === "panel" && !isUnlocked() ? " 🔒" : "") +
     (key === "notices" && unreadNotices().length
       ? ' <span class="badge badge-cancel">' + esc(num(unreadNotices().length)) + "</span>" : "") +
+    (key === "notifications" && unreadNotifications().length
+      ? ' <span class="badge badge-cancel">' + esc(num(unreadNotifications().length)) + "</span>" : "") +
     "</button>").join("");
 
   const banner = document.getElementById("alertBanner");
@@ -1883,7 +2118,7 @@ function render() {
     today: viewToday,
     notices: viewNotices,
     alerts: viewAlerts,
-    forum: viewForum,
+    notifications: viewNotifications,
     deadlines: viewDeadlines,
     notes: viewNotes,
     panel: viewPanel,
@@ -1901,6 +2136,7 @@ function setFlash(kind, text) { flash = { kind, text }; }
 const BILINGUAL_BASES = ["title", "body", "teacher", "name", "note"];
 
 function upsert(collection, values) {
+  if (!isUnlocked()) return false; // only the CR changes anything
   const sec = currentSection();
   if (!sec) return false;
   const editId = editing[collection];
@@ -1917,6 +2153,8 @@ function upsert(collection, values) {
       { id: uid(), sectionId: sec.id, demo: false }, values));
   }
   saveData();
+  notifyChange(collection, editId ? "updated" : "added",
+    values.title || values.name || values.code || "");
   return true;
 }
 
@@ -1970,8 +2208,6 @@ document.getElementById("sectionSelect").addEventListener("change", (event) => {
   data.selectedSectionId = event.target.value;
   replyToId = null;
   pdfReviewRows = null;
-  const student = currentStudent();
-  if (student) student.sectionId = data.selectedSectionId;
   Object.keys(editing).forEach((key) => { editing[key] = null; });
   saveData();
   render();
@@ -1996,6 +2232,7 @@ document.addEventListener("click", (event) => {
   const action = button.dataset.action;
 
   if (action === "tab") {
+    if (button.dataset.view !== "panel") pendingCredential = null; // shown once
     view = button.dataset.view;
     render();
   } else if (action === "edit") {
@@ -2011,11 +2248,36 @@ document.addEventListener("click", (event) => {
     if (!isUnlocked()) return;
     if (!window.confirm(t("confirmDelete"))) return;
     const collection = button.dataset.collection;
+    const doomed = data[collection].find((item) => item.id === button.dataset.id);
     data[collection] = data[collection].filter((item) => item.id !== button.dataset.id);
     if (editing[collection] === button.dataset.id) editing[collection] = null;
     saveData();
+    notifyChange(collection, "deleted",
+      doomed ? (pick(doomed, "title") || pick(doomed, "name") || doomed.code || "") : "");
     setFlash("success", t("deleted"));
     render();
+  } else if (action === "mark-notifications-read") {
+    markNotificationsRead(sortedNotifications().map((n) => n.id));
+    render();
+  } else if (action === "copy-credential") {
+    if (pendingCredential && navigator.clipboard) {
+      navigator.clipboard.writeText(
+        pendingCredential.userId + " / " + pendingCredential.password)
+        .then(() => { setFlash("success", t("credentialCopied")); render(); })
+        .catch(() => {});
+    }
+  } else if (action === "dismiss-credential") {
+    pendingCredential = null;
+    render();
+  } else if (action === "regenerate-credential") {
+    if (!isUnlocked() || !cryptoAvailable()) return;
+    if (!window.confirm(t("confirmRegenerate"))) return;
+    const credential = generateCrCredential();
+    storeCrCredential(credential).then(() => {
+      pendingCredential = credential;
+      setFlash("success", t("credentialReady"));
+      render();
+    });
   } else if (action === "mark-notices-read") {
     markNoticesRead(sortedNotices().map((n) => n.id));
     render();
@@ -2030,6 +2292,7 @@ document.addEventListener("click", (event) => {
     replyToId = null;
     render();
   } else if (action === "forum-reply") {
+    return; // forum removed from UI (dormant)
     replyToId = button.dataset.id;
     render();
     const box = document.getElementById("forumBody");
@@ -2052,17 +2315,21 @@ document.addEventListener("click", (event) => {
     setFlash("success", t("deleted"));
     render();
   } else if (action === "pdf-add-row") {
+    if (!isUnlocked()) return;
     syncPdfReviewFromDom();
     pdfReviewRows.push({ day: 0, start: "09:00", end: "10:30", code: "", title: "", teacher: "", room: "" });
     render();
   } else if (action === "pdf-remove-row") {
+    if (!isUnlocked()) return;
     syncPdfReviewFromDom();
     pdfReviewRows.splice(Number(button.dataset.index), 1);
     render();
   } else if (action === "lock") {
+    pendingCredential = null;
     sessionStorage.removeItem(SESSION_KEY);
     render();
   } else if (action === "delete-section") {
+    if (!isUnlocked()) return;
     const sec = currentSection();
     if (!sec || !window.confirm(t("confirmDeleteSection"))) return;
     ["classes", "alerts", "deadlines", "resources", "teachers", "notices", "forumMessages"]
@@ -2072,9 +2339,12 @@ document.addEventListener("click", (event) => {
     data.sections = data.sections.filter((s) => s.id !== sec.id);
     data.selectedSectionId = data.sections.length ? data.sections[0].id : null;
     saveData();
+    notifyChange("section", "deleted", sectionLabel(sec),
+      data.selectedSectionId || null);
     setFlash("success", t("deleted"));
     render();
   } else if (action === "clear-demo") {
+    if (!isUnlocked()) return;
     if (!window.confirm(t("confirmClearDemo"))) return;
     ["sections", "classes", "alerts", "deadlines", "resources", "teachers", "notices", "forumMessages"]
       .forEach((collection) => {
@@ -2087,6 +2357,7 @@ document.addEventListener("click", (event) => {
     }
     Object.keys(editing).forEach((key) => { editing[key] = null; });
     saveData();
+    notifyChange("demo", "deleted", "");
     setFlash("success", t("demoCleared"));
     render();
   }
@@ -2105,10 +2376,13 @@ document.addEventListener("submit", async (event) => {
         cls.roomOverride = { date: localISODate(new Date()), room: values.room };
         cls.demo = false;
         saveData();
+        notifyChange("room", "updated",
+          (cls.code || "") + (values.room ? " → " + values.room : ""));
         setFlash("success", t("roomUpdated"));
       }
       render();
     } else if (form.id === "noticeForm") {
+      if (!isUnlocked()) return; // CR only
       const existing = editingItem("notices");
       upsert("notices", {
         date: values.date, title: values.title, body: values.body,
@@ -2116,6 +2390,7 @@ document.addEventListener("submit", async (event) => {
       });
       setFlash("success", t("saved")); render();
     } else if (form.id === "pdfImportForm") {
+      if (!isUnlocked()) return; // CR only
       const fileInput = form.querySelector('input[name="pdf"]');
       const file = fileInput && fileInput.files && fileInput.files[0];
       if (!file) { setFlash("error", t("pdfNoFile")); render(); return; }
@@ -2135,6 +2410,7 @@ document.addEventListener("submit", async (event) => {
       }
       render();
     } else if (form.id === "pdfReviewForm") {
+      if (!isUnlocked()) return; // CR only
       syncPdfReviewFromDom();
       const sec = currentSection();
       const rows = (pdfReviewRows || []).filter((r) => r.code && r.title);
@@ -2160,9 +2436,11 @@ document.addEventListener("submit", async (event) => {
       if (!saveData()) { setFlash("error", t("storageFull")); render(); return; }
       pdfReviewRows = null;
       pdfFileMeta = null;
+      notifyChange("routine", "updated", "");
       setFlash("success", t("routineSaved"));
       render();
     } else if (form.id === "studentRegisterForm") {
+      return; // forum/student login removed from UI (dormant)
       if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
       const universityId = normalizeUniversityId(values.universityId);
       if (!validUniversityId(universityId)) { setFlash("error", t("idInvalid")); render(); return; }
@@ -2182,6 +2460,7 @@ document.addEventListener("submit", async (event) => {
       setFlash("success", t("accountCreated"));
       render();
     } else if (form.id === "studentLoginForm") {
+      return; // forum/student login removed from UI (dormant)
       if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
       const universityId = normalizeUniversityId(values.universityId);
       const student = data.students.find((st) => st.universityId === universityId);
@@ -2194,6 +2473,7 @@ document.addEventListener("submit", async (event) => {
       }
       render();
     } else if (form.id === "forumPostForm") {
+      return; // forum/student login removed from UI (dormant)
       const student = currentStudent();
       if (!student || !values.body) { render(); return; }
       data.forumMessages.push({
@@ -2206,6 +2486,7 @@ document.addEventListener("submit", async (event) => {
       if (!saveData()) { setFlash("error", t("storageFull")); }
       render();
     } else if (form.id === "sectionForm") {
+      if (!isUnlocked()) return; // CR only
       const duplicate = data.sections.some((s) =>
         s.department.toLowerCase() === values.department.toLowerCase() &&
         String(s.semester).toLowerCase() === values.semester.toLowerCase() &&
@@ -2218,9 +2499,11 @@ document.addEventListener("submit", async (event) => {
       data.sections.push(sec);
       data.selectedSectionId = sec.id;
       saveData();
+      notifyChange("section", "added", sectionLabel(sec), sec.id);
       setFlash("success", t("saved"));
       render();
     } else if (form.id === "classForm") {
+      if (!isUnlocked()) return; // CR only
       if (!validTimeRange(values.start, values.end)) {
         setFlash("error", t("invalidTime")); render(); return;
       }
@@ -2230,6 +2513,7 @@ document.addEventListener("submit", async (event) => {
       });
       setFlash("success", t("saved")); render();
     } else if (form.id === "alertForm") {
+      if (!isUnlocked()) return; // CR only
       const existing = editingItem("alerts");
       upsert("alerts", {
         type: values.type, date: values.date, title: values.title, body: values.body,
@@ -2247,6 +2531,7 @@ document.addEventListener("submit", async (event) => {
       const titleInput = document.querySelector("#deadlineForm input[name='title']");
       if (titleInput) titleInput.focus();
     } else if (form.id === "resourceForm") {
+      if (!isUnlocked()) return; // CR only
       if (!validLink(values.link)) {
         setFlash("error", t("invalidLink")); render(); return;
       }
@@ -2273,6 +2558,7 @@ document.addEventListener("submit", async (event) => {
       if (!saveData()) { setFlash("error", t("storageFull")); render(); return; }
       setFlash("success", t("saved")); render();
     } else if (form.id === "teacherForm") {
+      if (!isUnlocked()) return; // CR only
       if (!validTimeRange(values.start, values.end)) {
         setFlash("error", t("invalidTime")); render(); return;
       }
@@ -2281,15 +2567,27 @@ document.addEventListener("submit", async (event) => {
         start: values.start, end: values.end, note: values.note,
       });
       setFlash("success", t("saved")); render();
-    } else if (form.id === "authSetupForm") {
+    } else if (form.id === "authGenerateForm") {
       if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
-      if (values.password.length < 6) { setFlash("error", t("passwordTooShort")); render(); return; }
-      if (values.password !== values.confirm) { setFlash("error", t("passwordMismatch")); render(); return; }
-      await setCrPassword(values.password);
+      // First setup, or legacy migration after old-password login.
+      if (getAuth() && !isUnlocked()) { render(); return; }
+      const credential = generateCrCredential();
+      await storeCrCredential(credential);
       sessionStorage.setItem(SESSION_KEY, "1");
-      setFlash("success", t("passwordSet"));
+      pendingCredential = credential;
+      setFlash("success", t("credentialReady"));
       render();
+    } else if (form.id === "authCredentialLoginForm") {
+      if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
+      if (await verifyCrCredential(values.userId, values.password)) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        render();
+      } else {
+        setFlash("error", t("wrongCredential"));
+        render();
+      }
     } else if (form.id === "authLoginForm") {
+      // Legacy password login; panel then forces credential generation.
       if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
       if (await verifyCrPassword(values.password)) {
         sessionStorage.setItem(SESSION_KEY, "1");
@@ -2298,16 +2596,6 @@ document.addEventListener("submit", async (event) => {
         setFlash("error", t("wrongPassword"));
         render();
       }
-    } else if (form.id === "changePasswordForm") {
-      if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
-      if (!(await verifyCrPassword(values.current))) {
-        setFlash("error", t("wrongPassword")); render(); return;
-      }
-      if (values.next.length < 6) { setFlash("error", t("passwordTooShort")); render(); return; }
-      if (values.next !== values.confirm) { setFlash("error", t("passwordMismatch")); render(); return; }
-      await setCrPassword(values.next);
-      setFlash("success", t("passwordChanged"));
-      render();
     }
   } catch (err) {
     setFlash("error", t("authUnavailable"));
@@ -2320,7 +2608,9 @@ if (typeof module !== "undefined" && module.exports) {
     parseRoutineText, extractPdfText, extractTextFromContentStream,
     normalizeUniversityId, validUniversityId, noteImageFits,
     effectiveRoom, MAX_NOTE_IMAGE_CHARS, STRINGS, hashPassword, randomSaltHex,
-    viewHome, viewDeadlines, viewPanel, deadlineGroupHtml, TAB_KEYS,
+    viewHome, viewDeadlines, viewPanel, viewNotifications, deadlineGroupHtml,
+    TAB_KEYS, generateCrCredential, storeCrCredential, verifyCrCredential,
+    notifyChange, unreadNotifications, hasLegacyAuth,
   };
 }
 

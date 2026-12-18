@@ -1,12 +1,13 @@
 # UU ClassBondhu 🎓
 
-**উত্তরা ইউনিভার্সিটির শিক্ষার্থীদের জন্য ক্লাস বোর্ড — হোম পেজে আজকের ক্লাস এবং অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনার সময়সীমা, সঙ্গে সিআর সতর্কবার্তা ও নোট, ইংরেজি ও বাংলা দুই ভাষাতেই।**
+**উত্তরা ইউনিভার্সিটির শিক্ষার্থীদের জন্য বিজ্ঞপ্তি বোর্ড — হোম পেজে সবকিছু বিজ্ঞপ্তির মতো: ক্লাস রুটিন, অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনা, কাউন্টডাউনসহ। শুধু সিআরই কিছু পরিবর্তন করতে পারবেন; বাকিরা শুধু দেখবেন ও বিজ্ঞপ্তি পাবেন। ইংরেজি ও বাংলা দুই ভাষাতেই।**
 
-A class board for **Uttara University** students: a **Home** front page with
-today's classes and assignment, lab-report and presentation deadlines, CR
-alerts, tomorrow/special notices, a per-section discussion forum and
-class-note pictures — in **English and বাংলা**, with a language switch.
-No Banglish in the UI.
+A notice board for **Uttara University** students: the **Home** page shows
+everything as notices — today's class routine, assignment, lab-report and
+presentation deadline notices with countdowns, special notices and CR
+alerts. **Only the CR can change anything**; everyone else only views the
+notices and receives a notification whenever the CR makes a change — in
+**English and বাংলা**, with a language switch. No Banglish in the UI.
 
 🌐 **Live demo:** https://hassanshajjat.github.io/uu-classbondhu/
 
@@ -18,11 +19,26 @@ No Banglish in the UI.
 
 ## ✨ Features
 
-- **Home front page** (first tab, default landing view) — everything
-  important at a glance: running/next class, any special notice and the
-  latest CR alert, a box with **today's classes and their times** (and room
-  when set), and below it the **assignment, lab-report and presentation
-  deadlines**. Notes and forum chat stay in their own tabs, off the front page
+- **Home = notice board** (first tab, default landing view) — everything as
+  notice-style cards: running/next class, special notices, CR alerts, a box
+  with **today's class routine** (classes, times, rooms), and below it the
+  **assignment, lab-report and presentation deadline notices** with
+  countdowns. Notes stay in their own tab, off the front page
+- **View-only for students, app-wide** — nobody except the CR can add, edit
+  or delete anything anywhere in the app. There is no student login and no
+  discussion forum (removed; code/data kept dormant in case it is ever
+  re-added). Notes are view-only too; the CR uploads note pictures from the
+  panel
+- **One generated CR credential** — at first CR-panel setup the app
+  **randomly generates one CR user ID + password** and shows it **once**
+  (with a copy button). Whoever enters them unlocks the CR/admin panel, so
+  they are **given only to the CR, nobody else**. The panel can regenerate
+  a new credential at any time, which immediately cancels the old one
+- **Change notifications** — every CR change (routine import/edit, room set,
+  assignment/lab-report/presentation/quiz/exam add-edit-delete, special
+  notice, CR alert, note-picture upload, section changes) creates a
+  notification entry saying what changed and when, shown to all viewers in
+  the **Notifications** tab with an unread badge count and mark-all-read
 - **Today's class board** — running class / next class with a live countdown,
   time and room, computed automatically from the weekly routine for each day
 - **Routine PDF import** — the CR uploads the university routine PDF once;
@@ -37,9 +53,9 @@ No Banglish in the UI.
 - **CR alerts** — class cancelled, room change, time change, information;
   the latest alert is pinned as a banner on the board
 - **Tomorrow / special notices** — the CR posts a dated special announcement
-  (defaults to tomorrow); it appears as a banner, on the Today view, and in
-  a notifications list with an unread indicator. These are in-app
-  notifications only — true push notifications need a backend
+  (defaults to tomorrow); it appears on the Home notice board and in its own
+  tab with an unread indicator. These are in-app notifications only — true
+  push notifications to phones need a backend/database
 - **Deadline notices with countdown** — assignments, **lab reports**,
   quizzes, exams and presentations are shown like notices with days-left
   countdown badges, grouped by type on the Home page and in the Deadlines
@@ -50,10 +66,6 @@ No Banglish in the UI.
   date** (plus subject/course) and can also be added without limit.
   Students only view the notices — there is no add/edit/delete button for
   them; the CR adds, edits, marks done and deletes in the panel
-- **Section discussion forum** — students create an account with their
-  **university ID** plus a separate app password (never the My UU password),
-  select their section, and chat in that section's forum: post, reply, pin
-  and delete (CR moderation when the panel is unlocked)
 - **Notes, previous questions & class-note pictures** — searchable by course
   code (e.g. `CSE 317`); the CR can upload a picture of the class notes for
   students who missed the class, tagged by course and class date. Pictures
@@ -63,8 +75,9 @@ No Banglish in the UI.
   routine PDF, and add/edit/delete routine classes, alerts, special notices,
   deadlines and notes (with pictures); clear all demo data in one
   click once real data is entered
-- **CR login verification** — the board is open for everyone to view, but the
-  entry panel stays locked until the CR logs in (see the security note below)
+- **CR login** — the board is open for everyone to view, but the entry panel
+  stays locked until the generated CR user ID + password are entered (see
+  the security note below)
 - **English / বাংলা toggle** — every screen, form and demo label is translated;
   Bangla is the default, the choice is remembered, and the Bangla version uses
   Bengali numerals and day names
@@ -97,44 +110,48 @@ HTTPS on Pages also means the CR password hashing (WebCrypto) works.
 
 The CR login is **prototype-grade, client-side protection only**:
 
-- There is **no default password**. On first use, the CR sets a password
-  (minimum 6 characters, with confirmation).
-- The password is **never stored in plain text**. Only a random salt and the
-  SHA-256 hash of `salt:password` (via WebCrypto) are kept in `localStorage`.
-  The unlocked session lives in `sessionStorage` and can be locked manually;
-  the password can be changed from the panel.
-- Student forum accounts follow the same model: university ID plus a
-  separate app password stored only as a salted SHA-256 hash. The app warns
-  in both languages **never to use the My UU password** here.
+- There is **no default or hardcoded credential**. At first setup the app
+  **randomly generates** one CR user ID (e.g. `CR-XXXXXX`) and password and
+  shows them **once**; give them **only to the CR**. Regenerating from the
+  panel immediately invalidates the old credential. (Upgrading from the old
+  self-chosen-password version: log in once with the old password, then the
+  panel requires generating the random credential, which replaces it.)
+- The password is **never stored in plain text**. Only the user ID, a random
+  salt and the SHA-256 hash of `salt:userId:password` (via WebCrypto) are
+  kept in `localStorage`. The unlocked session lives in `sessionStorage`
+  and can be locked manually.
 - However, all data lives in one browser's `localStorage`. Anyone with full
   access to that device/browser profile could tamper with local data, and
   different students on different devices do **not** share the same board,
-  forum, notifications or note pictures yet. Cross-device chat does **not**
-  work in this static copy.
+  credential, notifications or note pictures yet — in this static copy the
+  credential, data and notifications are **per-browser** until a
+  backend/database is connected, and true phone push notifications need
+  that backend.
 - A real deployment needs a **backend server** with proper accounts,
   authentication, per-section CR roles and a shared database. University data
   should only ever be integrated with official permission from the university
   IT office — never by sharing My UU credentials or scraping the portal.
-- Forgot the CR password? In this prototype, clearing the site's browser data
-  resets the app (including all entered data). Another reason the backend
-  version needs proper account recovery.
+- Lost the generated CR credential? In this prototype, clearing the site's
+  browser data resets the app (including all entered data) and a new
+  credential can be generated. Another reason the backend version needs
+  proper account recovery.
 
 ## 🗂 Project structure
 
 ```
 index.html   Page skeleton and header
 styles.css   Mobile-first styles, bottom navigation on small screens
-app.js       Translations, demo seed, board/forum views, CR panel, PDF
-             routine import, student + CR login, storage
+app.js       Translations, demo seed, notice-board views, notifications,
+             CR panel, PDF routine import, generated CR credential, storage
 ```
 
 ## 🛣 Roadmap
 
-- [ ] Backend with real accounts: verified CR role per section, shared data,
-      so the forum, special notices and note pictures are the same for every
+- [ ] Backend/database: shared data and one real CR credential per section,
+      so notices, notifications and note pictures are the same for every
       student on every device
-- [ ] True push notifications for class cancellations, room changes and
-      tomorrow/special notices
+- [ ] True push notifications to students' phones whenever the CR changes
+      anything (routine, room, deadlines, special notices, alerts)
 - [ ] Server-side file storage for note pictures and previous questions
       (the static copy keeps resized pictures in `localStorage` only)
 - [ ] Teacher consultation hours (removed from the UI for now; the data

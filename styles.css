@@ -439,3 +439,14 @@ a { color: var(--accent-dark); }
 .deadline-group { padding: 0.6rem 0 0.2rem; }
 .deadline-group + .deadline-group { border-top: 1px solid var(--border); margin-top: 0.6rem; }
 .deadline-group-head { margin-bottom: 0.3rem; }
+
+/* Generated CR credential reveal (shown once) */
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  background: var(--surface-muted, rgba(0, 0, 0, 0.06));
+  padding: 0.15rem 0.45rem;
+  border-radius: 6px;
+  user-select: all;
+}
