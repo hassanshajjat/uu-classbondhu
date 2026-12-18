@@ -315,3 +315,22 @@ exception when duplicate_object then null; end $$;
 -- and the message body carries a [[uu-attach:...]] marker + caption
 -- that clients render as a photo/file bubble. The 500-character
 -- message check above still applies.
+
+-- 11) Forum pin (uu-forum-ui-v2) --------------------------------------------
+-- The CR can pin ONE forum message or forum poll at the top of the
+-- forum (WhatsApp-style). RUN THIS SECTION ONCE in the dashboard SQL
+-- Editor: until then the app hides the pin buttons and everything
+-- else keeps working. Re-running is safe.
+alter table public.forum_messages
+  add column if not exists pinned boolean not null default false;
+alter table public.polls
+  add column if not exists pinned boolean not null default false;
+
+-- Only the authenticated CR may pin/unpin forum messages. (Polls
+-- already have "polls updated by CR only" from section 7.)
+drop policy if exists "forum pinned by CR only" on public.forum_messages;
+create policy "forum pinned by CR only"
+  on public.forum_messages for update
+  to authenticated
+  using (true)
+  with check (true);

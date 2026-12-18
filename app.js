@@ -34,12 +34,13 @@ const COLOR_COPY_MARKER = "uu-color-copy-v1"; // per-section colors + natural Ba
 const APK_NOTIFICATION_MARKER = "uu-apk-notification-v1"; // native APK update notification bridge
 const CLEANUP_MARKER = "uu-cleanup-v1"; // CR one-tap test-data cleanup
 const FORUM_NOTIFY_MARKER = "uu-forum-notify-v1"; // WhatsApp-like forum + attachments + instant notifications
+const FORUM_UI_MARKER = "uu-forum-ui-v2"; // bottom-pinned scroll, inline poll bubbles, CR pin
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and show the update banner when it
    differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-forum-notify-v1";
+const APP_VERSION = "uu-forum-ui-v2";
 const APP_RELEASE_DATE = "2026-12-18";
 /* uu-forum-notify-v1: board/notification/poll fallback poll when the
    Realtime websocket is unavailable (10s; forum itself polls at 3s
@@ -397,7 +398,6 @@ const STRINGS = {
       "student-developed application, not an official Uttara University service.",
     close: "Close",
     forumOpen: "Open discussion forum",
-    forumHint: "Discussion space for your section. Please keep messages respectful; the CR may remove inappropriate content.",
     forumName: "Your name",
     forumNamePlaceholder: "e.g. Rafi",
     forumMessage: "Message",
@@ -583,6 +583,19 @@ const STRINGS = {
     forumScrollBottom: "Scroll to latest messages",
     forumSent: "Sent",
     forumSending: "Sending",
+    // Forum UI v2 (uu-forum-ui-v2): inline poll bubbles + CR pin
+    forumPin: "Pin",
+    forumUnpin: "Unpin",
+    forumPinnedMessage: "Pinned message",
+    forumPinnedPoll: "Pinned poll",
+    forumJumpPinned: "Go to pinned message",
+    forumPinNotReady: "Pinning is not ready yet. Please try again later.",
+    forumPinFailed: "Could not pin. Check the connection and try again.",
+    forumMembersWord: "students",
+    forumHelp:
+      "💬 Discussion forum: messages, photos, files and polls all appear " +
+      "in one chat stream, newest at the bottom. The CR can pin one " +
+      "important message or poll at the top of the forum.",
   },
   bn: {
     skip: "মূল অংশে যান",
@@ -924,7 +937,6 @@ const STRINGS = {
       "ইউনিভার্সিটির অফিসিয়াল সেবা নয়।",
     close: "বন্ধ করুন",
     forumOpen: "ডিসকাশন ফোরাম খুলুন",
-    forumHint: "এটি আপনার সেকশনের ডিসকাশনর স্থান। অনুগ্রহ করে শালীন ভাষা ব্যবহার করুন; অনুপযুক্ত মেসেজ CR সরিয়ে ফেলতে পারেন।",
     forumName: "আপনার নাম",
     forumNamePlaceholder: "যেমন: রাফি",
     forumMessage: "মেসেজ",
@@ -1106,6 +1118,18 @@ const STRINGS = {
     forumScrollBottom: "সর্বশেষ মেসেজে যান",
     forumSent: "পাঠানো হয়েছে",
     forumSending: "পাঠানো হচ্ছে",
+    // ফোরাম UI v2 (uu-forum-ui-v2): চ্যাটে পোল বাবল + CR পিন
+    forumPin: "পিন করুন",
+    forumUnpin: "পিন সরান",
+    forumPinnedMessage: "পিন করা মেসেজ",
+    forumPinnedPoll: "পিন করা পোল",
+    forumJumpPinned: "পিন করা মেসেজে যান",
+    forumPinNotReady: "পিন এখনো চালু হয়নি। পরে আবার চেষ্টা করুন।",
+    forumPinFailed: "পিন করা যায়নি। কানেকশন চেক করে আবার চেষ্টা করুন।",
+    forumMembersWord: "জন স্টুডেন্ট",
+    forumHelp:
+      "💬 ডিসকাশন ফোরাম: মেসেজ, ছবি, ফাইল আর পোল — সব একই চ্যাটে আসে, " +
+      "সবশেষটা নিচে থাকে। গুরুত্বপূর্ণ মেসেজ বা পোল CR ফোরামের উপরে পিন করে রাখতে পারেন।",
   },
 };
 
@@ -1869,9 +1893,19 @@ function handleRealtimeChange(table, type, record, oldRecord) {
       }
       handleNewForumMessages([record]);
       if (forumOpen) {
-        forumUnreadWhileScrolled += 1; // cleared when at the bottom
+        /* uu-forum-ui-v2: only count unread while reading history;
+           stuck to the bottom, the new message just appears. */
+        const session = studentSession();
+        if (!forumStickToBottom &&
+            !(session && record.student_id === session.student_id)) {
+          forumUnreadWhileScrolled += 1;
+        }
         renderForum();
       }
+    } else if (type === "UPDATE" && record && forumMessagesServer) {
+      forumMessagesServer = forumMessagesServer.map((m) =>
+        m.id === record.id ? Object.assign({}, m, record) : m);
+      if (forumOpen) renderForum();
     } else if (type === "DELETE" && oldRecord && forumMessagesServer) {
       forumMessagesServer = forumMessagesServer
         .filter((m) => m.id !== oldRecord.id);
@@ -1891,7 +1925,14 @@ function handleRealtimeChange(table, type, record, oldRecord) {
     return;
   }
   if (table === "polls") {
-    if (type === "INSERT" && record) handleNewPolls([record]);
+    if (type === "INSERT" && record) {
+      handleNewPolls([record]);
+      /* uu-forum-ui-v2: a new forum poll is a chat message — if the
+         student is at the bottom it scrolls in like one. */
+      if (forumOpen && record.location === "forum" && forumStickToBottom) {
+        forumScrollForce = true;
+      }
+    }
     scheduleRealtimeSync(); // refresh polls + votes + board together
     return;
   }
@@ -2159,6 +2200,15 @@ let pendingAttachment = null;
 let forumAttachmentSending = false;
 let forumPhotoLightboxUrl = null;
 let forumUnreadWhileScrolled = 0; // new msgs arrived while reading up
+/* uu-forum-ui-v2: stick-to-bottom is explicit state, updated by the
+   student's own scrolling — never guessed from a half-laid-out
+   re-render. While true, every re-render (send, realtime echo, poll
+   refresh, attachment, keyboard resize) re-pins instantly to the
+   newest message; while false, the reading position is anchored to
+   the message on screen and new arrivals only bump the ↓ pill. */
+let forumStickToBottom = true;
+let forumPinSupported = null; // forum_messages.pinned column (null=unknown)
+let pollPinSupported = null; // polls.pinned column (null=unknown)
 let authOpen = false;
 let authMode = "login"; // login | setup | profile
 let authNotice = null;
@@ -4415,9 +4465,20 @@ function studentsPanelHtml() {
 /* ---------------- Polls ---------------- */
 
 async function fetchPolls() {
-  const [pollsRes, votesRes, dirRes] = await Promise.all([
-    sbFetch("/rest/v1/polls?select=id,location,question,options,show_voters," +
-      "created_by,active,created_at&order=created_at.desc&limit=50"),
+  /* uu-forum-ui-v2: pinned column arrives with schema section 11;
+     until it runs, fall back to the old select and hide pin UI. */
+  let pollsRes = await sbFetch(
+    "/rest/v1/polls?select=id,location,question,options,show_voters," +
+    "created_by,active,created_at,pinned&order=created_at.desc&limit=50");
+  if (pollsRes.ok) {
+    pollPinSupported = true;
+  } else {
+    pollPinSupported = false;
+    pollsRes = await sbFetch(
+      "/rest/v1/polls?select=id,location,question,options,show_voters," +
+      "created_by,active,created_at&order=created_at.desc&limit=50");
+  }
+  const [votesRes, dirRes] = await Promise.all([
     sbFetch("/rest/v1/poll_votes?select=poll_id,student_id,option_index,created_at" +
       "&limit=5000"),
     sbFetch("/rest/v1/students?select=student_id,name,photo_url&limit=500"),
@@ -4455,7 +4516,11 @@ function pollResults(poll) {
   return { options, votes, counts, total, percents };
 }
 
-function pollCardHtml(poll) {
+/* uu-forum-ui-v2: in the forum a poll is a (bigger) chat bubble in
+   the message stream; on the home page it stays a card. Same voting,
+   final-vote lock and show/hide-voters behaviour either way. */
+function pollCardHtml(poll, opts) {
+  const chat = !!(opts && opts.chat);
   const session = studentSession();
   const { options, votes, counts, total, percents } = pollResults(poll);
   const myVote = session
@@ -4489,8 +4554,14 @@ function pollCardHtml(poll) {
       '<span class="poll-option-count">' + esc(num(counts[i])) + " · " +
       esc(num(percents[i])) + "%</span></button>" + votersHtml;
   }).join("");
+  const pinAction = chat && isUnlocked() && pollPinSupported !== false
+    ? '<button type="button" class="btn btn-secondary btn-small" ' +
+      'data-action="forum-pin-toggle" data-kind="poll" data-id="' +
+      esc(poll.id) + '" aria-pressed="' + String(!!poll.pinned) + '">' +
+      "📌 " + esc(t(poll.pinned ? "forumUnpin" : "forumPin")) + "</button>"
+    : "";
   const crActions = isUnlocked()
-    ? '<div class="row-actions poll-cr-actions">' +
+    ? '<div class="row-actions poll-cr-actions">' + pinAction +
       (poll.active
         ? '<button type="button" class="btn btn-secondary btn-small" ' +
           'data-action="poll-close" data-id="' + esc(poll.id) + '">' +
@@ -4500,7 +4571,8 @@ function pollCardHtml(poll) {
       'data-action="poll-delete" data-id="' + esc(poll.id) + '">' +
       esc(t("delete")) + "</button></div>"
     : "";
-  return '<article class="poll-card" data-poll-card="' + esc(poll.id) + '">' +
+  return '<article class="poll-card' + (chat ? " poll-card-chat" : "") +
+    '" data-poll-card="' + esc(poll.id) + '">' +
     '<div class="poll-head"><span class="poll-icon" aria-hidden="true">📊</span>' +
     '<div class="grow"><div class="poll-question">' + esc(poll.question) +
     "</div>" +
@@ -4536,11 +4608,111 @@ function homePollsHtml() {
     "</div>";
 }
 
-function forumPollsHtml() {
-  const polls = (pollsServer || []).filter((p) => p.location === "forum");
-  if (!polls.length) return "";
-  return '<div class="forum-polls"><h3>📊 ' + esc(t("forumPollsTitle")) +
-    "</h3>" + polls.map(pollCardHtml).join("") + "</div>";
+/* uu-forum-ui-v2: forum polls live IN the chat stream at the time
+   they were created (bigger bubble), not in a block on top. */
+function forumPollsList() {
+  return (pollsServer || []).filter((p) => p.location === "forum");
+}
+
+function forumStreamItems() {
+  const messages = (forumMessagesServer || []).map((msg) =>
+    ({ kind: "message", at: msg.created_at, msg }));
+  const polls = forumPollsList().map((poll) =>
+    ({ kind: "poll", at: poll.created_at, poll }));
+  return messages.concat(polls).sort((a, b) =>
+    String(a.at || "") < String(b.at || "") ? -1
+      : String(a.at || "") > String(b.at || "") ? 1 : 0);
+}
+
+/* One pinned item at a time (message or poll), WhatsApp-style. */
+function forumPinnedItem() {
+  const msg = (forumMessagesServer || []).find((m) => m.pinned);
+  if (msg) return { kind: "message", id: msg.id, msg };
+  const poll = forumPollsList().find((p) => p.pinned);
+  if (poll) return { kind: "poll", id: poll.id, poll };
+  return null;
+}
+
+function forumPinnedSnippet(item) {
+  if (!item) return "";
+  if (item.kind === "poll") return "📊 " + String(item.poll.question || "");
+  const attachment = parseForumAttachment(item.msg.message);
+  if (attachment) {
+    return (attachment.kind === "image"
+      ? t("forumPhotoMessage") : t("forumFileMessage")) +
+      (attachment.caption ? " · " + attachment.caption : "");
+  }
+  return String(item.msg.message || "");
+}
+
+function forumPinnedBarHtml() {
+  const item = forumPinnedItem();
+  if (!item) return "";
+  const label = t(item.kind === "poll"
+    ? "forumPinnedPoll" : "forumPinnedMessage");
+  return '<div class="forum-pinned-bar">' +
+    '<button type="button" class="forum-pinned-main" ' +
+    'data-action="forum-pin-jump" data-kind="' + item.kind +
+    '" data-id="' + esc(item.id) + '" aria-label="' +
+    esc(t("forumJumpPinned")) + '">' +
+    '<span class="forum-pinned-icon" aria-hidden="true">📌</span>' +
+    '<span class="forum-pinned-text"><span class="forum-pinned-label">' +
+    esc(label) + '</span><span class="forum-pinned-snippet">' +
+    esc(forumPinnedSnippet(item)) + "</span></span></button>" +
+    (isUnlocked()
+      ? '<button type="button" class="icon-btn forum-pinned-unpin" ' +
+        'data-action="forum-pin-toggle" data-kind="' + item.kind +
+        '" data-id="' + esc(item.id) + '" aria-label="' +
+        esc(t("forumUnpin")) + '" title="' + esc(t("forumUnpin")) +
+        '">✕</button>'
+      : "") +
+    "</div>";
+}
+
+/* CR-only pin/unpin. Pinning replaces any previous pin (both tables
+   cleared first). Before schema section 11 runs, the column is
+   missing: fail calmly and hide the pin UI instead of erroring. */
+async function setForumPinned(kind, id, pinned) {
+  if (!isUnlocked()) return false;
+  if (!(await ensureFreshCrToken())) return false;
+  const table = kind === "poll" ? "polls" : "forum_messages";
+  const patch = (path, body) => sbFetch(path, {
+    method: "PATCH",
+    authenticated: true,
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify(body),
+  });
+  try {
+    if (pinned) {
+      const cleared = await Promise.all([
+        patch("/rest/v1/forum_messages?pinned=eq.true", { pinned: false }),
+        patch("/rest/v1/polls?pinned=eq.true", { pinned: false }),
+      ]);
+      if (cleared.some((r) => !r.ok)) throw new Error("pin clear");
+    }
+    const response = await patch(
+      "/rest/v1/" + table + "?id=eq." + encodeURIComponent(id),
+      { pinned: !!pinned });
+    if (!response.ok) throw new Error("pin " + response.status);
+  } catch (err) {
+    if (kind === "poll") pollPinSupported = false;
+    else forumPinSupported = false;
+    forumNotice = { kind: "info", text: t("forumPinNotReady") };
+    if (forumOpen) renderForum();
+    return false;
+  }
+  (forumMessagesServer || []).forEach((m) => { m.pinned = false; });
+  (pollsServer || []).forEach((p) => { p.pinned = false; });
+  if (pinned) {
+    const target = kind === "poll"
+      ? (pollsServer || []).find((p) => p.id === id)
+      : (forumMessagesServer || []).find((m) => m.id === id);
+    if (target) target.pinned = true;
+  }
+  fetchPolls._signature = null;
+  forumNotice = null;
+  if (forumOpen) renderForum();
+  return true;
 }
 
 async function createPoll(location, question, options, showVoters) {
@@ -5010,6 +5182,7 @@ function renderAbout() {
     esc(t("close")) + '">✕</button></div><p>' + esc(t("aboutBody")) + "</p>" +
     '<p>' + esc(t("installHelp")) + "</p>" +
     '<p>' + esc(t("notificationsHelp")) + "</p>" +
+    '<p>' + esc(t("forumHelp")) + "</p>" +
     '<p>' + esc(t("updateHelp")) + "</p>" +
     '<p class="about-version">' + esc(t("appVersion")) + ": " +
     esc(APP_RELEASE_DATE + " · " + APP_VERSION) + "</p>";
@@ -5020,9 +5193,19 @@ function forumSavedName() {
 }
 
 async function fetchForumMessages() {
+  /* uu-forum-ui-v2: try the pinned column (schema section 11) first;
+     before that SQL runs, fall back gracefully and hide pin UI. */
   let response = await sbFetch(
-    "/rest/v1/forum_messages?select=id,name,message,student_id,photo_url,created_at" +
+    "/rest/v1/forum_messages?select=id,name,message,student_id,photo_url,created_at,pinned" +
     "&order=created_at.desc&limit=200");
+  if (response.ok) {
+    forumPinSupported = true;
+  } else {
+    forumPinSupported = false;
+    response = await sbFetch(
+      "/rest/v1/forum_messages?select=id,name,message,student_id,photo_url,created_at" +
+      "&order=created_at.desc&limit=200");
+  }
   if (!response.ok) {
     // Older schema without student_id/photo_url columns.
     response = await sbFetch(
@@ -5260,7 +5443,8 @@ function forumBubbleHtml(msg, grouped) {
   }
   return '<li class="chat-row' + (mine ? " mine" : "") +
     (grouped ? " grouped" : " first-in-group") +
-    (msg.pending ? " pending" : "") + '">' +
+    (msg.pending ? " pending" : "") +
+    '" data-forum-item="message:' + esc(msg.id) + '">' +
     (mine ? "" : (grouped
       ? '<span class="chat-avatar-spacer" aria-hidden="true"></span>'
       : avatarHtml(displayName, photo, "chat-avatar-img"))) +
@@ -5273,7 +5457,18 @@ function forumBubbleHtml(msg, grouped) {
       esc(displayName) + "</div>") +
     contentHtml + "</div>" +
     (isUnlocked() && !msg.pending
-      ? '<div class="chat-meta"><button type="button" class="chat-delete" ' +
+      ? '<div class="chat-meta">' +
+        (forumPinSupported !== false
+          ? '<button type="button" class="chat-pin' +
+            (msg.pinned ? " pinned" : "") +
+            '" data-action="forum-pin-toggle" data-kind="message" data-id="' +
+            esc(msg.id) + '" aria-pressed="' + String(!!msg.pinned) +
+            '" aria-label="' +
+            esc(t(msg.pinned ? "forumUnpin" : "forumPin")) +
+            '" title="' + esc(t(msg.pinned ? "forumUnpin" : "forumPin")) +
+            '">📌</button>'
+          : "") +
+        '<button type="button" class="chat-delete" ' +
         'data-action="forum-delete-msg" data-id="' + esc(msg.id) +
         '" aria-label="' + esc(t("forumDeleteMessage")) +
         '" title="' + esc(t("forumDeleteMessage")) + '">🗑</button></div>'
@@ -5281,39 +5476,75 @@ function forumBubbleHtml(msg, grouped) {
     "</div></li>";
 }
 
+/* uu-forum-ui-v2: a forum poll as a bigger chat bubble — sender
+   avatar/name, poll card inside, clock time below. */
+function forumPollBubbleHtml(poll) {
+  const session = studentSession();
+  const mine = !!(session && poll.created_by &&
+    poll.created_by === session.student_id);
+  const creator = poll.created_by && studentsDirectory[poll.created_by];
+  const displayName = (creator && creator.name) || poll.created_by || "?";
+  const photo = (creator && creator.photo_url) || "";
+  return '<li class="chat-row chat-row-poll' + (mine ? " mine" : "") +
+    ' first-in-group" data-forum-item="poll:' + esc(poll.id) + '">' +
+    (mine ? "" : avatarHtml(displayName, photo, "chat-avatar-img")) +
+    '<div class="chat-bubble-wrap chat-poll-wrap">' +
+    '<div class="chat-bubble chat-poll-bubble">' +
+    (mine ? "" :
+      '<div class="chat-name" style="color:' +
+      forumNameColor(poll.created_by || displayName) + '">' +
+      esc(displayName) + "</div>") +
+    pollCardHtml(poll, { chat: true }) +
+    '<div class="chat-caption"><span class="chat-time">' +
+    esc(fmtClock(poll.created_at)) + "</span></div>" +
+    "</div></div></li>";
+}
+
+/* uu-forum-ui-v2: ONE stream — messages and forum polls merged by
+   created_at, newest at the bottom, date separators across both.
+   (Was: poll block pinned on top + messages below.) */
 function forumListHtml() {
-  if (forumMessagesServer === null && !forumLoadError) {
+  const polls = forumPollsList();
+  if (forumMessagesServer === null && !forumLoadError && !polls.length) {
     return '<div class="empty">' + esc(t("forumLoading")) + "</div>";
   }
-  if (forumLoadError && !forumMessagesServer) {
+  if (forumLoadError && !forumMessagesServer && !polls.length) {
     return '<div class="notice notice-error" role="status">' + esc(t("forumError")) +
       ' <button type="button" class="btn btn-secondary btn-small" ' +
       'data-action="forum-retry">' + esc(t("retryConnection")) + "</button></div>";
   }
-  if (!forumMessagesServer.length) {
+  const items = forumStreamItems();
+  if (!items.length) {
     return '<div class="empty">' + esc(t("forumEmpty")) + "</div>";
   }
   let previous = null;
   let previousDay = "";
-  const rows = forumMessagesServer.map((msg) => {
-    const day = localISODate(new Date(msg.created_at));
+  const rows = items.map((item) => {
+    const day = localISODate(new Date(item.at));
+    let separator = "";
+    if (day !== previousDay) {
+      separator = '<li class="chat-date-separator" aria-hidden="true"><span>' +
+        esc(forumDateSeparatorLabel(item.at)) + "</span></li>";
+    }
+    previousDay = day;
+    if (item.kind === "poll") {
+      previous = null; // a poll breaks message grouping
+      return separator + forumPollBubbleHtml(item.poll);
+    }
+    const msg = item.msg;
     const sameSender = previous &&
       ((msg.student_id && previous.student_id === msg.student_id) ||
         (!msg.student_id && previous.name === msg.name));
     const closeInTime = previous &&
       Math.abs(new Date(msg.created_at) - new Date(previous.created_at)) < 5 * 60000;
-    const grouped = !!(sameSender && closeInTime && day === previousDay);
-    let separator = "";
-    if (day !== previousDay) {
-      separator = '<li class="chat-date-separator" aria-hidden="true"><span>' +
-        esc(forumDateSeparatorLabel(msg.created_at)) + "</span></li>";
-    }
+    const grouped = !!(sameSender && closeInTime && !separator);
     previous = msg;
-    previousDay = day;
     return separator + forumBubbleHtml(msg, grouped);
   }).join("");
   return '<ul class="chat-list">' + rows + "</ul>";
 }
+
+const forumStreamHtml = forumListHtml;
 
 /* uu-chat-clear-v2: is this text just a stale copy of the message that
    was sent moments ago (left behind by a re-render), rather than new
@@ -5336,6 +5567,24 @@ function clearForumComposerAfterSend(sentMessage) {
   if (forumDraft.message.trim() === sentMessage) forumDraft.message = "";
 }
 
+/* uu-forum-ui-v2 scroll helpers. Root cause of "sent message jumps
+   to old messages": every render replaced the whole sheet HTML, so
+   the new scroll box started at scrollTop 0, and CSS
+   scroll-behavior:smooth then ANIMATED from the top down to the
+   bottom — and any reconcile/realtime re-render mid-animation
+   restarted it from the top. Fix: explicit stick-to-bottom state,
+   instant (non-smooth) pinning after layout + late image loads, and
+   message-anchored restore while reading history. */
+function forumNearBottom(el) {
+  return !el ||
+    el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+}
+
+function pinForumToBottom(scroll) {
+  if (!scroll) return;
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
 function renderForum() {
   const overlay = document.getElementById("forumOverlay");
   const sheet = document.getElementById("forumSheet");
@@ -5343,13 +5592,11 @@ function renderForum() {
   overlay.hidden = !forumOpen;
   if (!forumOpen) return;
   const session = studentSession();
-  // Preserve draft, focus and scroll position across poll re-renders;
-  // only auto-scroll when already near the bottom (Messenger-style).
+  // Preserve draft + focus across re-renders (uu-chat-clear-v2).
   const msgInput = document.getElementById("forumMessage");
   const capturedStale = !!(msgInput && !forumSuppressDraftCapture &&
     forumTextIsStaleSent(msgInput.value));
   if (msgInput && !forumSuppressDraftCapture) {
-    // A stale copy of the just-sent message is not a draft (uu-chat-clear-v2).
     forumDraft.message = capturedStale ? "" : msgInput.value;
   }
   forumSuppressDraftCapture = false;
@@ -5357,10 +5604,27 @@ function renderForum() {
   const activeId = document.activeElement && document.activeElement.id;
   const selStart = msgInput && activeId === "forumMessage" && !capturedStale
     ? msgInput.selectionStart : null;
+
+  /* Decide BEFORE replacing the DOM: stick to the newest message, or
+     anchor to the message currently on screen. */
   const oldScroll = document.getElementById("forumScroll");
-  const nearBottom = !oldScroll ||
-    oldScroll.scrollHeight - oldScroll.scrollTop - oldScroll.clientHeight < 120;
+  const stick = forumScrollForce || forumStickToBottom ||
+    forumNearBottom(oldScroll);
+  let anchor = null;
   const oldScrollTop = oldScroll ? oldScroll.scrollTop : 0;
+  if (!stick && oldScroll && oldScroll.querySelectorAll) {
+    const items = oldScroll.querySelectorAll("[data-forum-item]");
+    for (let i = 0; i < items.length; i++) {
+      const el = items[i];
+      if (el.offsetTop + el.offsetHeight > oldScroll.scrollTop) {
+        anchor = {
+          key: el.getAttribute("data-forum-item"),
+          delta: el.offsetTop - oldScroll.scrollTop,
+        };
+        break;
+      }
+    }
+  }
 
   /* uu-forum-notify-v1: WhatsApp-style composer — 📎 attach button
      before the message box opens a sheet (photo / PDF-file / poll);
@@ -5400,10 +5664,6 @@ function renderForum() {
     : "";
   const composerHtml = session
     ? '<form id="forumForm" class="forum-form">' +
-      '<div class="forum-identity">' +
-      avatarHtml(session.name || session.student_id, session.photo_url, "avatar-sm") +
-      '<span class="forum-identity-name">' +
-      esc(session.name || session.student_id) + "</span></div>" +
       attachSheetHtml + pendingHtml +
       '<div class="forum-send-row">' +
       '<button type="button" class="forum-attach-btn" ' +
@@ -5433,18 +5693,24 @@ function renderForum() {
       '<button type="button" class="btn" data-action="menu-student">🎓 ' +
       esc(t("studentLoginTitle")) + "</button></div>";
 
+  /* uu-forum-ui-v2: slim WhatsApp header — no explanatory notice
+     block above the messages. Errors sit above the composer. */
+  const memberCount = Object.keys(studentsDirectory || {}).length;
   sheet.innerHTML =
-    '<div class="sheet-head"><div><h2>💬 ' + esc(t("discussionForum")) + "</h2>" +
-    '<p class="meta">' + esc(t("forumHint")) + "</p></div>" +
+    '<div class="sheet-head forum-head">' +
+    '<span class="forum-head-avatar" aria-hidden="true">💬</span>' +
+    '<div class="grow"><h2>' + esc(t("discussionForum")) + "</h2>" +
+    (memberCount
+      ? '<p class="meta">' + esc(num(memberCount)) + " " +
+        esc(t("forumMembersWord")) + "</p>"
+      : "") +
+    "</div>" +
     '<button type="button" class="icon-btn" data-action="forum-close" aria-label="' +
     esc(t("close")) + '">✕</button></div>' +
-    (forumNotice
-      ? '<div class="notice notice-' + esc(forumNotice.kind) + '" role="status">' +
-        esc(forumNotice.text) + "</div>"
-      : "") +
+    forumPinnedBarHtml() +
     '<div class="chat-scroll-wrap">' +
     '<div class="chat-scroll" id="forumScroll">' +
-    forumPollsHtml() + forumListHtml() + "</div>" +
+    forumListHtml() + "</div>" +
     '<button type="button" class="chat-scroll-bottom" id="forumScrollBottom" ' +
     'data-action="forum-scroll-bottom" aria-label="' +
     esc(t("forumScrollBottom")) + '" title="' + esc(t("forumScrollBottom")) +
@@ -5454,6 +5720,11 @@ function renderForum() {
         esc(num(forumUnreadWhileScrolled)) + "</span>"
       : "") +
     "</button></div>" +
+    (forumNotice
+      ? '<div class="notice notice-' + esc(forumNotice.kind) +
+        ' forum-notice-inline" role="status">' +
+        esc(forumNotice.text) + "</div>"
+      : "") +
     composerHtml +
     (forumPhotoLightboxUrl
       ? '<div class="forum-lightbox" role="dialog" aria-modal="true" ' +
@@ -5466,19 +5737,10 @@ function renderForum() {
 
   const scroll = document.getElementById("forumScroll");
   if (scroll) {
-    if (forumScrollForce || nearBottom) {
-      scroll.scrollTop = scroll.scrollHeight;
-      forumUnreadWhileScrolled = 0;
-    } else {
-      scroll.scrollTop = oldScrollTop;
-    }
-    /* uu-forum-notify-v1: WhatsApp-style scroll-to-bottom button with
-       an unread count while reading older messages. */
     const updateScrollButton = () => {
       const btn = document.getElementById("forumScrollBottom");
       if (!btn) return;
-      const atBottom = scroll.scrollHeight - scroll.scrollTop -
-        scroll.clientHeight < 120;
+      const atBottom = forumNearBottom(scroll);
       if (atBottom) forumUnreadWhileScrolled = 0;
       btn.hidden = atBottom;
       const badge = btn.querySelector(".chat-scroll-badge");
@@ -5487,8 +5749,44 @@ function renderForum() {
         badge.hidden = forumUnreadWhileScrolled <= 0;
       }
     };
+    if (stick) {
+      /* Instant pin (no smooth animation from the top), then re-pin
+         after layout and as lazy images land — the sent message
+         stays at the bottom, never flashes old messages. */
+      forumStickToBottom = true;
+      forumUnreadWhileScrolled = 0;
+      pinForumToBottom(scroll);
+      const repin = () => {
+        if (forumOpen && forumStickToBottom) {
+          pinForumToBottom(document.getElementById("forumScroll"));
+          updateScrollButton();
+        }
+      };
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(repin);
+      }
+      setTimeout(repin, 60);
+      setTimeout(repin, 350);
+      if (scroll.querySelectorAll) {
+        scroll.querySelectorAll("img").forEach((img) => {
+          if (img.addEventListener && !img.complete) {
+            img.addEventListener("load", repin);
+          }
+        });
+      }
+    } else if (anchor && scroll.querySelector) {
+      const el = scroll.querySelector(
+        '[data-forum-item="' + anchor.key + '"]');
+      scroll.scrollTop = el ? el.offsetTop - anchor.delta : oldScrollTop;
+    } else {
+      scroll.scrollTop = oldScrollTop;
+    }
     if (scroll.addEventListener) {
-      scroll.addEventListener("scroll", updateScrollButton);
+      scroll.addEventListener("scroll", () => {
+        /* The student's own scrolling is the source of truth. */
+        forumStickToBottom = forumNearBottom(scroll);
+        updateScrollButton();
+      });
     }
     updateScrollButton();
   }
@@ -5499,6 +5797,11 @@ function renderForum() {
       el.focus();
       if (selStart !== null && el.setSelectionRange) {
         try { el.setSelectionRange(selStart, selStart); } catch (err) { /* ignore */ }
+      }
+      /* Keyboard opening shrinks the sheet: keep the bottom visible. */
+      if (forumStickToBottom) {
+        setTimeout(() => pinForumToBottom(
+          document.getElementById("forumScroll")), 80);
       }
     }
   }
@@ -5526,11 +5829,7 @@ async function refreshForum() {
       markForumSeen();
       /* Count new messages from others while scrolled up reading. */
       const session = studentSession();
-      const scrollEl = document.getElementById("forumScroll");
-      const nearBottomNow = !scrollEl ||
-        scrollEl.scrollHeight - scrollEl.scrollTop -
-          scrollEl.clientHeight < 120;
-      if (!nearBottomNow) {
+      if (!forumStickToBottom) {
         forumUnreadWhileScrolled += rows.filter((m) =>
           !beforeIds.has(m.id) &&
           !(session && m.student_id === session.student_id)).length;
@@ -5556,6 +5855,7 @@ function openForum() {
   forumAttachOpen = false;
   forumPhotoLightboxUrl = null;
   forumUnreadWhileScrolled = 0;
+  forumStickToBottom = true; // uu-forum-ui-v2: open at latest message
   forumScrollForce = true;
   setMenuOpen(false);
   renderForum();
@@ -6318,8 +6618,27 @@ document.addEventListener("click", async (event) => {
     renderForum();
   } else if (action === "forum-scroll-bottom") {
     forumUnreadWhileScrolled = 0;
+    forumStickToBottom = true;
     forumScrollForce = true;
     renderForum();
+  } else if (action === "forum-pin-toggle") {
+    if (!isUnlocked()) return;
+    const kind = button.dataset.kind || "message";
+    const current = kind === "poll"
+      ? (pollsServer || []).find((p) => p.id === button.dataset.id)
+      : (forumMessagesServer || []).find((m) => m.id === button.dataset.id);
+    await setForumPinned(kind, button.dataset.id,
+      !(current && current.pinned));
+  } else if (action === "forum-pin-jump") {
+    const key = (button.dataset.kind || "message") + ":" + button.dataset.id;
+    const el = document.querySelector(
+      '[data-forum-item="' + key + '"]');
+    if (el) {
+      forumStickToBottom = false;
+      el.scrollIntoView({ block: "center" });
+      el.classList.add("chat-highlight");
+      setTimeout(() => el.classList.remove("chat-highlight"), 1600);
+    }
   } else if (action === "forum-delete-msg") {
     if (!isUnlocked()) return;
     if (!window.confirm(t("confirmDelete"))) return;
@@ -6632,6 +6951,10 @@ document.addEventListener("submit", async (event) => {
         if (result.status === "ok") {
           closePollCreate();
           setFlash("success", t("pollCreated"));
+          if (pollCreateState.location === "forum") {
+            forumStickToBottom = true;
+            forumScrollForce = true;
+          }
           render();
           if (forumOpen) renderForum();
         } else if (result.status === "login-required") {
@@ -6886,7 +7209,10 @@ if (typeof module !== "undefined" && module.exports) {
     studentLogin, studentSession, storeStudentSession, pinHashFor, validPin,
     parseStudentList, crUploadStudents, uploadProfilePhoto, processProfileImage,
     createPoll, votePoll, pollResults, pollCardHtml, homePollsHtml,
-    forumPollsHtml, avatarHtml, studentsPanelHtml, renderAuth, openAuth,
+    forumPollsHtml: forumStreamHtml, forumStreamHtml, forumStreamItems,
+    forumPinnedItem, forumPinnedBarHtml, setForumPinned, forumPollBubbleHtml,
+    FORUM_UI_MARKER, forumNearBottom, pinForumToBottom,
+    avatarHtml, studentsPanelHtml, renderAuth, openAuth,
     openPollCreate, renderPollCreate,
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
     COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
@@ -6939,6 +7265,11 @@ if (typeof module !== "undefined" && module.exports) {
       messages: forumMessagesServer,
     }),
     setForumMessagesForTest: (rows) => { forumMessagesServer = rows; },
+    setPollsForTest: (rows) => { pollsServer = rows; },
+    setForumStickForTest: (v) => { forumStickToBottom = v; },
+    getForumStickForTest: () => forumStickToBottom,
+    getPinSupportedForTest: () => ({
+      forum: forumPinSupported, poll: pollPinSupported }),
     setForumOpenForTest: (open) => { forumOpen = open; },
     resetNotifiedIdsForTest: () => {
       notifiedIdsStore = { primed: {}, forum: [], notice: [], poll: [] };
@@ -6990,6 +7321,18 @@ function handleNotificationDeepLink() {
   }
 }
 window.addEventListener("hashchange", handleNotificationDeepLink);
+
+/* uu-forum-ui-v2: keyboard opening / rotation shrinks the sheet —
+   if the student is at the bottom, stay at the bottom. */
+const forumViewportResize = () => {
+  if (forumOpen && forumStickToBottom) {
+    pinForumToBottom(document.getElementById("forumScroll"));
+  }
+};
+window.addEventListener("resize", forumViewportResize);
+if (window.visualViewport && window.visualViewport.addEventListener) {
+  window.visualViewport.addEventListener("resize", forumViewportResize);
+}
 
 render(); // cached/demo board first paint
 syncIdentityToBridge();

@@ -101,7 +101,7 @@ a notification whenever an update is published — in
   result bars and percentages. The **discussion forum has polls too**:
   any logged-in student can create one there, with the same show/hide
   voters choice. The CR can close or delete any poll
-- **Discussion forum (WhatsApp-like, uu-forum-notify-v1)** — a small
+- **Discussion forum (WhatsApp-like, uu-forum-notify-v1 + uu-forum-ui-v2)** — a small
   floating chat button at the bottom opens the section forum: chat
   wallpaper, date separators (আজ / গতকাল / date), tailed bubbles with
   per-student coloured names, time + ✓ sent tick inside the bubble,
@@ -119,7 +119,15 @@ a notification whenever an update is published — in
   needs the student login above. Messages are shared through Supabase
   (`forum_messages`), pushed over Realtime while the app is open with
   ~3-second polling as fallback, with an unread dot on the chat
-  button. Only the logged-in CR sees delete buttons (moderation)
+  button. Messages, photos, files and **polls share one chat stream**
+  (a poll is a bigger chat bubble at its creation time, newest at the
+  bottom; sending never jumps to old messages — the view stays pinned
+  to the bottom, and reading history shows a ↓ unread pill instead).
+  The CR can **pin one message or poll** at the top of the forum
+  (📌 button, tap the pinned bar to jump to it; needs schema
+  section 11 run once in the Supabase dashboard — until then pin
+  buttons stay hidden). Only the logged-in CR sees pin/delete
+  buttons (moderation)
 - **Phone notifications (uu-forum-notify-v1)** — new forum messages, CR
   notices and polls raise real phone notifications (separate channels:
   ডিসকাশন ফোরাম / নোটিশ / পোল / অ্যাপ আপডেট; tapping opens the forum or

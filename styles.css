@@ -849,7 +849,9 @@ a { color: var(--accent-dark); }
   flex: 1;
   min-height: 180px;
   padding: 0.4rem 0.15rem 0.8rem;
-  scroll-behavior: smooth;
+  /* uu-forum-ui-v2: NO smooth scrolling here — re-renders replace the
+     scroll box, and smooth made it animate from the oldest messages
+     down after every send. Pinning is instant, WhatsApp-style. */
 }
 .chat-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.85rem; }
 .chat-row { display: flex; gap: 0.55rem; align-items: flex-end; }
@@ -1755,3 +1757,97 @@ code {
 @media (prefers-reduced-motion: reduce) {
   .forum-attach-sheet { animation: none; }
 }
+
+/* ---------- uu-forum-ui-v2: slim header, pinned bar, poll bubbles ---------- */
+.forum-sheet { padding: 0; overflow: hidden; }
+.forum-head {
+  margin: 0;
+  padding: 0.7rem 0.9rem;
+  padding-top: calc(0.7rem + env(safe-area-inset-top));
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.forum-head h2 { font-size: 1.05rem; }
+.forum-head .meta { font-size: 0.78rem; }
+.forum-head-avatar {
+  flex: none;
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 1.25rem;
+  background: var(--gradient-bright);
+  box-shadow: var(--shadow-sm);
+}
+.chat-scroll { border-radius: 0; position: relative; }
+@media (min-width: 720px) {
+  .forum-sheet { border-radius: 24px; }
+}
+.forum-form, .forum-login-prompt {
+  padding: 0.55rem 0.7rem calc(0.55rem + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.forum-notice-inline { margin: 0.5rem 0.7rem 0; }
+.chat-bubble-wrap { max-width: 78%; }
+.chat-row-poll .chat-poll-wrap { max-width: min(92%, 480px); width: min(92%, 480px); }
+.chat-poll-bubble { padding: 0.55rem 0.6rem 0.35rem; }
+.chat-poll-bubble .poll-card-chat {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0.15rem 0.1rem 0;
+  margin: 0;
+}
+.chat-poll-bubble .poll-question { font-size: 1.02rem; }
+.chat-poll-bubble .poll-option {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.chat-row.mine .chat-poll-bubble .poll-option { background: rgba(255,255,255,0.65); }
+:root[data-theme="dark"] .chat-row.mine .chat-poll-bubble .poll-option,
+:root:not([data-theme="light"]) .chat-row.mine .chat-poll-bubble .poll-option {
+  background: rgba(0,0,0,0.18);
+}
+.chat-pin {
+  border: 0; background: transparent; cursor: pointer;
+  font-size: 0.8rem; padding: 0.1rem 0.25rem; border-radius: 6px;
+  opacity: 0.55; filter: grayscale(1);
+}
+.chat-pin:hover, .chat-pin.pinned { opacity: 1; filter: none; }
+.forum-pinned-bar {
+  display: flex; align-items: stretch; gap: 0.25rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  border-left: 4px solid #25d366;
+  padding: 0.35rem 0.5rem 0.35rem 0.7rem;
+}
+.forum-pinned-main {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 0.55rem;
+  border: 0; background: transparent; color: var(--text);
+  font: inherit; text-align: left; cursor: pointer; padding: 0.15rem 0;
+}
+.forum-pinned-icon { flex: none; font-size: 0.95rem; }
+.forum-pinned-text { display: flex; flex-direction: column; min-width: 0; }
+.forum-pinned-label {
+  font-size: 0.72rem; font-weight: 800; color: #128c4b;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.forum-pinned-snippet {
+  font-size: 0.86rem; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.forum-pinned-unpin { align-self: center; width: 32px; height: 32px; }
+.chat-highlight .chat-bubble {
+  outline: 2px solid #25d366;
+  outline-offset: 2px;
+  transition: outline-color 0.4s ease;
+}
+.forum-send-row textarea { border: 1px solid var(--border); background: var(--surface-muted); }
+@media (prefers-reduced-motion: reduce) {
+  .chat-highlight .chat-bubble { transition: none; }
+}
+
+.forum-head .grow { flex: 1; min-width: 0; }
