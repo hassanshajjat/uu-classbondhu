@@ -7,6 +7,8 @@ assignment/quiz/exam deadlines, notes and previous questions, and teacher
 consultation hours — in **English and বাংলা**, with a language switch.
 No Banglish in the UI.
 
+🌐 **Live demo:** https://hassanshajjat.github.io/uu-classbondhu/
+
 > Student-built prototype. Not an official Uttara University service.
 > It complements (does not replace) the university's My UU portal and LMS:
 > the gap it fills is the *live, section-level* information that usually gets
