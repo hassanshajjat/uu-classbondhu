@@ -20,6 +20,8 @@ const SUPABASE_URL = "https://khemcrppvyzvdjbsksbe.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zFBwvVJfIosrnvUn-ce-ng_dItusr3-";
 const SUPABASE_CR_EMAIL_DOMAIN = "uu-classbondhu.app"; // CR user ID "cr" -> cr@uu-classbondhu.app
 const SUPABASE_NOTES_BUCKET = "class-notes";
+const SUPABASE_PHOTOS_BUCKET = "profile-photos";
+const FEATURE_MARKER = "uu-students-polls-v1"; // student login + profile + polls
 const SYNC_POLL_MS = 15000;
 
 /* ------------------------------------------------------------------ */
@@ -330,6 +332,85 @@ const STRINGS = {
     forumTooLong: "Name must be 40 characters or less and message 500 or less.",
     forumDeleteMessage: "Delete message",
     emptyList: "Nothing here yet.",
+    // Student login, profile, polls (uu-students-polls-v1)
+    studentLoginTitle: "Student login",
+    studentLoginHelp:
+      "Log in with your university ID. Your ID must be in the section list " +
+      "uploaded by the CR. The PIN is only for this app — never use your " +
+      "My UU / university password here.",
+    studentPin: "App PIN (4–8 digits)",
+    studentPinSetupTitle: "First login — set your PIN",
+    studentPinSetupHelp:
+      "This is your first login. Write your name and choose a PIN for this " +
+      "app only. Never use your My UU / university password as the PIN.",
+    confirmPin: "Confirm PIN",
+    setPinAndLogin: "Set PIN and log in",
+    idNotInList:
+      "This ID is not in the section list. Ask the CR to add your university ID.",
+    wrongPin: "Wrong PIN. Please try again, or ask the CR to reset it.",
+    pinInvalid: "PIN must be 4–8 digits.",
+    pinMismatch: "The two PINs do not match.",
+    nameRequired: "Please write your name.",
+    loginFailed: "Could not log in. Check the connection and try again.",
+    welcomeStudent: "Welcome! You are logged in.",
+    profile: "My profile",
+    profilePhoto: "Profile photo",
+    changePhoto: "Change photo",
+    photoUpdated: "Profile photo updated.",
+    photoUploadFailed: "Photo could not be uploaded. Check the connection and try again.",
+    nameUpdated: "Name updated.",
+    saveName: "Save name",
+    studentIdLabel: "University ID",
+    loginToPost: "Log in with your university ID to join the discussion.",
+    loginToVote: "Log in with your university ID to vote.",
+    manageStudents: "Section students",
+    studentsHelp:
+      "Upload the university IDs of your section (40–45 students). Paste one " +
+      "ID per line, or “ID, Name” per line, or choose a .txt/.csv file. " +
+      "Students then log in with their ID and set their own app PIN.",
+    studentsBulkLabel: "University IDs (one per line)",
+    studentsBulkPlaceholder: "221-15-0001, Student Name\n221-15-0002",
+    studentsFile: "Or choose a .txt / .csv file",
+    studentsPreview: "students ready to upload",
+    uploadStudents: "Upload IDs",
+    studentsUploaded: "student IDs uploaded.",
+    studentsUploadFailed: "IDs could not be uploaded. Check the connection and try again.",
+    studentsEmpty: "No student IDs uploaded yet.",
+    studentsLoading: "Loading students…",
+    pinSet: "PIN set",
+    pinNotSet: "No PIN yet",
+    resetPin: "Reset PIN",
+    confirmResetPin: "Reset this student's PIN? They will set a new one at next login.",
+    pinResetDone: "PIN reset. The student can set a new PIN at next login.",
+    confirmDeleteStudent: "Remove this student ID from the section list?",
+    pollsTitle: "Polls",
+    createPoll: "Create poll",
+    pollQuestion: "Poll question",
+    pollQuestionPlaceholder: "e.g. When should the extra class be?",
+    pollOption: "Option",
+    addOption: "Add option",
+    removeOption: "Remove option",
+    pollVisibility: "Who voted where",
+    pollShowVoters: "Show voters",
+    pollHideVoters: "Hide voters (counts only)",
+    pollShowVotersHelp: "Everyone can see who chose each option.",
+    pollHideVotersHelp: "Only the vote counts are shown, not who voted.",
+    publishPoll: "Publish poll",
+    pollCreated: "Poll published.",
+    pollCreateFailed: "Poll could not be published. Check the connection and try again.",
+    pollInvalid: "Write a question and at least two options.",
+    pollVotesWord: "votes",
+    pollVoteWord: "vote",
+    pollClosed: "Closed",
+    closePoll: "Close poll",
+    confirmClosePoll: "Close this poll? Voting will stop.",
+    confirmDeletePoll: "Delete this poll and its votes?",
+    pollBy: "by",
+    pollYourVote: "Your vote",
+    forumPollsTitle: "Forum polls",
+    noPolls: "No polls yet.",
+    homePollsHelp: "Vote with your university ID. You can change your vote.",
+    pollNotification: "New poll on the home page",
   },
   bn: {
     skip: "মূল অংশে যান",
@@ -630,6 +711,85 @@ const STRINGS = {
     forumTooLong: "নাম সর্বোচ্চ ৪০ অক্ষর ও বার্তা সর্বোচ্চ ৫০০ অক্ষর হতে পারবে।",
     forumDeleteMessage: "বার্তা মুছুন",
     emptyList: "এখানে এখনো কিছু নেই।",
+    // Student login, profile, polls (uu-students-polls-v1)
+    studentLoginTitle: "শিক্ষার্থী লগইন",
+    studentLoginHelp:
+      "তোমার বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করো। আইডিটি সিআরের আপলোড করা " +
+      "সেকশনের তালিকায় থাকতে হবে। পিন শুধু এই অ্যাপের জন্য — এখানে কখনোই " +
+      "My UU / বিশ্ববিদ্যালয়ের পাসওয়ার্ড ব্যবহার করো না।",
+    studentPin: "অ্যাপের পিন (৪–৮ সংখ্যা)",
+    studentPinSetupTitle: "প্রথম লগইন — পিন ঠিক করো",
+    studentPinSetupHelp:
+      "এটি তোমার প্রথম লগইন। তোমার নাম লিখো আর শুধু এই অ্যাপের জন্য একটি " +
+      "পিন ঠিক করো। পিন হিসেবে কখনোই My UU / বিশ্ববিদ্যালয়ের পাসওয়ার্ড দিও না।",
+    confirmPin: "পিন আবার লিখো",
+    setPinAndLogin: "পিন ঠিক করে লগইন করো",
+    idNotInList:
+      "এই আইডি সেকশনের তালিকায় নেই। সিআরকে তোমার বিশ্ববিদ্যালয় আইডি যোগ করতে বলো।",
+    wrongPin: "ভুল পিন। আবার চেষ্টা করো, অথবা সিআরকে পিন রিসেট করতে বলো।",
+    pinInvalid: "পিন ৪–৮টি সংখ্যার হতে হবে।",
+    pinMismatch: "দুটি পিন মিলছে না।",
+    nameRequired: "তোমার নাম লিখো।",
+    loginFailed: "লগইন করা যায়নি। সংযোগ দেখে আবার চেষ্টা করো।",
+    welcomeStudent: "স্বাগতম! তুমি লগইন করেছ।",
+    profile: "আমার প্রোফাইল",
+    profilePhoto: "প্রোফাইলের ছবি",
+    changePhoto: "ছবি বদলাও",
+    photoUpdated: "প্রোফাইলের ছবি হালনাগাদ হয়েছে।",
+    photoUploadFailed: "ছবি আপলোড করা যায়নি। সংযোগ দেখে আবার চেষ্টা করো।",
+    nameUpdated: "নাম হালনাগাদ হয়েছে।",
+    saveName: "নাম সংরক্ষণ করো",
+    studentIdLabel: "বিশ্ববিদ্যালয় আইডি",
+    loginToPost: "আলোচনায় যোগ দিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করো।",
+    loginToVote: "ভোট দিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করো।",
+    manageStudents: "সেকশনের শিক্ষার্থী",
+    studentsHelp:
+      "তোমার সেকশনের বিশ্ববিদ্যালয় আইডিগুলো আপলোড করো (৪০–৪৫ জন)। প্রতি " +
+      "লাইনে একটি আইডি, অথবা “আইডি, নাম” করে বসাও, অথবা .txt/.csv ফাইল " +
+      "বেছে নাও। এরপর শিক্ষার্থীরা নিজের আইডি দিয়ে লগইন করে অ্যাপের পিন ঠিক করবে।",
+    studentsBulkLabel: "বিশ্ববিদ্যালয় আইডি (প্রতি লাইনে একটি)",
+    studentsBulkPlaceholder: "221-15-0001, শিক্ষার্থীর নাম\n221-15-0002",
+    studentsFile: "অথবা .txt / .csv ফাইল বেছে নাও",
+    studentsPreview: "জন শিক্ষার্থী আপলোডের জন্য তৈরি",
+    uploadStudents: "আইডি আপলোড করো",
+    studentsUploaded: "টি শিক্ষার্থীর আইডি আপলোড হয়েছে।",
+    studentsUploadFailed: "আইডি আপলোড করা যায়নি। সংযোগ দেখে আবার চেষ্টা করো।",
+    studentsEmpty: "এখনো কোনো শিক্ষার্থীর আইডি আপলোড হয়নি।",
+    studentsLoading: "শিক্ষার্থীদের তালিকা আসছে…",
+    pinSet: "পিন ঠিক করা আছে",
+    pinNotSet: "এখনো পিন নেই",
+    resetPin: "পিন রিসেট করো",
+    confirmResetPin: "এই শিক্ষার্থীর পিন রিসেট করবে? পরের লগইনে সে নতুন পিন ঠিক করবে।",
+    pinResetDone: "পিন রিসেট হয়েছে। পরের লগইনে শিক্ষার্থী নতুন পিন ঠিক করতে পারবে।",
+    confirmDeleteStudent: "সেকশনের তালিকা থেকে এই শিক্ষার্থীর আইডি সরিয়ে ফেলবে?",
+    pollsTitle: "পোল",
+    createPoll: "পোল তৈরি করো",
+    pollQuestion: "পোলের প্রশ্ন",
+    pollQuestionPlaceholder: "যেমন: অতিরিক্ত ক্লাস কখন হবে?",
+    pollOption: "অপশন",
+    addOption: "অপশন যোগ করো",
+    removeOption: "অপশন সরাও",
+    pollVisibility: "কে কোথায় ভোট দিল",
+    pollShowVoters: "ভোটারদের দেখাও",
+    pollHideVoters: "ভোটারদের লুকাও (শুধু সংখ্যা)",
+    pollShowVotersHelp: "সবাই দেখতে পাবে কে কোন অপশন বেছে নিয়েছে।",
+    pollHideVotersHelp: "শুধু ভোটের সংখ্যা দেখা যাবে, কে ভোট দিল তা নয়।",
+    publishPoll: "পোল প্রকাশ করো",
+    pollCreated: "পোল প্রকাশিত হয়েছে।",
+    pollCreateFailed: "পোল প্রকাশ করা যায়নি। সংযোগ দেখে আবার চেষ্টা করো।",
+    pollInvalid: "একটি প্রশ্ন ও অন্তত দুটি অপশন লিখো।",
+    pollVotesWord: "ভোট",
+    pollVoteWord: "ভোট",
+    pollClosed: "বন্ধ",
+    closePoll: "পোল বন্ধ করো",
+    confirmClosePoll: "এই পোল বন্ধ করবে? ভোট দেওয়া থেমে যাবে।",
+    confirmDeletePoll: "এই পোল ও এর ভোট মুছে ফেলবে?",
+    pollBy: "দিয়েছেন",
+    pollYourVote: "তোমার ভোট",
+    forumPollsTitle: "ফোরামের পোল",
+    noPolls: "এখনো কোনো পোল নেই।",
+    homePollsHelp: "বিশ্ববিদ্যালয় আইডি দিয়ে ভোট দাও। ভোট বদলাতেও পারবে।",
+    pollNotification: "হোম পেজে নতুন পোল",
   },
 };
 
@@ -647,12 +807,12 @@ const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 const DATA_KEY = "uu-classbondhu-data-v1"; // local cache of the shared board
 const LANG_KEY = "uu-classbondhu-lang-v1";
 const CR_SESSION_KEY = "uu-classbondhu-cr-session-v1"; // Supabase Auth session
-const STUDENT_SESSION_KEY = "uu-classbondhu-student-id"; // dormant forum
+const STUDENT_SESSION_KEY = "uu-classbondhu-student-session-v1";
 const READ_NOTICES_KEY = "uu-classbondhu-read-notices-v1";
 const LAST_SEEN_NOTIFICATION_KEY = "uu-classbondhu-last-seen-notification-v1";
 const FORUM_NAME_KEY = "uu-classbondhu-forum-name-v1";
 const FORUM_SEEN_KEY = "uu-classbondhu-forum-seen-v1";
-const FORUM_POLL_MS = 10000;
+const FORUM_POLL_MS = 3000;
 const FORUM_NAME_MAX = 40;
 const FORUM_MESSAGE_MAX = 500;
 const MAX_NOTE_IMAGE_CHARS = 750000; // ~0.75 MB guard before upload/cache
@@ -682,6 +842,20 @@ let forumLoadError = false;
 let forumNotice = null; // { kind, text } shown inside the forum sheet
 let forumPollTimer = null;
 let forumDraft = { name: "", message: "" };
+let forumScrollForce = false;
+let authOpen = false;
+let authMode = "login"; // login | setup | profile
+let authNotice = null;
+let pendingStudentRow = null;
+let studentsList = null; // CR panel list (null = not loaded)
+let studentsLoading = false;
+let studentsBulkCount = 0;
+let pollsServer = null; // null = not loaded yet
+let pollVotesServer = [];
+let studentsDirectory = {}; // student_id -> {name, photo_url}
+let pollCreateOpen = false;
+let pollCreateState = { location: "home", options: ["", ""] };
+let pollNotice = null;
 
 function uid() {
   if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -930,12 +1104,14 @@ async function syncFromServer() {
     const [board, notifications] = await Promise.all([
       fetchBoard(), fetchNotifications(),
     ]);
+    let pollsChanged = false;
+    try { pollsChanged = await fetchPolls(); } catch (err) { /* polls optional */ }
     const wasOffline = syncState === "offline";
     const previousNewest = serverNotifications && serverNotifications[0]
       ? serverNotifications[0].id : null;
     syncState = "online";
     serverNotifications = notifications;
-    let changed = wasOffline ||
+    let changed = wasOffline || pollsChanged ||
       (notifications[0] ? notifications[0].id : null) !== previousNewest;
     if (board && board.state && Object.keys(board.state).length > 0) {
       serverSeeded = true;
@@ -1273,6 +1449,7 @@ const NOTIFY_KINDS = {
   room: ["classroom", "ক্লাসের কক্ষ"],
   section: ["section", "সেকশন"],
   demo: ["demo data", "ডেমো তথ্য"],
+  poll: ["poll", "পোল"],
 };
 
 function notificationMessages(kind, action, detail) {
@@ -1898,7 +2075,7 @@ function viewHome() {
       : '<div class="empty">' + esc(t("noAlerts")) + "</div>") + "</div>";
   return '<div class="card"><h2 style="margin:0">📌 ' + esc(t("noticeBoard")) + "</h2>" +
     '<p class="meta">' + esc(t("viewOnlyNote")) + "</p></div>" +
-    heroHtml(now) + specialCardHtml() + alertsHtml + todayClassesCardHtml(now) +
+    heroHtml(now) + specialCardHtml() + homePollsHtml() + alertsHtml + todayClassesCardHtml(now) +
     '<div class="card"><h2>' + esc(t("tabs").deadlines) + "</h2>" +
     '<p class="meta">' + esc(t("deadlineNoticeNote")) + "</p>" +
     deadlineGroupHtml("assignment", "home", false) +
@@ -2272,6 +2449,14 @@ function viewPanel() {
   if (!sec) return html + '<div class="card empty">' + esc(t("noSection")) + "</div>";
 
   html += routinePdfHtml(sec);
+  html += studentsPanelHtml();
+  if (studentsList === null && !studentsLoading) refreshStudentsList();
+  html += '<div class="panel-section card"><h2>📊 ' + esc(t("pollsTitle")) +
+    '</h2><p class="meta">' + esc(t("homePollsHelp")) + "</p>" +
+    '<button type="button" class="btn" data-action="poll-create-open" ' +
+    'data-location="home">' + esc(t("createPoll")) + "</button>" +
+    (pollsServer || []).filter((p) => p.location === "home")
+      .map(pollCardHtml).join("") + "</div>";
 
   html += '<div class="panel-section card"><h2>' + esc(t("manageNotices")) + "</h2>" +
     "<p class=\"meta\">" + esc(t("noticeDateHelp")) + "</p>" +
@@ -2332,6 +2517,727 @@ function viewPanel() {
 }
 
 
+
+/* ------------------------------------------------------------------ */
+/* Students, profile photos and polls (uu-students-polls-v1)           */
+/*                                                                     */
+/* The CR uploads the section's university IDs into public.students;   */
+/* students log in with that ID + an app-only PIN they set themselves  */
+/* (SHA-256(student_id:pin), never the My UU password). This is a      */
+/* prototype-grade identity layer: RLS lets a student row be updated    */
+/* publicly so PIN/name/photo can be set without an account, so it     */
+/* proves section membership only as well as the PIN is kept secret.   */
+/* Polls: CR creates home polls, logged-in students create forum       */
+/* polls; one vote per student, changeable; the creator chooses at     */
+/* creation whether voter names are shown or only counts.              */
+/* ------------------------------------------------------------------ */
+
+function studentSession() {
+  try {
+    const raw = localStorage.getItem(STUDENT_SESSION_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return parsed && parsed.student_id ? parsed : null;
+  } catch (err) { return null; }
+}
+
+function storeStudentSession(session) {
+  if (!session) { localStorage.removeItem(STUDENT_SESSION_KEY); return; }
+  localStorage.setItem(STUDENT_SESSION_KEY, JSON.stringify(session));
+}
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest),
+    (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function pinHashFor(studentId, pin) {
+  return sha256Hex(String(studentId) + ":" + String(pin));
+}
+
+function validPin(pin) { return /^\d{4,8}$/.test(String(pin || "")); }
+
+function safePhotoUrl(url) {
+  const value = String(url || "");
+  return /^https:\/\//.test(value) || /^data:image\//.test(value) ? value : "";
+}
+
+function avatarHtml(name, photoUrl, cls) {
+  const photo = safePhotoUrl(photoUrl);
+  const initial = esc(String(name || "?").trim().charAt(0).toUpperCase() || "?");
+  if (photo) {
+    return '<img class="avatar ' + (cls || "") + '" src="' + esc(photo) +
+      '" alt="" loading="lazy">';
+  }
+  return '<span class="avatar avatar-initial ' + (cls || "") +
+    '" aria-hidden="true">' + initial + "</span>";
+}
+
+async function fetchStudent(studentId) {
+  const response = await sbFetch(
+    "/rest/v1/students?student_id=eq." + encodeURIComponent(studentId) +
+    "&select=student_id,name,pin_hash,photo_url&limit=1");
+  if (!response.ok) throw new Error("student fetch " + response.status);
+  const rows = await response.json();
+  return rows && rows[0] ? rows[0] : null;
+}
+
+async function updateStudentRow(studentId, patch) {
+  const response = await sbFetch(
+    "/rest/v1/students?student_id=eq." + encodeURIComponent(studentId), {
+      method: "PATCH",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify(patch),
+    });
+  if (!response.ok) throw new Error("student update " + response.status);
+  const rows = await response.json();
+  return rows && rows[0] ? rows[0] : null;
+}
+
+/* Core student login. setup = { name, pin, confirm } on first login.
+   Returns { status } where status is one of: ok, setup-complete,
+   setup-needed (row attached), not-found, wrong-pin, invalid-pin,
+   pin-mismatch, name-required. Throws on network/server failure. */
+async function studentLogin(studentId, pin, setup) {
+  const id = String(studentId || "").trim();
+  if (!id) return { status: "not-found" };
+  const row = await fetchStudent(id);
+  if (!row) return { status: "not-found" };
+  if (!row.pin_hash) {
+    if (!setup) return { status: "setup-needed", row };
+    const name = String(setup.name || "").trim();
+    if (!name) return { status: "name-required", row };
+    if (!validPin(setup.pin)) return { status: "invalid-pin", row };
+    if (setup.pin !== setup.confirm) return { status: "pin-mismatch", row };
+    const updated = await updateStudentRow(id, {
+      name, pin_hash: await pinHashFor(id, setup.pin),
+    });
+    const session = {
+      student_id: id,
+      name: (updated && updated.name) || name,
+      photo_url: (updated && updated.photo_url) || row.photo_url || "",
+    };
+    storeStudentSession(session);
+    return { status: "setup-complete", session };
+  }
+  if (!validPin(pin)) return { status: "invalid-pin", row };
+  if ((await pinHashFor(id, pin)) !== row.pin_hash) {
+    return { status: "wrong-pin", row };
+  }
+  const session = {
+    student_id: id, name: row.name || id, photo_url: row.photo_url || "",
+  };
+  storeStudentSession(session);
+  return { status: "ok", session };
+}
+
+function studentLogout() {
+  storeStudentSession(null);
+}
+
+/* Square-crop + compress a profile photo to ~256px JPEG data URL. */
+function processProfileImage(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type || "")) { reject(new Error("invalid")); return; }
+    if (file.size > 12 * 1024 * 1024) { reject(new Error("too-large")); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement("canvas");
+      canvas.width = 256; canvas.height = 256;
+      canvas.getContext("2d").drawImage(img,
+        (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2,
+        side, side, 0, 0, 256, 256);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("invalid")); };
+    img.src = url;
+  });
+}
+
+/* Upload to profile-photos/<student_id>.jpg (public insert/update by
+   RLS), then save the public URL on the student row + session. */
+async function uploadProfilePhoto(dataUrl) {
+  const session = studentSession();
+  if (!session) throw new Error("not-logged-in");
+  const blob = await (await fetch(dataUrl)).blob();
+  const path = encodeURIComponent(session.student_id) + ".jpg";
+  const response = await fetch(
+    SUPABASE_URL + "/storage/v1/object/" + SUPABASE_PHOTOS_BUCKET + "/" + path, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY,
+        Authorization: "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+        "Content-Type": "image/jpeg",
+        "x-upsert": "true",
+      },
+      body: blob,
+    });
+  if (!response.ok) throw new Error("photo upload " + response.status);
+  const photoUrl = SUPABASE_URL + "/storage/v1/object/public/" +
+    SUPABASE_PHOTOS_BUCKET + "/" + path + "?v=" + Date.now();
+  await updateStudentRow(session.student_id, { photo_url: photoUrl });
+  session.photo_url = photoUrl;
+  storeStudentSession(session);
+  return photoUrl;
+}
+
+/* Parse CR-pasted IDs: one per line, "ID, Name" / tab / semicolon
+   separated, optional header line. Returns deduped [{student_id,name}]. */
+function parseStudentList(text) {
+  const seen = new Set();
+  const rows = [];
+  String(text || "").split(/\r?\n/).forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    const parts = trimmed.split(/[,;\t]/).map((p) => p.trim());
+    const id = parts[0].replace(/\s+/g, "");
+    if (!id) return;
+    if (/^(id|student.?id|university.?id)$/i.test(id)) return; // header
+    if (seen.has(id)) return;
+    seen.add(id);
+    rows.push({ student_id: id, name: parts.slice(1).join(" ").trim() || null });
+  });
+  return rows;
+}
+
+async function crUploadStudents(rows) {
+  if (!isUnlocked()) throw new Error("not-cr");
+  if (!(await ensureFreshCrToken())) throw new Error("session-expired");
+  const response = await sbFetch("/rest/v1/students", {
+    method: "POST",
+    authenticated: true,
+    headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+    body: JSON.stringify(rows),
+  });
+  if (!response.ok) throw new Error("students upload " + response.status);
+  const inserted = await response.json();
+  return Array.isArray(inserted) ? inserted.length : rows.length;
+}
+
+async function fetchStudentsList() {
+  const response = await sbFetch(
+    "/rest/v1/students?select=student_id,name,pin_hash,photo_url" +
+    "&order=student_id.asc&limit=500",
+    { authenticated: isUnlocked() });
+  if (!response.ok) throw new Error("students fetch " + response.status);
+  return response.json();
+}
+
+async function refreshStudentsList() {
+  if (studentsLoading) return;
+  studentsLoading = true;
+  try {
+    studentsList = await fetchStudentsList();
+  } catch (err) {
+    studentsList = studentsList || [];
+  } finally {
+    studentsLoading = false;
+  }
+  if (view === "panel" && isUnlocked()) render();
+}
+
+async function crDeleteStudent(studentId) {
+  if (!isUnlocked()) return false;
+  if (!(await ensureFreshCrToken())) return false;
+  const response = await sbFetch(
+    "/rest/v1/students?student_id=eq." + encodeURIComponent(studentId),
+    { method: "DELETE", authenticated: true });
+  return response.ok;
+}
+
+async function crResetStudentPin(studentId) {
+  if (!isUnlocked()) return false;
+  if (!(await ensureFreshCrToken())) return false;
+  const response = await sbFetch(
+    "/rest/v1/students?student_id=eq." + encodeURIComponent(studentId), {
+      method: "PATCH",
+      authenticated: true,
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ pin_hash: null }),
+    });
+  return response.ok;
+}
+
+function studentsPanelHtml() {
+  let listHtml;
+  if (studentsList === null) {
+    listHtml = '<div class="empty">' + esc(t("studentsLoading")) + "</div>";
+  } else if (!studentsList.length) {
+    listHtml = '<div class="empty">' + esc(t("studentsEmpty")) + "</div>";
+  } else {
+    listHtml = '<ul class="list student-list">' + studentsList.map((st) =>
+      '<li class="list-item"><div class="student-row">' +
+      avatarHtml(st.name || st.student_id, st.photo_url, "avatar-sm") +
+      '<div class="grow"><div class="title">' +
+      esc(st.name || st.student_id) + "</div>" +
+      '<div class="meta">' + esc(num(st.student_id)) + " · " +
+      esc(st.pin_hash ? t("pinSet") : t("pinNotSet")) + "</div></div></div>" +
+      '<div class="row-actions">' +
+      (st.pin_hash
+        ? '<button type="button" class="btn btn-secondary btn-small" ' +
+          'data-action="student-reset-pin" data-id="' + esc(st.student_id) + '">' +
+          esc(t("resetPin")) + "</button>"
+        : "") +
+      '<button type="button" class="btn btn-danger btn-small" ' +
+      'data-action="student-delete" data-id="' + esc(st.student_id) + '">' +
+      esc(t("delete")) + "</button></div></li>").join("") + "</ul>";
+  }
+  return '<div class="panel-section card"><h2>🎓 ' + esc(t("manageStudents")) +
+    (studentsList ? " (" + esc(num(studentsList.length)) + ")" : "") + "</h2>" +
+    '<p class="meta">' + esc(t("studentsHelp")) + "</p>" +
+    '<form id="studentsUploadForm">' +
+    '<div class="field"><label for="studentsBulk">' +
+    esc(t("studentsBulkLabel")) + "</label>" +
+    '<textarea id="studentsBulk" name="bulk" rows="5" placeholder="' +
+    esc(t("studentsBulkPlaceholder")) + '"></textarea></div>' +
+    '<div class="field"><label for="studentsFile">' + esc(t("studentsFile")) +
+    '</label><input id="studentsFile" type="file" accept=".txt,.csv,text/plain,text/csv"></div>' +
+    '<p class="meta" id="studentsPreview">' +
+    (studentsBulkCount
+      ? esc(num(studentsBulkCount)) + " " + esc(t("studentsPreview")) : "") +
+    "</p>" +
+    '<button type="submit" class="btn">' + esc(t("uploadStudents")) +
+    "</button></form>" + listHtml + "</div>";
+}
+
+/* ---------------- Polls ---------------- */
+
+async function fetchPolls() {
+  const [pollsRes, votesRes, dirRes] = await Promise.all([
+    sbFetch("/rest/v1/polls?select=id,location,question,options,show_voters," +
+      "created_by,active,created_at&order=created_at.desc&limit=50"),
+    sbFetch("/rest/v1/poll_votes?select=poll_id,student_id,option_index,created_at" +
+      "&limit=5000"),
+    sbFetch("/rest/v1/students?select=student_id,name,photo_url&limit=500"),
+  ]);
+  if (!pollsRes.ok) throw new Error("polls fetch " + pollsRes.status);
+  if (!votesRes.ok) throw new Error("votes fetch " + votesRes.status);
+  const polls = await pollsRes.json();
+  const votes = await votesRes.json();
+  if (dirRes.ok) {
+    const dir = await dirRes.json();
+    studentsDirectory = {};
+    (dir || []).forEach((st) => { studentsDirectory[st.student_id] = st; });
+  }
+  const signature = JSON.stringify([polls, votes]);
+  const changed = signature !== fetchPolls._signature;
+  fetchPolls._signature = signature;
+  pollsServer = polls || [];
+  pollVotesServer = votes || [];
+  return changed;
+}
+
+function pollVotesFor(pollId) {
+  return pollVotesServer.filter((v) => v.poll_id === pollId);
+}
+
+function pollResults(poll) {
+  const options = Array.isArray(poll.options) ? poll.options : [];
+  const votes = pollVotesFor(poll.id);
+  const counts = options.map((_, i) =>
+    votes.filter((v) => v.option_index === i).length);
+  const total = votes.length;
+  const percents = counts.map((c) => (total ? Math.round((c / total) * 100) : 0));
+  return { options, votes, counts, total, percents };
+}
+
+function pollCardHtml(poll) {
+  const session = studentSession();
+  const { options, votes, counts, total, percents } = pollResults(poll);
+  const myVote = session
+    ? votes.find((v) => v.student_id === session.student_id) : null;
+  const creator = poll.created_by && studentsDirectory[poll.created_by];
+  const creatorLabel = poll.location === "home"
+    ? t("crBadge")
+    : ((creator && creator.name) || poll.created_by || "");
+  const optionsHtml = options.map((option, i) => {
+    const mine = myVote && myVote.option_index === i;
+    const voters = poll.show_voters
+      ? votes.filter((v) => v.option_index === i)
+      : [];
+    const votersHtml = poll.show_voters && voters.length
+      ? '<div class="poll-voters">' + voters.map((v) => {
+          const st = studentsDirectory[v.student_id] || {};
+          return '<span class="poll-voter">' +
+            avatarHtml(st.name || v.student_id, st.photo_url, "avatar-xs") +
+            esc(st.name || v.student_id) + "</span>";
+        }).join("") + "</div>"
+      : "";
+    return '<button type="button" class="poll-option' + (mine ? " mine" : "") +
+      '" data-action="poll-vote" data-poll="' + esc(poll.id) +
+      '" data-index="' + i + '"' + (poll.active ? "" : " disabled") + ">" +
+      '<span class="poll-option-fill" style="width:' + percents[i] + '%"></span>' +
+      '<span class="poll-option-label">' + esc(option) +
+      (mine ? ' <span class="badge badge-type">' + esc(t("pollYourVote")) +
+        "</span>" : "") + "</span>" +
+      '<span class="poll-option-count">' + esc(num(counts[i])) + " · " +
+      esc(num(percents[i])) + "%</span></button>" + votersHtml;
+  }).join("");
+  const crActions = isUnlocked()
+    ? '<div class="row-actions poll-cr-actions">' +
+      (poll.active
+        ? '<button type="button" class="btn btn-secondary btn-small" ' +
+          'data-action="poll-close" data-id="' + esc(poll.id) + '">' +
+          esc(t("closePoll")) + "</button>"
+        : "") +
+      '<button type="button" class="btn btn-danger btn-small" ' +
+      'data-action="poll-delete" data-id="' + esc(poll.id) + '">' +
+      esc(t("delete")) + "</button></div>"
+    : "";
+  return '<article class="poll-card" data-poll-card="' + esc(poll.id) + '">' +
+    '<div class="poll-head"><span class="poll-icon" aria-hidden="true">📊</span>' +
+    '<div class="grow"><div class="poll-question">' + esc(poll.question) +
+    "</div>" +
+    '<div class="meta">' + esc(t("pollBy")) + " " + esc(creatorLabel) + " · " +
+    esc(fmtDateTime(poll.created_at)) +
+    (poll.active ? "" : ' · <span class="badge badge-done">' +
+      esc(t("pollClosed")) + "</span>") +
+    "</div></div></div>" +
+    '<div class="poll-options">' + optionsHtml + "</div>" +
+    '<div class="meta poll-total">' + esc(num(total)) + " " +
+    esc(total === 1 ? t("pollVoteWord") : t("pollVotesWord")) +
+    (session ? "" : " · " + esc(t("loginToVote"))) + "</div>" +
+    crActions + "</article>";
+}
+
+function homePollsHtml() {
+  const polls = (pollsServer || []).filter((p) => p.location === "home");
+  if (!polls.length && !isUnlocked()) return "";
+  return '<div class="card polls-card"><div class="toolbar" style="margin:0">' +
+    "<h2 style=\"margin:0\">📊 " + esc(t("pollsTitle")) + "</h2>" +
+    '<span class="spacer"></span>' +
+    (isUnlocked()
+      ? '<button type="button" class="btn btn-secondary btn-small" ' +
+        'data-action="poll-create-open" data-location="home">' +
+        esc(t("createPoll")) + "</button>"
+      : "") +
+    "</div>" +
+    '<p class="meta">' + esc(t("homePollsHelp")) + "</p>" +
+    (polls.length
+      ? polls.map(pollCardHtml).join("")
+      : '<div class="empty">' + esc(t("noPolls")) + "</div>") +
+    "</div>";
+}
+
+function forumPollsHtml() {
+  const polls = (pollsServer || []).filter((p) => p.location === "forum");
+  if (!polls.length) return "";
+  return '<div class="forum-polls"><h3>📊 ' + esc(t("forumPollsTitle")) +
+    "</h3>" + polls.map(pollCardHtml).join("") + "</div>";
+}
+
+async function createPoll(location, question, options, showVoters) {
+  const cleanOptions = (options || []).map((o) => String(o || "").trim())
+    .filter(Boolean).slice(0, 6);
+  const cleanQuestion = String(question || "").trim();
+  if (!cleanQuestion || cleanOptions.length < 2) {
+    return { status: "invalid" };
+  }
+  const session = studentSession();
+  const authenticated = location === "home";
+  if (authenticated) {
+    if (!isUnlocked()) return { status: "not-cr" };
+    if (!(await ensureFreshCrToken())) return { status: "session-expired" };
+  } else if (!session) {
+    return { status: "login-required" };
+  }
+  const payload = {
+    location,
+    question: cleanQuestion,
+    options: cleanOptions,
+    show_voters: !!showVoters,
+    created_by: authenticated ? "cr" : session.student_id,
+    active: true,
+  };
+  const response = await sbFetch("/rest/v1/polls", {
+    method: "POST",
+    authenticated,
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error("poll create " + response.status);
+  const inserted = await response.json();
+  const poll = Array.isArray(inserted) ? inserted[0] : inserted;
+  if (poll) {
+    pollsServer = [poll].concat(pollsServer || []);
+    fetchPolls._signature = null;
+  }
+  if (location === "home") {
+    // Notify everyone, like other CR changes. Best-effort: the poll
+    // itself is already published.
+    try {
+      const messages = {
+        en: t("pollNotification") + ": " + cleanQuestion,
+        bn: "হোম পেজে নতুন পোল: " + cleanQuestion,
+      };
+      const notifyRes = await sbFetch("/rest/v1/notifications", {
+        method: "POST",
+        authenticated: true,
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({
+          kind: "poll", message_en: messages.en, message_bn: messages.bn,
+        }),
+      });
+      if (notifyRes.ok) {
+        const rows = await notifyRes.json();
+        if (Array.isArray(rows) && rows[0]) {
+          serverNotifications = [rows[0]].concat(serverNotifications || []);
+        }
+      }
+    } catch (err) { /* poll still published */ }
+  }
+  return { status: "ok", poll, payload };
+}
+
+async function votePoll(pollId, optionIndex) {
+  const session = studentSession();
+  if (!session) return { status: "login-required" };
+  const vote = {
+    poll_id: pollId,
+    student_id: session.student_id,
+    option_index: Number(optionIndex),
+  };
+  // Optimistic local update so the bar moves instantly.
+  pollVotesServer = pollVotesServer
+    .filter((v) => !(v.poll_id === pollId &&
+      v.student_id === session.student_id))
+    .concat([Object.assign({}, vote, { created_at: new Date().toISOString() })]);
+  fetchPolls._signature = null;
+  const response = await sbFetch("/rest/v1/poll_votes", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(vote),
+  });
+  if (!response.ok) throw new Error("vote " + response.status);
+  return { status: "ok", vote };
+}
+
+async function crClosePoll(pollId) {
+  if (!isUnlocked()) return false;
+  if (!(await ensureFreshCrToken())) return false;
+  const response = await sbFetch(
+    "/rest/v1/polls?id=eq." + encodeURIComponent(pollId), {
+      method: "PATCH",
+      authenticated: true,
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ active: false }),
+    });
+  if (response.ok) {
+    const poll = (pollsServer || []).find((p) => p.id === pollId);
+    if (poll) poll.active = false;
+    fetchPolls._signature = null;
+  }
+  return response.ok;
+}
+
+async function crDeletePoll(pollId) {
+  if (!isUnlocked()) return false;
+  if (!(await ensureFreshCrToken())) return false;
+  const response = await sbFetch(
+    "/rest/v1/polls?id=eq." + encodeURIComponent(pollId),
+    { method: "DELETE", authenticated: true });
+  if (response.ok) {
+    pollsServer = (pollsServer || []).filter((p) => p.id !== pollId);
+    pollVotesServer = pollVotesServer.filter((v) => v.poll_id !== pollId);
+    fetchPolls._signature = null;
+  }
+  return response.ok;
+}
+
+function renderPollCreate() {
+  const overlay = document.getElementById("pollOverlay");
+  const sheet = document.getElementById("pollSheet");
+  if (!overlay || !sheet) return;
+  overlay.hidden = !pollCreateOpen;
+  if (!pollCreateOpen) return;
+  const optionsHtml = pollCreateState.options.map((option, i) =>
+    '<div class="poll-option-row"><div class="field grow">' +
+    '<label for="pollOption' + i + '">' + esc(t("pollOption")) + " " +
+    esc(num(i + 1)) + "</label>" +
+    '<input id="pollOption' + i + '" name="option" maxlength="120" value="' +
+    esc(option) + '"></div>' +
+    (pollCreateState.options.length > 2
+      ? '<button type="button" class="icon-btn" data-action="poll-option-remove" ' +
+        'data-index="' + i + '" aria-label="' + esc(t("removeOption")) +
+        '">✕</button>'
+      : "") +
+    "</div>").join("");
+  sheet.innerHTML =
+    '<div class="sheet-head"><h2>📊 ' + esc(t("createPoll")) + "</h2>" +
+    '<button type="button" class="icon-btn" data-action="poll-create-close" ' +
+    'aria-label="' + esc(t("close")) + '">✕</button></div>' +
+    (pollNotice
+      ? '<div class="notice notice-' + esc(pollNotice.kind) + '" role="status">' +
+        esc(pollNotice.text) + "</div>"
+      : "") +
+    '<form id="pollCreateForm">' +
+    '<div class="field"><label for="pollQuestion">' + esc(t("pollQuestion")) +
+    '</label><input id="pollQuestion" name="question" required maxlength="200" ' +
+    'placeholder="' + esc(t("pollQuestionPlaceholder")) + '" value="' +
+    esc(pollCreateState.question || "") + '"></div>' +
+    optionsHtml +
+    (pollCreateState.options.length < 6
+      ? '<button type="button" class="btn btn-secondary btn-small" ' +
+        'data-action="poll-option-add">' + esc(t("addOption")) + "</button>"
+      : "") +
+    '<fieldset class="poll-visibility"><legend>' + esc(t("pollVisibility")) +
+    "</legend>" +
+    '<label class="radio-row"><input type="radio" name="showVoters" value="show"' +
+    (pollCreateState.showVoters ? " checked" : "") + "> <span><strong>" +
+    esc(t("pollShowVoters")) + "</strong><br><span class=\"meta\">" +
+    esc(t("pollShowVotersHelp")) + "</span></span></label>" +
+    '<label class="radio-row"><input type="radio" name="showVoters" value="hide"' +
+    (pollCreateState.showVoters ? "" : " checked") + "> <span><strong>" +
+    esc(t("pollHideVoters")) + "</strong><br><span class=\"meta\">" +
+    esc(t("pollHideVotersHelp")) + "</span></span></label></fieldset>" +
+    '<button type="submit" class="btn">' + esc(t("publishPoll")) +
+    "</button></form>";
+}
+
+function syncPollCreateFromDom() {
+  const question = document.getElementById("pollQuestion");
+  if (question) pollCreateState.question = question.value;
+  const inputs = document.querySelectorAll('#pollCreateForm input[name="option"]');
+  if (inputs.length) {
+    pollCreateState.options = Array.from(inputs, (input) => input.value);
+  }
+  const chosen = document.querySelector(
+    '#pollCreateForm input[name="showVoters"]:checked');
+  if (chosen) pollCreateState.showVoters = chosen.value === "show";
+}
+
+function openPollCreate(location) {
+  pollCreateState = { location, question: "", options: ["", ""], showVoters: false };
+  pollNotice = null;
+  pollCreateOpen = true;
+  renderPollCreate();
+  const q = document.getElementById("pollQuestion");
+  if (q) q.focus();
+}
+
+function closePollCreate() {
+  pollCreateOpen = false;
+  renderPollCreate();
+}
+
+/* ---------------- Student auth / profile sheet ---------------- */
+
+function renderProfileButton() {
+  const btn = document.getElementById("profileButton");
+  if (!btn) return;
+  const session = studentSession();
+  btn.innerHTML = session
+    ? avatarHtml(session.name || session.student_id, session.photo_url, "avatar-btn")
+    : '<span class="profile-btn-icon" aria-hidden="true">👤</span>';
+  btn.setAttribute("aria-label", session ? t("profile") : t("studentLoginTitle"));
+  btn.title = session
+    ? (session.name || session.student_id)
+    : t("studentLoginTitle");
+}
+
+function renderAuth() {
+  const overlay = document.getElementById("authOverlay");
+  const sheet = document.getElementById("authSheet");
+  if (!overlay || !sheet) return;
+  overlay.hidden = !authOpen;
+  renderProfileButton();
+  if (!authOpen) return;
+  const session = studentSession();
+  const noticeHtml = authNotice
+    ? '<div class="notice notice-' + esc(authNotice.kind) + '" role="status">' +
+      esc(authNotice.text) + "</div>"
+    : "";
+  const head = (title) =>
+    '<div class="sheet-head"><h2>' + esc(title) + "</h2>" +
+    '<button type="button" class="icon-btn" data-action="auth-close" ' +
+    'aria-label="' + esc(t("close")) + '">✕</button></div>';
+
+  if (authMode === "profile" && session) {
+    sheet.innerHTML = head(t("profile")) + noticeHtml +
+      '<div class="profile-head">' +
+      avatarHtml(session.name || session.student_id, session.photo_url, "avatar-lg") +
+      '<div><div class="profile-name">' + esc(session.name || "") + "</div>" +
+      '<div class="meta">' + esc(t("studentIdLabel")) + ": " +
+      esc(num(session.student_id)) + "</div></div></div>" +
+      '<form id="profilePhotoForm"><div class="field"><label for="profilePhoto">' +
+      esc(t("profilePhoto")) + '</label>' +
+      '<input id="profilePhoto" name="photo" type="file" accept="image/*"></div>' +
+      '<button type="submit" class="btn btn-secondary">' +
+      esc(t("changePhoto")) + "</button></form>" +
+      '<form id="profileNameForm" style="margin-top:1rem">' +
+      '<div class="field"><label for="profileName">' + esc(t("yourName")) +
+      '</label><input id="profileName" name="name" required maxlength="60" value="' +
+      esc(session.name || "") + '"></div>' +
+      '<button type="submit" class="btn btn-secondary">' + esc(t("saveName")) +
+      "</button></form>" +
+      '<button type="button" class="btn btn-danger" data-action="student-logout" ' +
+      'style="margin-top:1rem">' + esc(t("logout")) + "</button>";
+    return;
+  }
+
+  if (authMode === "setup" && pendingStudentRow) {
+    sheet.innerHTML = head(t("studentPinSetupTitle")) + noticeHtml +
+      "<p>" + esc(t("studentPinSetupHelp")) + "</p>" +
+      '<p class="meta">' + esc(t("studentIdLabel")) + ": <code>" +
+      esc(pendingStudentRow.student_id) + "</code></p>" +
+      '<form id="studentSetupForm">' +
+      '<div class="field"><label for="setupName">' + esc(t("yourName")) +
+      '</label><input id="setupName" name="name" required maxlength="60" ' +
+      'autocomplete="name" value="' + esc(pendingStudentRow.name || "") + '"></div>' +
+      '<div class="field"><label for="setupPin">' + esc(t("studentPin")) +
+      '</label><input id="setupPin" name="pin" type="password" required ' +
+      'inputmode="numeric" autocomplete="new-password" maxlength="8"></div>' +
+      '<div class="field"><label for="setupConfirm">' + esc(t("confirmPin")) +
+      '</label><input id="setupConfirm" name="confirm" type="password" required ' +
+      'inputmode="numeric" autocomplete="new-password" maxlength="8"></div>' +
+      '<button type="submit" class="btn">' + esc(t("setPinAndLogin")) +
+      "</button></form>";
+    return;
+  }
+
+  sheet.innerHTML = head(t("studentLoginTitle")) + noticeHtml +
+    "<p>" + esc(t("studentLoginHelp")) + "</p>" +
+    '<form id="studentLoginForm">' +
+    '<div class="field"><label for="studentIdInput">' + esc(t("studentIdLabel")) +
+    '</label><input id="studentIdInput" name="studentId" required ' +
+    'autocomplete="username" placeholder="221-15-0001"></div>' +
+    '<div class="field"><label for="studentPinInput">' + esc(t("studentPin")) +
+    '</label><input id="studentPinInput" name="pin" type="password" ' +
+    'inputmode="numeric" autocomplete="current-password" maxlength="8"></div>' +
+    '<button type="submit" class="btn">' + esc(t("studentLoginButton")) +
+    "</button></form>";
+}
+
+function openAuth() {
+  authOpen = true;
+  authNotice = null;
+  authMode = studentSession() ? "profile" : "login";
+  setMenuOpen(false);
+  renderAuth();
+}
+
+function closeAuth() {
+  authOpen = false;
+  pendingStudentRow = null;
+  renderAuth();
+}
+
+function authErrorFor(status) {
+  const map = {
+    "not-found": t("idNotInList"),
+    "wrong-pin": t("wrongPin"),
+    "invalid-pin": t("pinInvalid"),
+    "pin-mismatch": t("pinMismatch"),
+    "name-required": t("nameRequired"),
+  };
+  return map[status] || t("loginFailed");
+}
+
+
 /* ------------------------------------------------------------------ */
 /* 3-dot menu, about dialog, discussion forum                          */
 /*                                                                     */
@@ -2353,6 +3259,9 @@ function menuHtml() {
     String(lang === "en") + '">English</button>' +
     '<button type="button" data-action="menu-lang" data-lang="bn" aria-pressed="' +
     String(lang === "bn") + '">বাংলা</button></div></div>' +
+    item("menu-student", "🎓", studentSession()
+      ? t("profile") + " · " + (studentSession().name || studentSession().student_id)
+      : t("studentLoginTitle")) +
     item("menu-panel", "🔐", t("panel") + (isUnlocked() ? " 🔓" : "")) +
     item("menu-notifications", "🔔", t("notificationsTitle") +
       (unread ? " (" + num(unread) + ")" : "")) +
@@ -2396,9 +3305,15 @@ function forumSavedName() {
 }
 
 async function fetchForumMessages() {
-  const response = await sbFetch(
-    "/rest/v1/forum_messages?select=id,name,message,created_at" +
+  let response = await sbFetch(
+    "/rest/v1/forum_messages?select=id,name,message,student_id,photo_url,created_at" +
     "&order=created_at.desc&limit=200");
+  if (!response.ok) {
+    // Older schema without student_id/photo_url columns.
+    response = await sbFetch(
+      "/rest/v1/forum_messages?select=id,name,message,created_at" +
+      "&order=created_at.desc&limit=200");
+  }
   if (!response.ok) throw new Error("forum fetch " + response.status);
   const rows = await response.json();
   return (rows || []).slice().reverse(); // oldest first, chat order
@@ -2429,21 +3344,58 @@ async function checkForumUnread() {
   } catch (err) { /* offline: no dot */ }
 }
 
-function forumBubbleHtml(msg) {
-  const mine = forumSavedName() && msg.name === forumSavedName();
-  const initial = esc(String(msg.name || "?").trim().charAt(0).toUpperCase() || "?");
-  return '<li class="chat-row' + (mine ? " mine" : "") + '">' +
-    (mine ? "" : '<span class="chat-avatar" aria-hidden="true">' + initial + "</span>") +
+function forumBubbleHtml(msg, grouped) {
+  const session = studentSession();
+  const mine = !!(session && msg.student_id &&
+    msg.student_id === session.student_id);
+  const directoryEntry = msg.student_id ? studentsDirectory[msg.student_id] : null;
+  const displayName = msg.name ||
+    (directoryEntry && directoryEntry.name) || msg.student_id || "?";
+  const photo = msg.photo_url ||
+    (directoryEntry && directoryEntry.photo_url) || "";
+  return '<li class="chat-row' + (mine ? " mine" : "") +
+    (grouped ? " grouped" : "") + (msg.pending ? " pending" : "") + '">' +
+    (mine ? "" : (grouped
+      ? '<span class="chat-avatar-spacer" aria-hidden="true"></span>'
+      : avatarHtml(displayName, photo, "chat-avatar-img"))) +
     '<div class="chat-bubble-wrap">' +
-    (mine ? "" : '<div class="chat-name">' + esc(msg.name) + "</div>") +
+    (mine || grouped ? "" :
+      '<div class="chat-name">' + esc(displayName) + "</div>") +
     '<div class="chat-bubble">' + esc(msg.message) + "</div>" +
-    '<div class="chat-meta">' + esc(fmtDateTime(msg.created_at)) +
-    (isUnlocked()
+    '<div class="chat-meta">' +
+    (msg.pending ? "🕐 " : "") + esc(fmtDateTime(msg.created_at)) +
+    (isUnlocked() && !msg.pending
       ? ' <button type="button" class="chat-delete" data-action="forum-delete-msg" ' +
         'data-id="' + esc(msg.id) + '" aria-label="' + esc(t("forumDeleteMessage")) +
         '" title="' + esc(t("forumDeleteMessage")) + '">🗑</button>'
       : "") +
     "</div></div></li>";
+}
+
+function forumListHtml() {
+  if (forumMessagesServer === null && !forumLoadError) {
+    return '<div class="empty">' + esc(t("forumLoading")) + "</div>";
+  }
+  if (forumLoadError && !forumMessagesServer) {
+    return '<div class="notice notice-error" role="status">' + esc(t("forumError")) +
+      ' <button type="button" class="btn btn-secondary btn-small" ' +
+      'data-action="forum-retry">' + esc(t("retryConnection")) + "</button></div>";
+  }
+  if (!forumMessagesServer.length) {
+    return '<div class="empty">' + esc(t("forumEmpty")) + "</div>";
+  }
+  let previous = null;
+  const rows = forumMessagesServer.map((msg) => {
+    const sameSender = previous &&
+      ((msg.student_id && previous.student_id === msg.student_id) ||
+        (!msg.student_id && previous.name === msg.name));
+    const closeInTime = previous &&
+      Math.abs(new Date(msg.created_at) - new Date(previous.created_at)) < 5 * 60000;
+    const grouped = !!(sameSender && closeInTime);
+    previous = msg;
+    return forumBubbleHtml(msg, grouped);
+  }).join("");
+  return '<ul class="chat-list">' + rows + "</ul>";
 }
 
 function renderForum() {
@@ -2452,27 +3404,40 @@ function renderForum() {
   if (!overlay || !sheet) return;
   overlay.hidden = !forumOpen;
   if (!forumOpen) return;
-  // Preserve an in-progress draft + focus across poll re-renders.
-  const nameInput = document.getElementById("forumName");
+  const session = studentSession();
+  // Preserve draft, focus and scroll position across poll re-renders;
+  // only auto-scroll when already near the bottom (Messenger-style).
   const msgInput = document.getElementById("forumMessage");
-  if (nameInput) forumDraft.name = nameInput.value;
   if (msgInput) forumDraft.message = msgInput.value;
   const activeId = document.activeElement && document.activeElement.id;
-  const selStart = msgInput && activeId === "forumMessage" ? msgInput.selectionStart : null;
+  const selStart = msgInput && activeId === "forumMessage"
+    ? msgInput.selectionStart : null;
+  const oldScroll = document.getElementById("forumScroll");
+  const nearBottom = !oldScroll ||
+    oldScroll.scrollHeight - oldScroll.scrollTop - oldScroll.clientHeight < 120;
+  const oldScrollTop = oldScroll ? oldScroll.scrollTop : 0;
 
-  let listHtml;
-  if (forumMessagesServer === null && !forumLoadError) {
-    listHtml = '<div class="empty">' + esc(t("forumLoading")) + "</div>";
-  } else if (forumLoadError && !forumMessagesServer) {
-    listHtml = '<div class="notice notice-error" role="status">' + esc(t("forumError")) +
-      ' <button type="button" class="btn btn-secondary btn-small" ' +
-      'data-action="forum-retry">' + esc(t("retryConnection")) + "</button></div>";
-  } else if (!forumMessagesServer.length) {
-    listHtml = '<div class="empty">' + esc(t("forumEmpty")) + "</div>";
-  } else {
-    listHtml = '<ul class="chat-list">' +
-      forumMessagesServer.map(forumBubbleHtml).join("") + "</ul>";
-  }
+  const composerHtml = session
+    ? '<form id="forumForm" class="forum-form">' +
+      '<div class="forum-identity">' +
+      avatarHtml(session.name || session.student_id, session.photo_url, "avatar-sm") +
+      '<span class="forum-identity-name">' +
+      esc(session.name || session.student_id) + "</span>" +
+      '<button type="button" class="btn btn-secondary btn-small" ' +
+      'data-action="poll-create-open" data-location="forum">📊 ' +
+      esc(t("createPoll")) + "</button></div>" +
+      '<div class="forum-send-row"><div class="field grow">' +
+      '<label class="sr-only" for="forumMessage">' + esc(t("forumMessage")) +
+      "</label>" +
+      '<textarea id="forumMessage" name="message" required rows="1" maxlength="' +
+      FORUM_MESSAGE_MAX + '" placeholder="' + esc(t("forumMessagePlaceholder")) +
+      '">' + esc(forumDraft.message) + "</textarea></div>" +
+      '<button type="submit" class="btn forum-send-btn" aria-label="' +
+      esc(t("forumSend")) + '">➤</button></div></form>'
+    : '<div class="forum-login-prompt"><p class="meta">' +
+      esc(t("loginToPost")) + "</p>" +
+      '<button type="button" class="btn" data-action="menu-student">🎓 ' +
+      esc(t("studentLoginTitle")) + "</button></div>";
 
   sheet.innerHTML =
     '<div class="sheet-head"><div><h2>💬 ' + esc(t("discussionForum")) + "</h2>" +
@@ -2483,23 +3448,20 @@ function renderForum() {
       ? '<div class="notice notice-' + esc(forumNotice.kind) + '" role="status">' +
         esc(forumNotice.text) + "</div>"
       : "") +
-    '<div class="chat-scroll" id="forumScroll">' + listHtml + "</div>" +
-    '<form id="forumForm" class="forum-form">' +
-    '<div class="field"><label for="forumName">' + esc(t("forumName")) + "</label>" +
-    '<input id="forumName" name="name" required maxlength="' + FORUM_NAME_MAX +
-    '" autocomplete="name" placeholder="' + esc(t("forumNamePlaceholder")) +
-    '" value="' + esc(forumDraft.name || forumSavedName()) + '"></div>' +
-    '<div class="forum-send-row"><div class="field grow"><label class="sr-only" ' +
-    'for="forumMessage">' + esc(t("forumMessage")) + "</label>" +
-    '<textarea id="forumMessage" name="message" required rows="1" maxlength="' +
-    FORUM_MESSAGE_MAX + '" placeholder="' + esc(t("forumMessagePlaceholder")) +
-    '">' + esc(forumDraft.message) + "</textarea></div>" +
-    '<button type="submit" class="btn forum-send-btn">' + esc(t("forumSend")) +
-    "</button></div></form>";
+    '<div class="chat-scroll" id="forumScroll">' +
+    forumPollsHtml() + forumListHtml() + "</div>" +
+    composerHtml;
 
   const scroll = document.getElementById("forumScroll");
-  if (scroll) scroll.scrollTop = scroll.scrollHeight;
-  if (activeId === "forumName" || activeId === "forumMessage") {
+  if (scroll) {
+    if (forumScrollForce || nearBottom) {
+      scroll.scrollTop = scroll.scrollHeight;
+    } else {
+      scroll.scrollTop = oldScrollTop;
+    }
+  }
+  forumScrollForce = false;
+  if (activeId === "forumMessage") {
     const el = document.getElementById(activeId);
     if (el) {
       el.focus();
@@ -2512,14 +3474,26 @@ function renderForum() {
 
 async function refreshForum() {
   try {
-    const rows = await fetchForumMessages();
-    const before = (forumMessagesServer || []).map((m) => m.id).join(",");
-    forumMessagesServer = rows;
+    const [rows, pollsChanged] = await Promise.all([
+      fetchForumMessages(),
+      fetchPolls().catch(() => false),
+    ]);
+    const before = (forumMessagesServer || [])
+      .map((m) => m.id + (m.pending ? "p" : "")).join(",");
+    const pending = (forumMessagesServer || []).filter((m) => m.pending);
+    forumMessagesServer = rows.concat(pending.filter((p) =>
+      !rows.some((r) => r.student_id === p.student_id &&
+        r.message === p.message &&
+        Math.abs(new Date(r.created_at) - new Date(p.created_at)) < 60000)));
     forumLoadError = false;
     if (forumOpen) {
       markForumSeen();
-      if (rows.map((m) => m.id).join(",") !== before) renderForum();
-      else if (!document.getElementById("forumScroll")) renderForum();
+      const after = forumMessagesServer
+        .map((m) => m.id + (m.pending ? "p" : "")).join(",");
+      if (after !== before || pollsChanged ||
+          !document.getElementById("forumScroll")) {
+        renderForum();
+      }
     }
     return true;
   } catch (err) {
@@ -2532,9 +3506,12 @@ async function refreshForum() {
 function openForum() {
   forumOpen = true;
   forumNotice = null;
+  forumScrollForce = true;
   setMenuOpen(false);
   renderForum();
-  refreshForum().then(() => { if (forumOpen) renderForum(); });
+  refreshForum().then(() => {
+    if (forumOpen) { forumScrollForce = true; renderForum(); }
+  });
   if (forumPollTimer) clearInterval(forumPollTimer);
   forumPollTimer = setInterval(() => {
     if (forumOpen && !document.hidden) refreshForum();
@@ -2548,29 +3525,66 @@ function closeForum() {
   checkForumUnread();
 }
 
-async function postForumMessage(name, message) {
-  const cleanName = String(name || "").trim();
-  const cleanMessage = String(message || "").trim();
-  if (!cleanName) { forumNotice = { kind: "error", text: t("forumNameRequired") }; return false; }
-  if (!cleanMessage) { forumNotice = { kind: "error", text: t("forumMessageRequired") }; return false; }
-  if (cleanName.length > FORUM_NAME_MAX || cleanMessage.length > FORUM_MESSAGE_MAX) {
-    forumNotice = { kind: "error", text: t("forumTooLong") };
+/* Post as the logged-in student. Optimistic: the bubble appears
+   instantly, then reconciles with the server row; on failure it is
+   removed and the draft restored — never shown as sent. */
+async function postForumMessage(message) {
+  const session = studentSession();
+  if (!session) {
+    forumNotice = { kind: "error", text: t("loginToPost") };
+    renderForum();
     return false;
   }
+  const cleanMessage = String(message || "").trim();
+  if (!cleanMessage) {
+    forumNotice = { kind: "error", text: t("forumMessageRequired") };
+    renderForum();
+    return false;
+  }
+  if (cleanMessage.length > FORUM_MESSAGE_MAX) {
+    forumNotice = { kind: "error", text: t("forumTooLong") };
+    renderForum();
+    return false;
+  }
+  const payload = {
+    name: (session.name || session.student_id).slice(0, FORUM_NAME_MAX),
+    message: cleanMessage,
+    student_id: session.student_id,
+    photo_url: session.photo_url || null,
+  };
+  const temp = Object.assign({}, payload, {
+    id: "tmp-" + uid(), created_at: new Date().toISOString(), pending: true,
+  });
+  forumMessagesServer = (forumMessagesServer || []).concat([temp]);
+  forumDraft = { name: payload.name, message: "" };
+  forumNotice = null;
+  forumScrollForce = true;
+  renderForum();
   try {
-    const response = await sbFetch("/rest/v1/forum_messages", {
+    let response = await sbFetch("/rest/v1/forum_messages", {
       method: "POST",
       headers: { Prefer: "return=representation" },
-      body: JSON.stringify({ name: cleanName, message: cleanMessage }),
+      body: JSON.stringify(payload),
     });
+    if (!response.ok) {
+      // Older schema without identity columns: post name + message.
+      response = await sbFetch("/rest/v1/forum_messages", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ name: payload.name, message: payload.message }),
+      });
+    }
     if (!response.ok) throw new Error("forum post " + response.status);
-    try { localStorage.setItem(FORUM_NAME_KEY, cleanName); } catch (err) { /* ignore */ }
-    forumDraft = { name: cleanName, message: "" };
-    forumNotice = null;
-    await refreshForum();
+    const inserted = await response.json();
+    const saved = Array.isArray(inserted) ? inserted[0] : inserted;
+    forumMessagesServer = forumMessagesServer.map((m) =>
+      m.id === temp.id ? Object.assign({}, temp, saved, { pending: false }) : m);
+    markForumSeen();
     renderForum();
     return true;
   } catch (err) {
+    forumMessagesServer = forumMessagesServer.filter((m) => m.id !== temp.id);
+    forumDraft = { name: payload.name, message: cleanMessage };
     forumNotice = { kind: "error", text: t("forumSendFailed") };
     renderForum();
     return false;
@@ -2637,6 +3651,8 @@ function render() {
     t("panel") + (isUnlocked() ? " 🔓" : " 🔒");
   renderMenu();
   renderAbout();
+  renderAuth();
+  renderPollCreate();
   if (forumOpen) renderForum();
 
   document.getElementById("tabNav").innerHTML = TAB_KEYS.map((key) =>
@@ -2795,25 +3811,58 @@ document.getElementById("menuButton").addEventListener("click", (event) => {
 });
 
 document.getElementById("forumFab").addEventListener("click", () => openForum());
+document.getElementById("profileButton").addEventListener("click", () => openAuth());
 
 document.addEventListener("click", (event) => {
   if (menuOpen && !event.target.closest(".menu-wrap")) setMenuOpen(false);
   if (aboutOpen && event.target.id === "aboutOverlay") { aboutOpen = false; renderAbout(); }
   if (forumOpen && event.target.id === "forumOverlay") closeForum();
+  if (authOpen && event.target.id === "authOverlay") closeAuth();
+  if (pollCreateOpen && event.target.id === "pollOverlay") closePollCreate();
 });
 
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.id === "forumMessage" &&
+      !event.shiftKey) {
+    event.preventDefault();
+    const form = document.getElementById("forumForm");
+    if (form) form.requestSubmit();
+    return;
+  }
   if (event.key !== "Escape") return;
   if (menuOpen) setMenuOpen(false);
+  else if (pollCreateOpen) closePollCreate();
+  else if (authOpen) closeAuth();
   else if (aboutOpen) { aboutOpen = false; renderAbout(); }
   else if (forumOpen) closeForum();
 });
 
 document.addEventListener("input", (event) => {
+  if (event.target.id === "studentsBulk") {
+    studentsBulkCount = parseStudentList(event.target.value).length;
+    const preview = document.getElementById("studentsPreview");
+    if (preview) {
+      preview.textContent = studentsBulkCount
+        ? num(studentsBulkCount) + " " + t("studentsPreview") : "";
+    }
+  }
   if (event.target.id === "notesSearch") {
     searchQuery = event.target.value;
     const results = document.getElementById("notesResults");
     if (results) results.innerHTML = notesListHtml();
+  }
+});
+
+document.addEventListener("change", async (event) => {
+  if (event.target.id === "studentsFile") {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    const bulk = document.getElementById("studentsBulk");
+    if (bulk) {
+      bulk.value = text;
+      bulk.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   }
 });
 
@@ -2853,6 +3902,76 @@ document.addEventListener("click", async (event) => {
     if (!isUnlocked()) return;
     if (!window.confirm(t("confirmDelete"))) return;
     await deleteForumMessage(button.dataset.id);
+  } else if (action === "menu-student") {
+    openAuth();
+  } else if (action === "auth-close") {
+    closeAuth();
+  } else if (action === "student-logout") {
+    studentLogout();
+    closeAuth();
+    render();
+    if (forumOpen) renderForum();
+  } else if (action === "student-delete") {
+    if (!isUnlocked() || !window.confirm(t("confirmDeleteStudent"))) return;
+    if (await crDeleteStudent(button.dataset.id)) {
+      studentsList = (studentsList || [])
+        .filter((st) => st.student_id !== button.dataset.id);
+      setFlash("success", t("deleted"));
+    } else {
+      setFlash("error", t("studentsUploadFailed"));
+    }
+    render();
+  } else if (action === "student-reset-pin") {
+    if (!isUnlocked() || !window.confirm(t("confirmResetPin"))) return;
+    if (await crResetStudentPin(button.dataset.id)) {
+      const st = (studentsList || [])
+        .find((entry) => entry.student_id === button.dataset.id);
+      if (st) st.pin_hash = null;
+      setFlash("success", t("pinResetDone"));
+    } else {
+      setFlash("error", t("studentsUploadFailed"));
+    }
+    render();
+  } else if (action === "poll-create-open") {
+    const location = button.dataset.location || "home";
+    if (location === "forum" && !studentSession()) { openAuth(); return; }
+    if (location === "home" && !isUnlocked()) return;
+    openPollCreate(location);
+  } else if (action === "poll-create-close") {
+    closePollCreate();
+  } else if (action === "poll-option-add") {
+    syncPollCreateFromDom();
+    if (pollCreateState.options.length < 6) pollCreateState.options.push("");
+    renderPollCreate();
+  } else if (action === "poll-option-remove") {
+    syncPollCreateFromDom();
+    pollCreateState.options.splice(Number(button.dataset.index), 1);
+    renderPollCreate();
+  } else if (action === "poll-vote") {
+    if (!studentSession()) {
+      authNotice = { kind: "error", text: t("loginToVote") };
+      openAuth();
+      authNotice = { kind: "error", text: t("loginToVote") };
+      renderAuth();
+      return;
+    }
+    try {
+      await votePoll(button.dataset.poll, Number(button.dataset.index));
+    } catch (err) {
+      setFlash("error", t("pollCreateFailed"));
+    }
+    render();
+    if (forumOpen) renderForum();
+  } else if (action === "poll-close") {
+    if (!isUnlocked() || !window.confirm(t("confirmClosePoll"))) return;
+    await crClosePoll(button.dataset.id);
+    render();
+    if (forumOpen) renderForum();
+  } else if (action === "poll-delete") {
+    if (!isUnlocked() || !window.confirm(t("confirmDeletePoll"))) return;
+    await crDeletePoll(button.dataset.id);
+    render();
+    if (forumOpen) renderForum();
   } else if (action === "tab") {
     view = button.dataset.view;
     render();
@@ -2896,10 +4015,6 @@ document.addEventListener("click", async (event) => {
     render();
   } else if (action === "close-lightbox") {
     lightboxResourceId = null;
-    render();
-  } else if (action === "student-logout") {
-    sessionStorage.removeItem(STUDENT_SESSION_KEY);
-    replyToId = null;
     render();
   } else if (action === "forum-reply") {
     return; // forum removed from UI (dormant)
@@ -2976,8 +4091,119 @@ document.addEventListener("submit", async (event) => {
 
   try {
     if (form.id === "forumForm") {
-      forumDraft = { name: values.name || "", message: values.message || "" };
-      await postForumMessage(values.name, values.message);
+      await postForumMessage(values.message);
+    } else if (form.id === "studentLoginForm") {
+      try {
+        const result = await studentLogin(values.studentId, values.pin);
+        if (result.status === "setup-needed") {
+          pendingStudentRow = result.row;
+          authMode = "setup";
+          authNotice = null;
+          renderAuth();
+        } else if (result.status === "ok") {
+          authNotice = null;
+          closeAuth();
+          setFlash("success", t("welcomeStudent"));
+          render();
+          if (forumOpen) renderForum();
+        } else {
+          authNotice = { kind: "error", text: authErrorFor(result.status) };
+          renderAuth();
+        }
+      } catch (err) {
+        authNotice = { kind: "error", text: t("loginFailed") };
+        renderAuth();
+      }
+    } else if (form.id === "studentSetupForm") {
+      try {
+        const result = await studentLogin(
+          pendingStudentRow && pendingStudentRow.student_id, null,
+          { name: values.name, pin: values.pin, confirm: values.confirm });
+        if (result.status === "setup-complete") {
+          pendingStudentRow = null;
+          authNotice = null;
+          closeAuth();
+          setFlash("success", t("welcomeStudent"));
+          render();
+          if (forumOpen) renderForum();
+        } else {
+          authNotice = { kind: "error", text: authErrorFor(result.status) };
+          renderAuth();
+        }
+      } catch (err) {
+        authNotice = { kind: "error", text: t("loginFailed") };
+        renderAuth();
+      }
+    } else if (form.id === "profilePhotoForm") {
+      const fileInput = form.querySelector('input[name="photo"]');
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) { authNotice = { kind: "error", text: t("imageInvalid") }; renderAuth(); return; }
+      try {
+        const dataUrl = await processProfileImage(file);
+        await uploadProfilePhoto(dataUrl);
+        authNotice = { kind: "success", text: t("photoUpdated") };
+      } catch (err) {
+        authNotice = { kind: "error",
+          text: err && err.message === "too-large"
+            ? t("imageTooLarge") : t("photoUploadFailed") };
+      }
+      renderAuth();
+      render();
+      if (forumOpen) renderForum();
+    } else if (form.id === "profileNameForm") {
+      const session = studentSession();
+      if (!session || !values.name) return;
+      try {
+        await updateStudentRow(session.student_id, { name: values.name });
+        session.name = values.name;
+        storeStudentSession(session);
+        authNotice = { kind: "success", text: t("nameUpdated") };
+      } catch (err) {
+        authNotice = { kind: "error", text: t("loginFailed") };
+      }
+      renderAuth();
+      render();
+    } else if (form.id === "studentsUploadForm") {
+      if (!isUnlocked()) return;
+      const rows = parseStudentList(values.bulk);
+      if (!rows.length) {
+        setFlash("error", t("studentsEmpty"));
+        render();
+        return;
+      }
+      try {
+        const inserted = await crUploadStudents(rows);
+        studentsBulkCount = 0;
+        studentsList = null;
+        setFlash("success", num(inserted) + " " + t("studentsUploaded"));
+        await refreshStudentsList();
+      } catch (err) {
+        setFlash("error", t("studentsUploadFailed"));
+      }
+      render();
+    } else if (form.id === "pollCreateForm") {
+      syncPollCreateFromDom();
+      const optionInputs = form.querySelectorAll('input[name="option"]');
+      const options = Array.from(optionInputs, (input) => input.value);
+      try {
+        const result = await createPoll(pollCreateState.location,
+          values.question, options, values.showVoters === "show");
+        if (result.status === "ok") {
+          closePollCreate();
+          setFlash("success", t("pollCreated"));
+          render();
+          if (forumOpen) renderForum();
+        } else if (result.status === "login-required") {
+          closePollCreate();
+          openAuth();
+        } else {
+          pollNotice = { kind: "error", text: t("pollInvalid") };
+          renderPollCreate();
+        }
+      } catch (err) {
+        pollNotice = { kind: "error", text: t("pollCreateFailed") };
+        renderPollCreate();
+      }
     } else if (form.classList && form.classList.contains("quick-room")) {
       if (!isUnlocked()) return;
       const cls = data.classes.find((c) => c.id === form.dataset.classId);
@@ -3215,7 +4441,12 @@ if (typeof module !== "undefined" && module.exports) {
     crEmailFor, crLogin, isUnlocked, commitChange, syncFromServer,
     menuHtml, renderMenu, openForum, closeForum, renderForum, renderAbout,
     fetchForumMessages, postForumMessage, deleteForumMessage, forumBubbleHtml,
-    boardStateForServer, SUPABASE_URL,
+    boardStateForServer, SUPABASE_URL, FEATURE_MARKER,
+    studentLogin, studentSession, storeStudentSession, pinHashFor, validPin,
+    parseStudentList, crUploadStudents, uploadProfilePhoto, processProfileImage,
+    createPoll, votePoll, pollResults, pollCardHtml, homePollsHtml,
+    forumPollsHtml, avatarHtml, studentsPanelHtml, renderAuth, openAuth,
+    openPollCreate, renderPollCreate,
   };
 }
 

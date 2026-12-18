@@ -25,16 +25,35 @@ notices and receives a notification whenever the CR makes a change — in
   **assignment, lab-report and presentation deadline notices** with
   countdowns. Notes stay in their own tab, off the front page
 - **View-only notices for students** — nobody except the CR can add, edit
-  or delete any notice, routine, deadline or note. There is no student
-  login. The one student write is the **discussion forum** (below). Notes
-  are view-only too; the CR uploads note pictures from the panel
+  or delete any notice, routine, deadline or note. Students log in with
+  their **university ID** (below) only to chat, vote and set a profile
+  photo. Notes are view-only too; the CR uploads note pictures from the
+  panel
+- **Student login with university ID + profile photo** — the CR uploads
+  the section's 40–45 university IDs from the panel (paste one per line,
+  `ID, Name`, or a .txt/.csv file). A student logs in with that ID; at
+  first login they write their name and set an **app-only PIN** (4–8
+  digits, stored hashed — never the My UU password). Everyone can set a
+  **profile photo** (square-cropped in the browser, stored in the
+  `profile-photos` bucket) and edit their name. The CR can reset a PIN
+  or remove an ID. This is a prototype-grade identity layer: it proves
+  section membership only as well as each PIN is kept secret
+- **Polls (home + forum)** — the CR creates **home-page polls** (question,
+  2–6 options) and chooses at creation whether **who voted where is
+  shown or hidden** (counts only); publishing a home poll also sends a
+  notification. Logged-in students vote (one vote, changeable) with live
+  result bars and percentages. The **discussion forum has polls too**:
+  any logged-in student can create one there, with the same show/hide
+  voters choice. The CR can close or delete any poll
 - **Discussion forum** — a small Messenger-style floating chat button at the
-  bottom opens the section forum: chat bubbles with name and time, post
-  with just your name (remembered on the device, no login), messages shared
-  through Supabase (`forum_messages`, public read + insert with length
-  limits) and refreshed by ~10-second polling while open, with an unread
-  dot on the chat button. Only the logged-in CR sees delete buttons
-  (moderation)
+  bottom opens the section forum: Messenger-like chat with profile-photo
+  avatars, grouped bubbles, optimistic sending (the bubble appears
+  instantly), Enter to send and smooth scrolling that only auto-scrolls
+  when you are near the bottom. Reading is open; posting needs the
+  student login above. Messages are shared through Supabase
+  (`forum_messages`) and refreshed every ~3 seconds while open, with an
+  unread dot on the chat button. Only the logged-in CR sees delete
+  buttons (moderation)
 - **Premium design + ⋮ menu** — gradient header/hero, soft-shadow rounded
   cards, countdown chips, polished tabs and bottom navigation, dark mode
   via `prefers-color-scheme`, no external fonts/CDNs. The header **⋮ menu**
@@ -44,7 +63,8 @@ notices and receives a notification whenever the CR makes a change — in
   (`cr@uu-classbondhu.app`, user ID `cr`), created in the Supabase
   dashboard and **given only to the CR, nobody else**. Public sign-ups are
   disabled, so nobody else can become a writer. The CR logs in from the
-  panel with that user ID + password (Supabase Auth); students never log in
+  panel with that user ID + password (Supabase Auth); students use the
+  separate university-ID + PIN login above, which cannot touch notices
 - **Shared board + change notifications (Supabase)** — the board lives in
   Supabase (`board_state`), so every student on every device sees the same
   notices. Every CR change (routine import/edit, room set,
@@ -130,9 +150,9 @@ the real enforcement (see below).
 
 ## 🔐 Security note (please read)
 
-- **Students cannot change notices — enforced by the database. The only
-  student write is posting in the discussion forum (name required, length
-  limits enforced in the app and the database; only the CR can delete).** Supabase Row Level
+- **Students cannot change notices — enforced by the database. Student
+  writes are only: forum messages (login required in the app), forum
+  polls, poll votes, and their own profile row/photo.** Supabase Row Level
   Security (`supabase/schema.sql`) allows public `SELECT` on the board,
   notifications and note pictures, and allows `UPDATE`/`INSERT`/uploads
   only to an **authenticated** user. There is exactly one such user — the
@@ -156,8 +176,9 @@ region). To recreate it from scratch:
 
 1. Create a free Supabase project.
 2. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor
-   (board + notifications + forum tables, RLS policies, realtime
-   publication, `class-notes` storage bucket).
+   (board + notifications + forum + students + polls/poll_votes tables,
+   RLS policies, realtime publication, `class-notes` and
+   `profile-photos` storage buckets).
 3. In **Authentication → Users**, create the single CR user
    `cr@uu-classbondhu.app` with a strong password, and give the user ID
    (`cr`) and password **only to the CR**.
@@ -189,6 +210,7 @@ supabase/    schema.sql — tables, RLS policies, storage bucket
       notifications and note-picture storage for every student
 - [ ] True push notifications to students' phones whenever the CR changes
       anything (routine, room, deadlines, special notices, alerts)
+- [x] Student university-ID login, profile photos, forum + home polls
 - [ ] Per-section CR accounts if more sections join (today: one CR account)
 - [ ] Teacher consultation hours (removed from the UI for now; the data
       model is kept dormant so it can be re-added later)

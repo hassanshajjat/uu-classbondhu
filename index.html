@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0a5c47">
   <meta name="description" content="UU ClassBondhu — a class board for Uttara University students: a notice-board home page with today's class routine and assignment, lab-report and presentation deadline notices, CR alerts, special notices, change notifications and class-note pictures; only the CR can change anything, in English and বাংলা.">
   <title>UU ClassBondhu</title>
-  <link rel="stylesheet" href="styles.css?v=uu-overlay-hidden-fix-v1">
+  <link rel="stylesheet" href="styles.css?v=uu-overlay-hidden-fix-v1-uu-students-polls-v1">
 </head>
 <body>
   <a class="skip-link" href="#main" id="skipLink">Skip to content</a>
@@ -26,6 +26,8 @@
           <button type="button" id="langEn" aria-pressed="false">English</button>
           <button type="button" id="langBn" aria-pressed="true">বাংলা</button>
         </div>
+        <button type="button" id="profileButton" class="profile-button"
+          aria-label="শিক্ষার্থী লগইন"></button>
         <div class="menu-wrap">
           <button type="button" id="menuButton" class="menu-button"
             aria-haspopup="menu" aria-expanded="false" aria-label="আরও অপশন">
@@ -76,6 +78,16 @@
       aria-label="সম্পর্কে ও সাহায্য"></div>
   </div>
 
-  <script src="app.js"></script>
+  <div id="authOverlay" class="sheet-overlay" hidden>
+    <div id="authSheet" class="sheet auth-sheet" role="dialog" aria-modal="true"
+      aria-label="শিক্ষার্থী লগইন"></div>
+  </div>
+
+  <div id="pollOverlay" class="sheet-overlay" hidden>
+    <div id="pollSheet" class="sheet poll-sheet" role="dialog" aria-modal="true"
+      aria-label="পোল তৈরি করুন"></div>
+  </div>
+
+  <script src="app.js?v=uu-students-polls-v1"></script>
 </body>
 </html>

@@ -4,7 +4,9 @@
 -- Model: the notice board state lives in one JSON row (only the CR writes it),
 -- notifications are their own table so every CR change can notify all students,
 -- class-note pictures go to a Storage bucket, and the discussion forum is its
--- own table (the one student write: post with a name, no login).
+-- own table. Students log in with their university ID (uploaded by the
+-- CR into public.students) + an app-only PIN, set a profile photo, chat
+-- in the forum and vote in polls (CR home polls, student forum polls).
 -- Security: everyone can READ (students view notices without logging in);
 -- only an authenticated user can WRITE the board/notifications/storage.
 -- There is exactly one authenticated user: the CR account Rafi creates in
@@ -131,3 +133,160 @@ create policy "forum deleted by CR only"
   on public.forum_messages for delete
   to authenticated
   using (true);
+
+-- 6) Students (university-ID login + profile) ------------------------------
+-- The CR uploads the section's university IDs. A student logs in with
+-- that ID and an app-only PIN they set at first login (stored as
+-- SHA-256(student_id:pin) in pin_hash — never the My UU password).
+-- Prototype-grade identity: UPDATE is public so students can set their
+-- PIN/name/photo without an account; only the CR can insert/delete IDs.
+create table if not exists public.students (
+  student_id text primary key,
+  name text,
+  pin_hash text,
+  photo_url text,
+  created_at timestamptz not null default now()
+);
+
+alter table public.students enable row level security;
+
+drop policy if exists "students readable by everyone" on public.students;
+create policy "students readable by everyone"
+  on public.students for select
+  using (true);
+
+drop policy if exists "students added by CR only" on public.students;
+create policy "students added by CR only"
+  on public.students for insert
+  to authenticated
+  with check (true);
+
+drop policy if exists "students updated by student" on public.students;
+create policy "students updated by student"
+  on public.students for update
+  using (true)
+  with check (true);
+
+drop policy if exists "students deleted by CR only" on public.students;
+create policy "students deleted by CR only"
+  on public.students for delete
+  to authenticated
+  using (true);
+
+-- Forum messages carry the poster's identity snapshot.
+alter table public.forum_messages add column if not exists student_id text;
+alter table public.forum_messages add column if not exists photo_url text;
+
+-- 7) Polls ------------------------------------------------------------------
+-- Home polls are created by the CR only (authenticated insert with
+-- location='home'); forum polls are created by logged-in students
+-- (public insert with location='forum'). show_voters is chosen by the
+-- creator: true shows who chose each option, false shows counts only.
+create table if not exists public.polls (
+  id uuid primary key default gen_random_uuid(),
+  location text not null check (location in ('home', 'forum')),
+  question text not null check (char_length(btrim(question)) between 1 and 200),
+  options jsonb not null,
+  show_voters boolean not null default false,
+  created_by text,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists polls_created_at_idx
+  on public.polls (created_at desc);
+
+alter table public.polls enable row level security;
+
+drop policy if exists "polls readable by everyone" on public.polls;
+create policy "polls readable by everyone"
+  on public.polls for select
+  using (true);
+
+drop policy if exists "forum polls created by students" on public.polls;
+create policy "forum polls created by students"
+  on public.polls for insert
+  with check (location = 'forum');
+
+drop policy if exists "home polls created by CR only" on public.polls;
+create policy "home polls created by CR only"
+  on public.polls for insert
+  to authenticated
+  with check (location = 'home');
+
+drop policy if exists "polls updated by CR only" on public.polls;
+create policy "polls updated by CR only"
+  on public.polls for update
+  to authenticated
+  using (true)
+  with check (true);
+
+drop policy if exists "polls deleted by CR only" on public.polls;
+create policy "polls deleted by CR only"
+  on public.polls for delete
+  to authenticated
+  using (true);
+
+-- 8) Poll votes -------------------------------------------------------------
+-- One vote per student per poll (primary key); students may change
+-- their vote (public insert + update). Only the CR can delete votes.
+create table if not exists public.poll_votes (
+  poll_id uuid not null references public.polls (id) on delete cascade,
+  student_id text not null,
+  option_index int not null,
+  created_at timestamptz not null default now(),
+  primary key (poll_id, student_id)
+);
+
+alter table public.poll_votes enable row level security;
+
+drop policy if exists "votes readable by everyone" on public.poll_votes;
+create policy "votes readable by everyone"
+  on public.poll_votes for select
+  using (true);
+
+drop policy if exists "votes cast by students" on public.poll_votes;
+create policy "votes cast by students"
+  on public.poll_votes for insert
+  with check (true);
+
+drop policy if exists "votes changed by students" on public.poll_votes;
+create policy "votes changed by students"
+  on public.poll_votes for update
+  using (true)
+  with check (true);
+
+drop policy if exists "votes deleted by CR only" on public.poll_votes;
+create policy "votes deleted by CR only"
+  on public.poll_votes for delete
+  to authenticated
+  using (true);
+
+-- 9) Profile photos (Storage) -----------------------------------------------
+-- Public read; students upload/replace their own photo
+-- (profile-photos/<student_id>.jpg); only the CR can delete.
+insert into storage.buckets (id, name, public)
+values ('profile-photos', 'profile-photos', true)
+on conflict (id) do nothing;
+
+drop policy if exists "profile photos readable by everyone" on storage.objects;
+create policy "profile photos readable by everyone"
+  on storage.objects for select
+  using (bucket_id = 'profile-photos');
+
+drop policy if exists "profile photos uploaded by students" on storage.objects;
+create policy "profile photos uploaded by students"
+  on storage.objects for insert
+  with check (bucket_id = 'profile-photos');
+
+drop policy if exists "profile photos replaced by students" on storage.objects;
+create policy "profile photos replaced by students"
+  on storage.objects for update
+  using (bucket_id = 'profile-photos')
+  with check (bucket_id = 'profile-photos');
+
+drop policy if exists "profile photos deleted by CR only" on storage.objects;
+create policy "profile photos deleted by CR only"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'profile-photos');
