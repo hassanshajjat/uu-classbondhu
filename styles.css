@@ -57,6 +57,11 @@
 
 * { box-sizing: border-box; }
 
+/* uu-overlay-hidden-fix-v1: class display rules (e.g. .sheet-overlay
+   display:flex, .badge display:inline-block) must never override the
+   hidden attribute, or closed overlays stay visible as a stuck blur. */
+[hidden] { display: none !important; }
+
 html { scroll-behavior: smooth; }
 
 body {
