@@ -1,26 +1,8 @@
 /* UU ClassBondhu — Uttara University class board.
-   Dependency-free static app backed by Supabase: the notice board and
-   change notifications are shared by every student, students read without
-   logging in, and only the CR (Supabase Auth) can write. A localStorage
-   cache gives instant first paint and an offline view. English / বাংলা. */
+   Dependency-free static app: data lives in localStorage, the CR panel is
+   locked with a salted SHA-256 password hash (WebCrypto). English / বাংলা. */
 
 "use strict";
-
-/* ------------------------------------------------------------------ */
-/* Supabase configuration                                              */
-/*                                                                     */
-/* The publishable (anon) key is PUBLIC by design — it only identifies */
-/* the project. Row Level Security in supabase/schema.sql enforces     */
-/* the real rules: everyone can read the board/notifications/note      */
-/* pictures, and only the authenticated CR account can write. Never    */
-/* put a secret key or any password in this file.                      */
-/* ------------------------------------------------------------------ */
-
-const SUPABASE_URL = "https://khemcrppvyzvdjbsksbe.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_zFBwvVJfIosrnvUn-ce-ng_dItusr3-";
-const SUPABASE_CR_EMAIL_DOMAIN = "uu-classbondhu.app"; // CR user ID "cr" -> cr@uu-classbondhu.app
-const SUPABASE_NOTES_BUCKET = "class-notes";
-const SYNC_POLL_MS = 15000;
 
 /* ------------------------------------------------------------------ */
 /* Translations                                                        */
@@ -39,8 +21,8 @@ const STRINGS = {
       "This board is showing clearly labelled demo data so you can try every feature. " +
       "When the CR enters the real routine, all demo data can be cleared from the CR panel.",
     footer:
-      "UU ClassBondhu is a student-built app, not an official Uttara University service. " +
-      "The notice board is shared through Supabase; only the CR can change it.",
+      "UU ClassBondhu is a student-built prototype, not an official Uttara University service. " +
+      "Data is stored only in this browser.",
     tabs: {
       home: "Home",
       today: "Today",
@@ -151,10 +133,12 @@ const STRINGS = {
     panelIntro:
       "The board is open for everyone to view. Only the CR can change the routine, " +
       "alerts, deadlines and notes from this panel.",
+    setupTitle: "Set the CR password",
+    setupHelp:
+      "No CR password exists yet. The CR should set one now; it will be required " +
+      "every time the panel is opened on this device.",
     loginTitle: "CR login",
-    loginHelp:
-      "Enter the CR user ID and password. They were created in Supabase and " +
-      "given only to the CR — nobody else can open this panel.",
+    loginHelp: "Enter the CR password to unlock the entry panel.",
     password: "Password",
     confirmPassword: "Confirm password",
     currentPassword: "Current password",
@@ -172,10 +156,10 @@ const STRINGS = {
       "Secure password hashing is not available in this browser context. " +
       "Open the app over HTTPS or on localhost and try again.",
     securityNote:
-      "Students read the board without logging in. Writing is enforced by " +
-      "Supabase Row Level Security: only the authenticated CR account can " +
-      "change anything, and public sign-ups are disabled, so nobody else " +
-      "can become a writer. Give the CR user ID and password only to the CR.",
+      "Prototype-grade protection only: the password is stored as a salted SHA-256 hash " +
+      "in this browser, never in plain text, but anyone with full access to this device " +
+      "could still tamper with local data. A real deployment needs a backend server with " +
+      "proper accounts and authentication.",
     createSection: "Create a section",
     create: "Create section",
     deleteSection: "Delete this section",
@@ -203,9 +187,7 @@ const STRINGS = {
     unread: "unread",
     markAllRead: "Mark all as read",
     notificationsNote:
-      "Whenever the CR changes anything, a notification appears here for every " +
-      "student (the app checks for updates automatically). These are in-app " +
-      "notifications, not phone push notifications.",
+      "These are in-app notifications in this browser. True push notifications to every student's phone need a backend server.",
     manageNotices: "Tomorrow / special notices",
     addNotice: "Post a special notice",
     noticeDateHelp: "Defaults to tomorrow. It appears as a banner and in the notifications list.",
@@ -261,12 +243,12 @@ const STRINGS = {
     forumModeration: "As CR you can pin or delete forum messages here.",
     notePicture: "Class note picture (optional)",
     notePictureHelp:
-      "For students who missed the class: upload a photo of the class notes. The picture is resized in this browser, then uploaded to shared storage so every student can see it.",
+      "For students who missed the class: upload a photo of the class notes. The picture is resized in this browser before saving.",
     viewPicture: "View picture",
     downloadPicture: "Download picture",
     close: "Close",
     removePicture: "Remove current picture",
-    imageTooLarge: "That picture is too large. Please choose a smaller image.",
+    imageTooLarge: "That picture is too large to store in this browser. Please choose a smaller image.",
     imageInvalid: "Please choose an image file.",
     storageFull: "Browser storage is full. Delete some note pictures or old entries and try again.",
     classDate: "Class date",
@@ -276,30 +258,31 @@ const STRINGS = {
       "only the CR can change anything in this app.",
     notificationsTitle: "Notifications",
     noNotifications: "No notifications yet. When the CR changes anything, it will appear here.",
-    crCredential: "CR account",
+    crCredential: "CR user ID and password",
     crUserId: "CR user ID",
+    generateCredential: "Generate CR user ID and password",
+    generateHelp:
+      "The app will randomly generate one CR user ID and password. Anyone who " +
+      "enters them can open the CR/admin panel, so give them only to the CR — " +
+      "to nobody else.",
+    credentialOnce:
+      "Save this now — it is shown only once. Give it only to the CR, nobody else.",
+    copyCredential: "Copy",
+    credentialCopied: "Copied.",
+    credentialSaved: "I have saved it",
+    regenerateCredential: "Generate a new CR user ID and password",
+    regenerateHelp:
+      "Generating a new one immediately cancels the old user ID and password. " +
+      "The new one is shown only once — give it only to the CR.",
+    confirmRegenerate: "Generate a new CR user ID and password? The old one will stop working.",
+    migrateTitle: "New CR user ID and password",
+    migrateHelp:
+      "This app now uses one randomly generated CR user ID and password, given " +
+      "only to the CR. Generate it now to continue into the panel; the old " +
+      "password will stop working.",
     loginHelpNew: "Enter the CR user ID and password to unlock the panel.",
     wrongCredential: "Wrong CR user ID or password. Please try again.",
-    crLoggedInAs: "Logged in to Supabase as",
-    crAccountNote:
-      "There is one CR account, created in the Supabase dashboard and given " +
-      "only to the CR. To change the password, update it in Supabase " +
-      "(Authentication → Users) and give the new one only to the CR.",
-    offlineBanner:
-      "Cannot reach the shared board right now. Showing the last saved copy " +
-      "on this device — changes cannot be made until the connection returns.",
-    retryConnection: "Try again",
-    saveFailed:
-      "Could not save to the shared board. Your change is kept on this device " +
-      "but is NOT shared yet — check the connection and retry.",
-    retrySave: "Retry saving",
-    savedShared: "Saved to the shared board. Students have been notified.",
-    sessionExpired: "The CR session expired. Please log in again.",
-    loginNetworkError:
-      "Could not reach Supabase to log in. Check the connection and try again.",
-    uploadFailed:
-      "The note picture could not be uploaded, so nothing was saved. " +
-      "Check the connection and try again.",
+    credentialReady: "CR user ID and password generated. The panel is unlocked.",
     emptyList: "Nothing here yet.",
   },
   bn: {
@@ -314,8 +297,8 @@ const STRINGS = {
       "সব ফিচার পরীক্ষা করে দেখার জন্য এই বোর্ডে স্পষ্টভাবে চিহ্নিত ডেমো তথ্য দেখানো হচ্ছে। " +
       "সিআর আসল রুটিন যোগ করার পর সিআর প্যানেল থেকে সব ডেমো তথ্য মুছে ফেলা যাবে।",
     footer:
-      "ইউইউ ক্লাসবন্ধু শিক্ষার্থীর তৈরি অ্যাপ, উত্তরা ইউনিভার্সিটির অফিসিয়াল সেবা নয়। " +
-      "বিজ্ঞপ্তি বোর্ডটি Supabase-এর মাধ্যমে সবার জন্য একই; শুধু সিআরই এটি পরিবর্তন করতে পারবেন।",
+      "ইউইউ ক্লাসবন্ধু শিক্ষার্থীর তৈরি একটি প্রোটোটাইপ, উত্তরা ইউনিভার্সিটির অফিসিয়াল সেবা নয়। " +
+      "তথ্য শুধু এই ব্রাউজারেই সংরক্ষিত থাকে।",
     tabs: {
       home: "হোম",
       today: "আজকে",
@@ -424,10 +407,12 @@ const STRINGS = {
     panelIntro:
       "বোর্ডটি সবাই দেখতে পারবেন। শুধু সিআর এই প্যানেল থেকে রুটিন, সতর্কবার্তা, " +
       "সময়সীমা ও নোট পরিবর্তন করতে পারবেন।",
+    setupTitle: "সিআরের পাসওয়ার্ড নির্ধারণ করুন",
+    setupHelp:
+      "এখনো কোনো সিআর পাসওয়ার্ড নেই। সিআরের এখনই একটি পাসওয়ার্ড নির্ধারণ করা উচিত; " +
+      "এই ডিভাইসে প্যানেল খুলতে প্রতিবার সেটি লাগবে।",
     loginTitle: "সিআর লগইন",
-    loginHelp:
-      "সিআরের ইউজার আইডি ও পাসওয়ার্ড দিন। এগুলো Supabase-এ তৈরি করে শুধু " +
-      "সিআরকেই দেওয়া হয়েছে — আর কেউ এই প্যানেল খুলতে পারবেন না।",
+    loginHelp: "তথ্য যোগের প্যানেল খুলতে সিআরের পাসওয়ার্ড দিন।",
     password: "পাসওয়ার্ড",
     confirmPassword: "পাসওয়ার্ড আবার দিন",
     currentPassword: "বর্তমান পাসওয়ার্ড",
@@ -445,10 +430,10 @@ const STRINGS = {
       "এই ব্রাউজার পরিবেশে নিরাপদ পাসওয়ার্ড হ্যাশিং পাওয়া যাচ্ছে না। " +
       "HTTPS অথবা localhost-এ অ্যাপটি খুলে আবার চেষ্টা করুন।",
     securityNote:
-      "শিক্ষার্থীরা লগইন ছাড়াই বোর্ড দেখতে পারবেন। লেখার অধিকার Supabase-এর " +
-      "Row Level Security দিয়ে নিয়ন্ত্রিত: শুধু প্রমাণিত সিআর অ্যাকাউন্টই কিছু " +
-      "পরিবর্তন করতে পারবে, আর সবার জন্য অ্যাকাউন্ট খোলা বন্ধ রাখা হয়েছে, তাই " +
-      "আর কেউ লেখক হতে পারবেন না। সিআরের ইউজার আইডি ও পাসওয়ার্ড শুধু সিআরকেই দিন।",
+      "এটি শুধু প্রোটোটাইপ পর্যায়ের সুরক্ষা: পাসওয়ার্ড এই ব্রাউজারে লবণযুক্ত SHA-256 হ্যাশ " +
+      "হিসেবে সংরক্ষিত থাকে, কখনোই সরাসরি লেখা হিসেবে নয়; তবে এই ডিভাইসে পূর্ণ প্রবেশাধিকার " +
+      "থাকলে কেউ স্থানীয় তথ্য বদলে ফেলতে পারে। আসল ব্যবহারের জন্য যথাযথ অ্যাকাউন্ট ও " +
+      "প্রমাণীকরণসহ একটি ব্যাকএন্ড সার্ভার প্রয়োজন।",
     createSection: "সেকশন তৈরি করুন",
     create: "সেকশন তৈরি করুন",
     deleteSection: "এই সেকশন মুছুন",
@@ -475,9 +460,7 @@ const STRINGS = {
     unread: "অপঠিত",
     markAllRead: "সব পঠিত হিসেবে চিহ্নিত করুন",
     notificationsNote:
-      "সিআর কিছু পরিবর্তন করলেই সব শিক্ষার্থীর জন্য এখানে বিজ্ঞপ্তি আসবে " +
-      "(অ্যাপটি নিজে থেকেই নতুন তথ্য খুঁজে দেখে)। এগুলো অ্যাপের ভেতরের বিজ্ঞপ্তি, " +
-      "ফোনের পুশ বিজ্ঞপ্তি নয়।",
+      "এগুলো এই ব্রাউজারের ভেতরের বিজ্ঞপ্তি। সব শিক্ষার্থীর ফোনে সত্যিকারের পুশ বিজ্ঞপ্তি পাঠাতে ব্যাকএন্ড সার্ভার প্রয়োজন।",
     manageNotices: "আগামীকাল / বিশেষ বিজ্ঞপ্তি",
     addNotice: "বিশেষ বিজ্ঞপ্তি প্রকাশ করুন",
     noticeDateHelp: "তারিখ হিসেবে আগামীকাল ধরা হয়েছে। এটি ব্যানার ও বিজ্ঞপ্তির তালিকায় দেখা যাবে।",
@@ -533,12 +516,12 @@ const STRINGS = {
     forumModeration: "সিআর হিসেবে আপনি এখানে ফোরামের বার্তা পিন বা মুছে ফেলতে পারবেন।",
     notePicture: "ক্লাস নোটের ছবি (ঐচ্ছিক)",
     notePictureHelp:
-      "যারা ক্লাসে আসতে পারেননি তাদের জন্য ক্লাস নোটের ছবি আপলোড করুন। ছবিটি এই ব্রাউজারে ছোট করে তারপর সবার জন্য সংরক্ষণে আপলোড করা হবে, যাতে সব শিক্ষার্থী দেখতে পারেন।",
+      "যারা ক্লাসে আসতে পারেননি তাদের জন্য ক্লাস নোটের ছবি আপলোড করুন। সংরক্ষণের আগে ছবিটি এই ব্রাউজারেই ছোট করা হবে।",
     viewPicture: "ছবি দেখুন",
     downloadPicture: "ছবি ডাউনলোড করুন",
     close: "বন্ধ করুন",
     removePicture: "বর্তমান ছবি সরান",
-    imageTooLarge: "এই ছবিটি খুব বড়। ছোট একটি ছবি বেছে নিন।",
+    imageTooLarge: "এই ছবিটি এই ব্রাউজারে সংরক্ষণের জন্য খুব বড়। ছোট একটি ছবি বেছে নিন।",
     imageInvalid: "অনুগ্রহ করে একটি ছবির ফাইল বেছে নিন।",
     storageFull: "ব্রাউজারের সংরক্ষণ পূর্ণ হয়ে গেছে। কিছু নোটের ছবি বা পুরোনো তথ্য মুছে আবার চেষ্টা করুন।",
     classDate: "ক্লাসের তারিখ",
@@ -548,29 +531,31 @@ const STRINGS = {
       "এই অ্যাপে শুধু সিআরই কিছু পরিবর্তন করতে পারবেন।",
     notificationsTitle: "বিজ্ঞপ্তি",
     noNotifications: "এখনো কোনো বিজ্ঞপ্তি নেই। সিআর কিছু পরিবর্তন করলেই এখানে দেখা যাবে।",
-    crCredential: "সিআর অ্যাকাউন্ট",
+    crCredential: "সিআরের ইউজার আইডি ও পাসওয়ার্ড",
     crUserId: "সিআরের ইউজার আইডি",
+    generateCredential: "সিআরের ইউজার আইডি ও পাসওয়ার্ড তৈরি করুন",
+    generateHelp:
+      "অ্যাপটি এলোমেলোভাবে একটি সিআর ইউজার আইডি ও পাসওয়ার্ড তৈরি করবে। যিনি " +
+      "এগুলো দেবেন তিনিই সিআর/অ্যাডমিন প্যানেলে ঢুকতে পারবেন, তাই এগুলো শুধু " +
+      "সিআরকেই দিন — আর কাউকে নয়।",
+    credentialOnce:
+      "এখনই সংরক্ষণ করুন — এটি শুধু একবারই দেখানো হচ্ছে। শুধু সিআরকেই দিন, আর কাউকে নয়।",
+    copyCredential: "কপি করুন",
+    credentialCopied: "কপি হয়েছে।",
+    credentialSaved: "সংরক্ষণ করেছি",
+    regenerateCredential: "নতুন সিআর ইউজার আইডি ও পাসওয়ার্ড তৈরি করুন",
+    regenerateHelp:
+      "নতুন তৈরি করলেই পুরোনো ইউজার আইডি ও পাসওয়ার্ড সঙ্গে সঙ্গে বাতিল হয়ে যাবে। " +
+      "নতুনটি শুধু একবারই দেখানো হবে — শুধু সিআরকেই দিন।",
+    confirmRegenerate: "নতুন সিআর ইউজার আইডি ও পাসওয়ার্ড তৈরি করবেন? পুরোনোটি আর কাজ করবে না।",
+    migrateTitle: "নতুন সিআর ইউজার আইডি ও পাসওয়ার্ড",
+    migrateHelp:
+      "এই অ্যাপে এখন এলোমেলোভাবে তৈরি একটি সিআর ইউজার আইডি ও পাসওয়ার্ড ব্যবহার হয়, " +
+      "যা শুধু সিআরকেই দেওয়া হবে। প্যানেলে ঢুকতে এখনই এটি তৈরি করুন; পুরোনো " +
+      "পাসওয়ার্ড আর কাজ করবে না।",
     loginHelpNew: "প্যানেল খুলতে সিআরের ইউজার আইডি ও পাসওয়ার্ড দিন।",
     wrongCredential: "ভুল সিআর ইউজার আইডি অথবা পাসওয়ার্ড। আবার চেষ্টা করুন।",
-    crLoggedInAs: "Supabase-এ লগইন করেছেন",
-    crAccountNote:
-      "একটিই সিআর অ্যাকাউন্ট আছে, যা Supabase ড্যাশবোর্ডে তৈরি করে শুধু সিআরকেই " +
-      "দেওয়া হয়েছে। পাসওয়ার্ড বদলাতে Supabase-এ (Authentication → Users) হালনাগাদ " +
-      "করে নতুনটি শুধু সিআরকেই দিন।",
-    offlineBanner:
-      "এখন সবার বোর্ডের সঙ্গে যোগাযোগ করা যাচ্ছে না। এই ডিভাইসে সংরক্ষিত সর্বশেষ " +
-      "কপি দেখানো হচ্ছে — সংযোগ ফিরে না আসা পর্যন্ত কিছু পরিবর্তন করা যাবে না।",
-    retryConnection: "আবার চেষ্টা করুন",
-    saveFailed:
-      "সবার বোর্ডে সংরক্ষণ করা যায়নি। আপনার পরিবর্তন এই ডিভাইসে রাখা আছে, কিন্তু " +
-      "এখনো সবার কাছে পৌঁছায়নি — সংযোগ দেখে আবার চেষ্টা করুন।",
-    retrySave: "আবার সংরক্ষণ করুন",
-    savedShared: "সবার বোর্ডে সংরক্ষিত হয়েছে। শিক্ষার্থীদের বিজ্ঞপ্তি দেওয়া হয়েছে।",
-    sessionExpired: "সিআর সেশন শেষ হয়ে গেছে। আবার লগইন করুন।",
-    loginNetworkError:
-      "লগইন করতে Supabase-এর সঙ্গে যোগাযোগ করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
-    uploadFailed:
-      "নোটের ছবি আপলোড করা যায়নি, তাই কিছুই সংরক্ষিত হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    credentialReady: "সিআরের ইউজার আইডি ও পাসওয়ার্ড তৈরি হয়েছে। প্যানেল খোলা হয়েছে।",
     emptyList: "এখানে এখনো কিছু নেই।",
   },
 };
@@ -586,13 +571,14 @@ const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
 /* Storage                                                             */
 /* ------------------------------------------------------------------ */
 
-const DATA_KEY = "uu-classbondhu-data-v1"; // local cache of the shared board
+const DATA_KEY = "uu-classbondhu-data-v1";
 const LANG_KEY = "uu-classbondhu-lang-v1";
-const CR_SESSION_KEY = "uu-classbondhu-cr-session-v1"; // Supabase Auth session
-const STUDENT_SESSION_KEY = "uu-classbondhu-student-id"; // dormant forum
+const AUTH_KEY = "uu-classbondhu-auth-v1";
+const SESSION_KEY = "uu-classbondhu-cr-unlocked";
+const STUDENT_SESSION_KEY = "uu-classbondhu-student-id";
 const READ_NOTICES_KEY = "uu-classbondhu-read-notices-v1";
-const LAST_SEEN_NOTIFICATION_KEY = "uu-classbondhu-last-seen-notification-v1";
-const MAX_NOTE_IMAGE_CHARS = 750000; // ~0.75 MB guard before upload/cache
+const READ_NOTIFICATIONS_KEY = "uu-classbondhu-read-notifications-v1";
+const MAX_NOTE_IMAGE_CHARS = 750000; // ~0.75 MB data URL guard for localStorage
 
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "bn"; // Bangla default
 let view = "home";
@@ -603,14 +589,8 @@ let pdfReviewRows = null; // editable rows parsed from an uploaded routine PDF
 let pdfFileMeta = null; // { name } of the PDF being reviewed
 let replyToId = null;
 let lightboxResourceId = null;
-let lastDeadlineType = "assignment"; // CR panel remembers the last type for adding several in a row
-/* Supabase sync state: "loading" until the first fetch settles, then
-   "online" (shared board reachable) or "offline" (cached/demo view only). */
-let syncState = "loading";
-let serverSeeded = false; // board_state already holds a real board
-let serverNotifications = null; // null = not fetched yet (use local fallback)
-let pendingSync = null; // { kind, action, detail } CR change not yet shared
-let lastBoardUpdatedAt = null;
+let lastDeadlineType = "assignment";
+let pendingCredential = null; // generated CR credential, shown once, memory only // CR panel remembers the last type for adding several in a row
 
 function uid() {
   if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -761,297 +741,6 @@ function saveData() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Supabase: shared board, CR auth, notifications, note pictures      */
-/*                                                                     */
-/* Students read board_state + notifications anonymously (RLS public   */
-/* SELECT). Only the authenticated CR account can UPDATE the board,    */
-/* INSERT notifications and upload note pictures (RLS authenticated    */
-/* policies; public sign-ups disabled in the dashboard). The local     */
-/* cache above is only for instant first paint / offline viewing and   */
-/* is always superseded by the server state when reachable.            */
-/* ------------------------------------------------------------------ */
-
-function crSession() {
-  try {
-    const raw = localStorage.getItem(CR_SESSION_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    return parsed && parsed.access_token ? parsed : null;
-  } catch (err) { return null; }
-}
-
-function storeCrSession(session) {
-  if (!session) { localStorage.removeItem(CR_SESSION_KEY); return; }
-  localStorage.setItem(CR_SESSION_KEY, JSON.stringify(session));
-}
-
-function isUnlocked() {
-  const session = crSession();
-  if (!session) return false;
-  // A refresh token keeps the CR signed in across access-token expiry.
-  return !!session.refresh_token || (session.expires_at || 0) * 1000 > Date.now();
-}
-
-function sbHeaders(authenticated) {
-  const headers = {
-    apikey: SUPABASE_PUBLISHABLE_KEY,
-    "Content-Type": "application/json",
-  };
-  const session = authenticated ? crSession() : null;
-  headers.Authorization = "Bearer " +
-    (session ? session.access_token : SUPABASE_PUBLISHABLE_KEY);
-  return headers;
-}
-
-async function sbFetch(path, options) {
-  const opts = options || {};
-  const response = await fetch(SUPABASE_URL + path, {
-    method: opts.method || "GET",
-    headers: Object.assign(sbHeaders(opts.authenticated), opts.headers || {}),
-    body: opts.body,
-  });
-  return response;
-}
-
-/* Board state as stored on the server: never upload dormant student
-   accounts (they hold password hashes) or local-only notifications. */
-function boardStateForServer() {
-  const copy = JSON.parse(JSON.stringify(data));
-  delete copy.students;
-  delete copy.forumMessages;
-  delete copy.notifications;
-  return copy;
-}
-
-function adoptServerBoard(state, updatedAt) {
-  const localSelection = data.selectedSectionId;
-  const dormant = { students: data.students || [], forumMessages: data.forumMessages || [] };
-  data = normalizeData(state);
-  data.students = dormant.students;
-  data.forumMessages = dormant.forumMessages;
-  if (localSelection && data.sections.some((sec) => sec.id === localSelection)) {
-    data.selectedSectionId = localSelection; // section choice is per-device
-  }
-  lastBoardUpdatedAt = updatedAt || null;
-  saveData(); // refresh the offline cache
-}
-
-async function fetchBoard() {
-  const response = await sbFetch(
-    "/rest/v1/board_state?id=eq.1&select=state,updated_at");
-  if (!response.ok) throw new Error("board fetch " + response.status);
-  const rows = await response.json();
-  return rows && rows[0] ? rows[0] : null;
-}
-
-async function fetchNotifications() {
-  const response = await sbFetch(
-    "/rest/v1/notifications?select=id,kind,message_en,message_bn,created_at" +
-    "&order=created_at.desc&limit=100");
-  if (!response.ok) throw new Error("notifications fetch " + response.status);
-  return response.json();
-}
-
-/* Pull the shared board + notifications. Returns true when reachable.
-   An empty board_state ({}) means the CR has not saved yet: keep showing
-   the local demo/cache and let the first CR save seed the server. */
-async function syncFromServer() {
-  try {
-    const [board, notifications] = await Promise.all([
-      fetchBoard(), fetchNotifications(),
-    ]);
-    const wasOffline = syncState === "offline";
-    const previousNewest = serverNotifications && serverNotifications[0]
-      ? serverNotifications[0].id : null;
-    syncState = "online";
-    serverNotifications = notifications;
-    let changed = wasOffline ||
-      (notifications[0] ? notifications[0].id : null) !== previousNewest;
-    if (board && board.state && Object.keys(board.state).length > 0) {
-      serverSeeded = true;
-      const boardChanged = board.updated_at !== lastBoardUpdatedAt;
-      // Never clobber the CR's own in-progress panel work with a poll.
-      const crWorking = (isUnlocked() && view === "panel") || !!pendingSync;
-      if (boardChanged && !crWorking) {
-        adoptServerBoard(board.state, board.updated_at);
-        changed = true;
-      } else if (boardChanged) {
-        lastBoardUpdatedAt = board.updated_at;
-      }
-    }
-    if (pendingSync && isUnlocked()) {
-      await flushPendingSync();
-      changed = true;
-    }
-    return { online: true, changed };
-  } catch (err) {
-    const wasOnline = syncState !== "offline";
-    syncState = "offline";
-    return { online: false, changed: wasOnline };
-  }
-}
-
-function crEmailFor(userId) {
-  const id = String(userId || "").trim().toLowerCase();
-  return id.includes("@") ? id : id + "@" + SUPABASE_CR_EMAIL_DOMAIN;
-}
-
-async function crLogin(userId, password) {
-  const response = await sbFetch("/auth/v1/token?grant_type=password", {
-    method: "POST",
-    body: JSON.stringify({ email: crEmailFor(userId), password }),
-  });
-  if (!response.ok) return false; // wrong ID/password
-  const session = await response.json();
-  storeCrSession({
-    access_token: session.access_token,
-    refresh_token: session.refresh_token,
-    expires_at: session.expires_at ||
-      Math.floor(Date.now() / 1000) + (session.expires_in || 3600),
-    email: session.user && session.user.email,
-  });
-  return true;
-}
-
-async function refreshCrSession() {
-  const session = crSession();
-  if (!session || !session.refresh_token) return false;
-  try {
-    const response = await sbFetch("/auth/v1/token?grant_type=refresh_token", {
-      method: "POST",
-      body: JSON.stringify({ refresh_token: session.refresh_token }),
-    });
-    if (!response.ok) { storeCrSession(null); return false; }
-    const next = await response.json();
-    storeCrSession({
-      access_token: next.access_token,
-      refresh_token: next.refresh_token || session.refresh_token,
-      expires_at: next.expires_at ||
-        Math.floor(Date.now() / 1000) + (next.expires_in || 3600),
-      email: (next.user && next.user.email) || session.email,
-    });
-    return true;
-  } catch (err) { return false; }
-}
-
-async function ensureFreshCrToken() {
-  const session = crSession();
-  if (!session) return false;
-  if ((session.expires_at || 0) * 1000 > Date.now() + 60000) return true;
-  return refreshCrSession();
-}
-
-async function crLogout() {
-  const session = crSession();
-  storeCrSession(null);
-  if (session) {
-    try {
-      await fetch(SUPABASE_URL + "/auth/v1/logout", {
-        method: "POST",
-        headers: {
-          apikey: SUPABASE_PUBLISHABLE_KEY,
-          Authorization: "Bearer " + session.access_token,
-        },
-      });
-    } catch (err) { /* local logout already done */ }
-  }
-}
-
-/* Push the current board to Supabase and post the change notification.
-   Returns true only when the shared board really was updated. */
-async function pushBoardAndNotify(kind, action, detail) {
-  if (!(await ensureFreshCrToken())) throw new Error("session-expired");
-  const updatedAt = new Date().toISOString();
-  const boardResponse = await sbFetch("/rest/v1/board_state?id=eq.1", {
-    method: "PATCH",
-    authenticated: true,
-    headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ state: boardStateForServer(), updated_at: updatedAt }),
-  });
-  if (!boardResponse.ok) throw new Error("board save " + boardResponse.status);
-  serverSeeded = true;
-  lastBoardUpdatedAt = updatedAt;
-
-  const messages = notificationMessages(kind, action, detail);
-  const notifyResponse = await sbFetch("/rest/v1/notifications", {
-    method: "POST",
-    authenticated: true,
-    headers: { Prefer: "return=representation" },
-    body: JSON.stringify({
-      kind, message_en: messages.en, message_bn: messages.bn,
-    }),
-  });
-  if (!notifyResponse.ok) throw new Error("notify " + notifyResponse.status);
-  const inserted = await notifyResponse.json();
-  if (Array.isArray(inserted) && inserted[0]) {
-    serverNotifications = [inserted[0]].concat(serverNotifications || []);
-  }
-  return true;
-}
-
-async function flushPendingSync() {
-  if (!pendingSync) return true;
-  const pending = pendingSync;
-  try {
-    await pushBoardAndNotify(pending.kind, pending.action, pending.detail);
-    pendingSync = null;
-    setFlash("success", t("savedShared"));
-    render();
-    return true;
-  } catch (err) {
-    return false; // banner keeps offering retry; never claim it saved
-  }
-}
-
-/* The one path every CR change goes through: cache locally, then share.
-   Offline or failed saves stay pending with a retry banner instead of
-   pretending students can see them. */
-async function commitChange(kind, action, detail) {
-  saveData();
-  if (syncState !== "online") {
-    pendingSync = { kind, action, detail };
-    setFlash("error", t("saveFailed"));
-    return false;
-  }
-  try {
-    await pushBoardAndNotify(kind, action, detail);
-    pendingSync = null;
-    return true;
-  } catch (err) {
-    if (err && err.message === "session-expired") {
-      storeCrSession(null);
-      setFlash("error", t("sessionExpired"));
-    } else {
-      pendingSync = { kind, action, detail };
-      setFlash("error", t("saveFailed"));
-    }
-    return false;
-  }
-}
-
-/* Upload a compressed note picture to shared Storage; returns its
-   public URL. Throws on failure so the caller saves nothing. */
-async function uploadNotePicture(dataUrl) {
-  if (!(await ensureFreshCrToken())) throw new Error("session-expired");
-  const blob = await (await fetch(dataUrl)).blob();
-  const path = new Date().toISOString().slice(0, 10) + "/" + uid() + ".jpg";
-  const session = crSession();
-  const response = await fetch(
-    SUPABASE_URL + "/storage/v1/object/" + SUPABASE_NOTES_BUCKET + "/" + path, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_PUBLISHABLE_KEY,
-        Authorization: "Bearer " + session.access_token,
-        "Content-Type": "image/jpeg",
-        "x-upsert": "true",
-      },
-      body: blob,
-    });
-  if (!response.ok) throw new Error("upload " + response.status);
-  return SUPABASE_URL + "/storage/v1/object/public/" +
-    SUPABASE_NOTES_BUCKET + "/" + path;
-}
-
-/* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -1186,9 +875,9 @@ function noticeItemHtml(notice, unread) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Change notifications: every CR change inserts a Supabase            */
-/* notification row that all students see (unread badge + list).       */
-/* In-app only — not phone push.                                       */
+/* Change notifications: every CR change posts a notification that    */
+/* all viewers see (unread badge + list). In this static copy they    */
+/* live in this browser only; phone push needs a backend.             */
 /* ------------------------------------------------------------------ */
 
 const NOTIFY_KINDS = {
@@ -1204,7 +893,8 @@ const NOTIFY_KINDS = {
   demo: ["demo data", "ডেমো তথ্য"],
 };
 
-function notificationMessages(kind, action, detail) {
+function notifyChange(kind, action, detail, sectionId) {
+  const sec = currentSection();
   const labels = NOTIFY_KINDS[kind] || [kind, kind];
   const verbs = {
     added: ["added", "যোগ করা হয়েছে"],
@@ -1214,43 +904,42 @@ function notificationMessages(kind, action, detail) {
   };
   const verb = verbs[action] || verbs.changed;
   const suffix = detail ? ": " + detail : "";
-  return {
-    en: "CR " + verb[0] + " a " + labels[0] + suffix,
-    bn: "সিআর " + labels[1] + " " + verb[1] + suffix,
-  };
-}
-
-/* Unified notification list: server rows when fetched, otherwise the
-   local fallback entries kept in the cached board (offline view). */
-function sortedNotifications() {
-  if (serverNotifications) {
-    return serverNotifications.slice()
-      .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  data.notifications.push({
+    id: uid(),
+    sectionId: sectionId !== undefined ? sectionId : (sec ? sec.id : null),
+    kind, action, demo: false, createdAt: Date.now(),
+    textEn: "CR " + verb[0] + " a " + labels[0] + suffix,
+    textBn: "সিআর " + labels[1] + " " + verb[1] + suffix,
+  });
+  if (data.notifications.length > 200) {
+    data.notifications = data.notifications.slice(-200);
   }
-  return (data.notifications || []).map((n) => ({
-    id: n.id, kind: n.kind,
-    message_en: n.textEn, message_bn: n.textBn,
-    created_at: new Date(n.createdAt).toISOString(),
-  })).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  saveData();
 }
 
-function lastSeenNotificationAt() {
-  const raw = Number(localStorage.getItem(LAST_SEEN_NOTIFICATION_KEY));
-  return Number.isFinite(raw) && raw > 0 ? raw : 0;
+function sortedNotifications() {
+  const sec = currentSection();
+  return data.notifications
+    .filter((n) => !sec || n.sectionId === sec.id || n.sectionId == null)
+    .slice().sort((a, b) => b.createdAt - a.createdAt);
+}
+
+function readNotificationIds() {
+  try {
+    const raw = localStorage.getItem(READ_NOTIFICATIONS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) { return []; }
 }
 
 function unreadNotifications() {
-  const lastSeen = lastSeenNotificationAt();
-  return sortedNotifications()
-    .filter((n) => new Date(n.created_at).getTime() > lastSeen);
+  const read = readNotificationIds();
+  return sortedNotifications().filter((n) => !read.includes(n.id));
 }
 
-function markAllNotificationsRead() {
-  const items = sortedNotifications();
-  const newest = items.length ? new Date(items[0].created_at).getTime() : Date.now();
-  try {
-    localStorage.setItem(LAST_SEEN_NOTIFICATION_KEY, String(Math.max(newest, Date.now())));
-  } catch (err) { /* ignore */ }
+function markNotificationsRead(ids) {
+  const merged = Array.from(new Set(readNotificationIds().concat(ids)));
+  try { localStorage.setItem(READ_NOTIFICATIONS_KEY, JSON.stringify(merged)); } catch (err) { /* ignore */ }
 }
 
 function viewNotifications() {
@@ -1269,10 +958,10 @@ function viewNotifications() {
     (items.length
       ? '<ul class="list">' + items.map((n) =>
           '<li class="list-item"><div class="grow"><div class="title">' +
-          esc(lang === "bn" ? n.message_bn : n.message_en) +
+          esc(lang === "bn" ? n.textBn : n.textEn) +
           (unreadIds.includes(n.id)
             ? ' <span class="badge badge-room">' + esc(t("unread")) + "</span>" : "") +
-          '</div><div class="meta">' + esc(fmtDateTime(new Date(n.created_at).getTime())) +
+          '</div><div class="meta">' + esc(fmtDateTime(n.createdAt)) +
           "</div></div></li>").join("") + "</ul>"
       : '<div class="empty">' + esc(t("noNotifications")) + "</div>") +
     '<p class="meta">' + esc(t("notificationsNote")) + "</p></div>";
@@ -1961,11 +1650,24 @@ function viewTeachers() {
 }
 
 /* ------------------------------------------------------------------ */
-/* CR login: Supabase Auth (see the Supabase layer above). Exactly one */
-/* CR account exists (cr@uu-classbondhu.app), created in the Supabase  */
-/* dashboard and given only to the CR; public sign-ups are disabled.   */
-/* The helpers below only serve the dormant forum code.                */
+/* CR login verification                                               */
+/*                                                                     */
+/* Prototype-grade, client-side only: the password is never stored.    */
+/* Only a random salt and the SHA-256 hash of "salt:password" are      */
+/* kept in localStorage. A real deployment needs a backend with        */
+/* proper accounts and authentication (see README).                    */
 /* ------------------------------------------------------------------ */
+
+function getAuth() {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) { return null; }
+}
+
+function isUnlocked() {
+  return sessionStorage.getItem(SESSION_KEY) === "1" && !!getAuth();
+}
 
 function randomSaltHex() {
   const bytes = new Uint8Array(16);
@@ -1981,6 +1683,57 @@ async function hashPassword(salt, password) {
 
 function cryptoAvailable() {
   return !!(window.crypto && crypto.subtle && typeof crypto.subtle.digest === "function");
+}
+
+/* One shared CR credential: the app randomly generates a user ID and
+   password; whoever enters them unlocks the CR/admin panel, so they are
+   given only to the CR. Only a salted SHA-256 hash is stored — the
+   password itself is shown once at generation and never saved. */
+const CREDENTIAL_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
+
+function randomCredentialPart(length) {
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => CREDENTIAL_ALPHABET[b % CREDENTIAL_ALPHABET.length]).join("");
+}
+
+function generateCrCredential() {
+  return {
+    userId: "CR-" + randomCredentialPart(6),
+    password: [randomCredentialPart(4), randomCredentialPart(4), randomCredentialPart(4)].join("-"),
+  };
+}
+
+async function storeCrCredential(credential) {
+  const salt = randomSaltHex();
+  const hash = await hashPassword(salt, credential.userId + ":" + credential.password);
+  localStorage.setItem(AUTH_KEY, JSON.stringify({
+    version: 2, userId: credential.userId, salt, hash, createdAt: Date.now(),
+  }));
+}
+
+async function verifyCrCredential(userId, password) {
+  const auth = getAuth();
+  if (!auth || !auth.userId) return false;
+  const normalized = String(userId || "").trim().toUpperCase();
+  if (normalized !== auth.userId) return false;
+  const hash = await hashPassword(auth.salt, normalized + ":" + password);
+  return hash === auth.hash;
+}
+
+/* Legacy (pre-credential) auth: a self-chosen password hash with no
+   userId. It still unlocks once, then the panel forces generating the
+   random credential, which replaces it. */
+function hasLegacyAuth() {
+  const auth = getAuth();
+  return !!auth && !auth.userId;
+}
+
+async function verifyCrPassword(password) {
+  const auth = getAuth();
+  if (!auth) return false;
+  const hash = await hashPassword(auth.salt, password);
+  return hash === auth.hash;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2158,15 +1911,45 @@ function routinePdfHtml(sec) {
     pdfReviewHtml() + "</div>";
 }
 
+function credentialRevealHtml() {
+  if (!pendingCredential) return "";
+  return '<div class="card"><h2>🔐 ' + esc(t("crCredential")) + "</h2>" +
+    '<div class="notice notice-security">' + esc(t("credentialOnce")) + "</div>" +
+    '<p><strong>' + esc(t("crUserId")) + ":</strong> <code>" +
+    esc(pendingCredential.userId) + "</code><br>" +
+    "<strong>" + esc(t("password")) + ":</strong> <code>" +
+    esc(pendingCredential.password) + "</code></p>" +
+    '<div class="row-actions">' +
+    '<button type="button" class="btn btn-secondary" data-action="copy-credential">' +
+    esc(t("copyCredential")) + "</button>" +
+    '<button type="button" class="btn" data-action="dismiss-credential">' +
+    esc(t("credentialSaved")) + "</button></div></div>";
+}
+
+function generateCredentialHtml(titleKey, helpKey) {
+  return '<div class="card"><h2>' + esc(t(titleKey)) + "</h2>" +
+    "<p>" + esc(t(helpKey)) + "</p>" +
+    '<form id="authGenerateForm"><button type="submit" class="btn">' +
+    esc(t("generateCredential")) + "</button></form></div>" +
+    '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>";
+}
+
 function lockedPanelHtml() {
+  const auth = getAuth();
+  if (!auth) return generateCredentialHtml("crCredential", "generateHelp");
+  if (hasLegacyAuth()) {
+    return '<div class="card"><h2>' + esc(t("loginTitle")) + "</h2>" +
+      "<p>" + esc(t("loginHelp")) + "</p>" +
+      '<form id="authLoginForm"><div class="field"><label for="loginPassword">' + esc(t("password")) +
+      '</label><input id="loginPassword" name="password" type="password" required autocomplete="current-password"></div>' +
+      '<button type="submit" class="btn">' + esc(t("login")) + "</button></form></div>" +
+      '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>";
+  }
   return '<div class="card"><h2>' + esc(t("loginTitle")) + "</h2>" +
-    "<p>" + esc(t("loginHelp")) + "</p>" +
-    (syncState === "offline"
-      ? '<div class="notice notice-error">' + esc(t("offlineBanner")) + "</div>"
-      : "") +
+    "<p>" + esc(t("loginHelpNew")) + "</p>" +
     '<form id="authCredentialLoginForm">' +
     '<div class="field"><label for="loginUserId">' + esc(t("crUserId")) +
-    '</label><input id="loginUserId" name="userId" required autocomplete="username" placeholder="cr"></div>' +
+    '</label><input id="loginUserId" name="userId" required autocomplete="username" placeholder="CR-XXXXXX"></div>' +
     '<div class="field"><label for="loginPassword">' + esc(t("password")) +
     '</label><input id="loginPassword" name="password" type="password" required autocomplete="current-password"></div>' +
     '<button type="submit" class="btn">' + esc(t("login")) + "</button></form></div>" +
@@ -2175,13 +1958,15 @@ function lockedPanelHtml() {
 
 function viewPanel() {
   if (!isUnlocked()) return lockedPanelHtml();
+  if (hasLegacyAuth()) return generateCredentialHtml("migrateTitle", "migrateHelp");
   const sec = currentSection();
   let html = '<div class="toolbar"><h2 style="margin:0">' + esc(t("panelTitle")) + "</h2>" +
     '<span class="spacer"></span>' +
     '<button type="button" class="btn btn-secondary" data-action="lock">' + esc(t("lock")) +
     "</button></div>" +
     "<p>" + esc(t("panelIntro")) + "</p>" +
-    '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>";
+    '<div class="notice notice-security">' + esc(t("securityNote")) + "</div>" +
+    credentialRevealHtml();
 
   // Section management
   html += '<div class="panel-section card"><h2>' + esc(t("createSection")) + "</h2>" +
@@ -2247,15 +2032,14 @@ function viewPanel() {
       esc(t("clearDemo")) + "</button></div>";
   }
 
-  const session = crSession();
+  const auth = getAuth();
   html += '<div class="panel-section card"><h2>' + esc(t("crCredential")) + "</h2>" +
-    (session && session.email
-      ? '<p class="meta">' + esc(t("crLoggedInAs")) + ": <code>" +
-        esc(session.email) + "</code></p>"
+    (auth && auth.userId
+      ? '<p class="meta">' + esc(t("crUserId")) + ": <code>" + esc(auth.userId) + "</code></p>"
       : "") +
-    "<p>" + esc(t("crAccountNote")) + "</p>" +
-    '<button type="button" class="btn btn-secondary" data-action="lock">' +
-    esc(t("lock")) + "</button></div>";
+    "<p>" + esc(t("regenerateHelp")) + "</p>" +
+    '<button type="button" class="btn btn-danger" data-action="regenerate-credential">' +
+    esc(t("regenerateCredential")) + "</button></div>";
 
   return html;
 }
@@ -2324,18 +2108,6 @@ function render() {
         " · " + esc(fmtDate(latest.date)) + "</div></div>"
       : "");
 
-  const syncBannerHtml =
-    (syncState === "offline"
-      ? '<div class="notice notice-error" role="status">' + esc(t("offlineBanner")) +
-        ' <button type="button" class="btn btn-secondary btn-small" data-action="retry-connection">' +
-        esc(t("retryConnection")) + "</button></div>"
-      : "") +
-    (pendingSync
-      ? '<div class="notice notice-error" role="status">' + esc(t("saveFailed")) +
-        ' <button type="button" class="btn btn-secondary btn-small" data-action="retry-save">' +
-        esc(t("retrySave")) + "</button></div>"
-      : "");
-
   const flashHtml = flash
     ? '<div class="notice notice-' + esc(flash.kind) + '" role="status">' + esc(flash.text) + "</div>"
     : "";
@@ -2351,7 +2123,7 @@ function render() {
     notes: viewNotes,
     panel: viewPanel,
   };
-  document.getElementById("view").innerHTML = syncBannerHtml + flashHtml + views[view]();
+  document.getElementById("view").innerHTML = flashHtml + views[view]();
   document.getElementById("appFooter").textContent = t("footer");
 }
 
@@ -2363,7 +2135,7 @@ function setFlash(kind, text) { flash = { kind, text }; }
 
 const BILINGUAL_BASES = ["title", "body", "teacher", "name", "note"];
 
-async function upsert(collection, values) {
+function upsert(collection, values) {
   if (!isUnlocked()) return false; // only the CR changes anything
   const sec = currentSection();
   if (!sec) return false;
@@ -2380,10 +2152,10 @@ async function upsert(collection, values) {
     data[collection].push(Object.assign(
       { id: uid(), sectionId: sec.id, demo: false }, values));
   }
-  const shared = await commitChange(collection, editId ? "updated" : "added",
+  saveData();
+  notifyChange(collection, editId ? "updated" : "added",
     values.title || values.name || values.code || "");
-  if (shared) setFlash("success", t("savedShared"));
-  return shared;
+  return true;
 }
 
 function formValues(form) {
@@ -2454,22 +2226,14 @@ document.addEventListener("input", (event) => {
   }
 });
 
-document.addEventListener("click", async (event) => {
+document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const action = button.dataset.action;
 
   if (action === "tab") {
+    if (button.dataset.view !== "panel") pendingCredential = null; // shown once
     view = button.dataset.view;
-    render();
-    syncFromServer().then((result) => { if (result.changed) render(); });
-  } else if (action === "retry-connection") {
-    const result = await syncFromServer();
-    if (result.online && !pendingSync) setFlash("success", t("savedShared"));
-    render();
-  } else if (action === "retry-save") {
-    const result = await syncFromServer();
-    if (result.online) await flushPendingSync();
     render();
   } else if (action === "edit") {
     if (!isUnlocked()) return;
@@ -2487,13 +2251,33 @@ document.addEventListener("click", async (event) => {
     const doomed = data[collection].find((item) => item.id === button.dataset.id);
     data[collection] = data[collection].filter((item) => item.id !== button.dataset.id);
     if (editing[collection] === button.dataset.id) editing[collection] = null;
-    const shared = await commitChange(collection, "deleted",
+    saveData();
+    notifyChange(collection, "deleted",
       doomed ? (pick(doomed, "title") || pick(doomed, "name") || doomed.code || "") : "");
-    if (shared) setFlash("success", t("deleted"));
+    setFlash("success", t("deleted"));
     render();
   } else if (action === "mark-notifications-read") {
-    markAllNotificationsRead();
+    markNotificationsRead(sortedNotifications().map((n) => n.id));
     render();
+  } else if (action === "copy-credential") {
+    if (pendingCredential && navigator.clipboard) {
+      navigator.clipboard.writeText(
+        pendingCredential.userId + " / " + pendingCredential.password)
+        .then(() => { setFlash("success", t("credentialCopied")); render(); })
+        .catch(() => {});
+    }
+  } else if (action === "dismiss-credential") {
+    pendingCredential = null;
+    render();
+  } else if (action === "regenerate-credential") {
+    if (!isUnlocked() || !cryptoAvailable()) return;
+    if (!window.confirm(t("confirmRegenerate"))) return;
+    const credential = generateCrCredential();
+    storeCrCredential(credential).then(() => {
+      pendingCredential = credential;
+      setFlash("success", t("credentialReady"));
+      render();
+    });
   } else if (action === "mark-notices-read") {
     markNoticesRead(sortedNotices().map((n) => n.id));
     render();
@@ -2541,7 +2325,8 @@ document.addEventListener("click", async (event) => {
     pdfReviewRows.splice(Number(button.dataset.index), 1);
     render();
   } else if (action === "lock") {
-    await crLogout();
+    pendingCredential = null;
+    sessionStorage.removeItem(SESSION_KEY);
     render();
   } else if (action === "delete-section") {
     if (!isUnlocked()) return;
@@ -2553,8 +2338,10 @@ document.addEventListener("click", async (event) => {
       });
     data.sections = data.sections.filter((s) => s.id !== sec.id);
     data.selectedSectionId = data.sections.length ? data.sections[0].id : null;
-    const shared = await commitChange("section", "deleted", sectionLabel(sec));
-    if (shared) setFlash("success", t("deleted"));
+    saveData();
+    notifyChange("section", "deleted", sectionLabel(sec),
+      data.selectedSectionId || null);
+    setFlash("success", t("deleted"));
     render();
   } else if (action === "clear-demo") {
     if (!isUnlocked()) return;
@@ -2569,8 +2356,9 @@ document.addEventListener("click", async (event) => {
       data.selectedSectionId = data.sections.length ? data.sections[0].id : null;
     }
     Object.keys(editing).forEach((key) => { editing[key] = null; });
-    const shared = await commitChange("demo", "deleted", "");
-    if (shared) setFlash("success", t("demoCleared"));
+    saveData();
+    notifyChange("demo", "deleted", "");
+    setFlash("success", t("demoCleared"));
     render();
   }
 });
@@ -2587,19 +2375,20 @@ document.addEventListener("submit", async (event) => {
       if (cls) {
         cls.roomOverride = { date: localISODate(new Date()), room: values.room };
         cls.demo = false;
-        const shared = await commitChange("room", "updated",
+        saveData();
+        notifyChange("room", "updated",
           (cls.code || "") + (values.room ? " → " + values.room : ""));
-        if (shared) setFlash("success", t("roomUpdated"));
+        setFlash("success", t("roomUpdated"));
       }
       render();
     } else if (form.id === "noticeForm") {
       if (!isUnlocked()) return; // CR only
       const existing = editingItem("notices");
-      await upsert("notices", {
+      upsert("notices", {
         date: values.date, title: values.title, body: values.body,
         createdAt: existing ? existing.createdAt : Date.now(),
       });
-      render();
+      setFlash("success", t("saved")); render();
     } else if (form.id === "pdfImportForm") {
       if (!isUnlocked()) return; // CR only
       const fileInput = form.querySelector('input[name="pdf"]');
@@ -2644,10 +2433,11 @@ document.addEventListener("submit", async (event) => {
         sec.routinePdfName = pdfFileMeta.name;
         sec.routinePdfDate = localISODate(new Date());
       }
+      if (!saveData()) { setFlash("error", t("storageFull")); render(); return; }
       pdfReviewRows = null;
       pdfFileMeta = null;
-      const shared = await commitChange("routine", "updated", "");
-      if (shared) setFlash("success", t("routineSaved"));
+      notifyChange("routine", "updated", "");
+      setFlash("success", t("routineSaved"));
       render();
     } else if (form.id === "studentRegisterForm") {
       return; // forum/student login removed from UI (dormant)
@@ -2708,35 +2498,36 @@ document.addEventListener("submit", async (event) => {
       };
       data.sections.push(sec);
       data.selectedSectionId = sec.id;
-      const shared = await commitChange("section", "added", sectionLabel(sec));
-      if (shared) setFlash("success", t("savedShared"));
+      saveData();
+      notifyChange("section", "added", sectionLabel(sec), sec.id);
+      setFlash("success", t("saved"));
       render();
     } else if (form.id === "classForm") {
       if (!isUnlocked()) return; // CR only
       if (!validTimeRange(values.start, values.end)) {
         setFlash("error", t("invalidTime")); render(); return;
       }
-      await upsert("classes", {
+      upsert("classes", {
         code: values.code, title: values.title, teacher: values.teacher,
         room: values.room, day: Number(values.day), start: values.start, end: values.end,
       });
-      render();
+      setFlash("success", t("saved")); render();
     } else if (form.id === "alertForm") {
       if (!isUnlocked()) return; // CR only
       const existing = editingItem("alerts");
-      await upsert("alerts", {
+      upsert("alerts", {
         type: values.type, date: values.date, title: values.title, body: values.body,
         createdAt: existing ? existing.createdAt : Date.now(),
       });
-      render();
+      setFlash("success", t("saved")); render();
     } else if (form.id === "deadlineForm") {
       if (!isUnlocked()) return; // deadlines are added by the CR only
       lastDeadlineType = values.type; // form stays ready to add the next one
-      await upsert("deadlines", {
+      upsert("deadlines", {
         title: values.title, course: values.course, type: values.type, due: values.due,
         done: !!values.done,
       });
-      render();
+      setFlash("success", t("saved")); render();
       const titleInput = document.querySelector("#deadlineForm input[name='title']");
       if (titleInput) titleInput.focus();
     } else if (form.id === "resourceForm") {
@@ -2759,46 +2550,50 @@ document.addEventListener("submit", async (event) => {
         if (!noteImageFits(image)) {
           setFlash("error", t("imageTooLarge")); render(); return;
         }
-        if (syncState === "online") {
-          try {
-            image = await uploadNotePicture(image); // shared public URL
-          } catch (err) {
-            setFlash("error", err && err.message === "session-expired"
-              ? t("sessionExpired") : t("uploadFailed"));
-            render(); return; // save nothing rather than a local-only picture
-          }
-        }
-        // Offline: keep the data URL locally; it is not shared yet and
-        // the pending-save banner says so after the commit attempt.
       }
-      await upsert("resources", {
+      upsert("resources", {
         title: values.title, course: values.course, type: values.type,
         link: values.link, date: values.date || "", image,
       });
-      render();
+      if (!saveData()) { setFlash("error", t("storageFull")); render(); return; }
+      setFlash("success", t("saved")); render();
     } else if (form.id === "teacherForm") {
       if (!isUnlocked()) return; // CR only
       if (!validTimeRange(values.start, values.end)) {
         setFlash("error", t("invalidTime")); render(); return;
       }
-      await upsert("teachers", {
+      upsert("teachers", {
         name: values.name, room: values.room, day: Number(values.day),
         start: values.start, end: values.end, note: values.note,
       });
+      setFlash("success", t("saved")); render();
+    } else if (form.id === "authGenerateForm") {
+      if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
+      // First setup, or legacy migration after old-password login.
+      if (getAuth() && !isUnlocked()) { render(); return; }
+      const credential = generateCrCredential();
+      await storeCrCredential(credential);
+      sessionStorage.setItem(SESSION_KEY, "1");
+      pendingCredential = credential;
+      setFlash("success", t("credentialReady"));
       render();
     } else if (form.id === "authCredentialLoginForm") {
-      try {
-        if (await crLogin(values.userId, values.password)) {
-          syncState = "online";
-          await syncFromServer();
-          render();
-        } else {
-          setFlash("error", t("wrongCredential"));
-          render();
-        }
-      } catch (err) {
-        syncState = "offline";
-        setFlash("error", t("loginNetworkError"));
+      if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
+      if (await verifyCrCredential(values.userId, values.password)) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        render();
+      } else {
+        setFlash("error", t("wrongCredential"));
+        render();
+      }
+    } else if (form.id === "authLoginForm") {
+      // Legacy password login; panel then forces credential generation.
+      if (!cryptoAvailable()) { setFlash("error", t("authUnavailable")); render(); return; }
+      if (await verifyCrPassword(values.password)) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        render();
+      } else {
+        setFlash("error", t("wrongPassword"));
         render();
       }
     }
@@ -2814,29 +2609,12 @@ if (typeof module !== "undefined" && module.exports) {
     normalizeUniversityId, validUniversityId, noteImageFits,
     effectiveRoom, MAX_NOTE_IMAGE_CHARS, STRINGS, hashPassword, randomSaltHex,
     viewHome, viewDeadlines, viewPanel, viewNotifications, deadlineGroupHtml,
-    TAB_KEYS, notificationMessages, unreadNotifications, markAllNotificationsRead,
-    crEmailFor, crLogin, isUnlocked, commitChange, syncFromServer,
-    boardStateForServer, SUPABASE_URL,
+    TAB_KEYS, generateCrCredential, storeCrCredential, verifyCrCredential,
+    notifyChange, unreadNotifications, hasLegacyAuth,
   };
 }
 
 /* Keep the "running now / next class" card fresh. */
 setInterval(() => { if (view === "home" || view === "today") render(); }, 60000);
 
-/* Shared-board sync: fetch on load, then poll (dependency-free instead
-   of a Realtime websocket) and refresh when the tab regains focus, so
-   CR changes and notifications reach every student within ~15 seconds. */
-setInterval(() => {
-  syncFromServer().then((result) => { if (result.changed) render(); });
-}, SYNC_POLL_MS);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    syncFromServer().then((result) => { if (result.changed) render(); });
-  }
-});
-window.addEventListener("focus", () => {
-  syncFromServer().then((result) => { if (result.changed) render(); });
-});
-
-render(); // cached/demo board first paint
-syncFromServer().then(() => render());
+render();
