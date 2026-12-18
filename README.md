@@ -11,6 +11,14 @@ notices and receives a notification whenever the CR makes a change — in
 
 🌐 **Live demo:** https://hassanshajjat.github.io/uu-classbondhu/
 
+<p align="center">
+  <a href="https://github.com/hassanshajjat/uu-classbondhu/releases/download/app-latest/UU-ClassBondhu.apk">
+    <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_DOWNLOAD_APK-Android_App-0a5c47?style=for-the-badge&logo=android&logoColor=white" alt="Download UU ClassBondhu APK" width="420">
+  </a>
+</p>
+
+<p align="center"><b>📲 ফোনে অ্যাপটা ইনস্টল করতে উপরের বাটনে চাপ দাও — Tap the button above to download the Android app</b></p>
+
 ## 📲 Download the app
 
 - **Android APK (direct download):**
