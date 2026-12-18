@@ -1,11 +1,12 @@
 # UU ClassBondhu 🎓
 
-**উত্তরা ইউনিভার্সিটির শিক্ষার্থীদের জন্য ক্লাস বোর্ড — আজকের ক্লাস, সিআর সতর্কবার্তা, সময়সীমা, নোট ও শিক্ষকের পরামর্শের সময়, ইংরেজি ও বাংলা দুই ভাষাতেই।**
+**উত্তরা ইউনিভার্সিটির শিক্ষার্থীদের জন্য ক্লাস বোর্ড — হোম পেজে আজকের ক্লাস এবং অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনার সময়সীমা, সঙ্গে সিআর সতর্কবার্তা ও নোট, ইংরেজি ও বাংলা দুই ভাষাতেই।**
 
-A class board for **Uttara University** students: today's classes, CR alerts,
-assignment and lab-report deadlines, tomorrow/special notices, a per-section
-discussion forum, class-note pictures, and teacher consultation hours — in
-**English and বাংলা**, with a language switch. No Banglish in the UI.
+A class board for **Uttara University** students: a **Home** front page with
+today's classes and assignment, lab-report and presentation deadlines, CR
+alerts, tomorrow/special notices, a per-section discussion forum and
+class-note pictures — in **English and বাংলা**, with a language switch.
+No Banglish in the UI.
 
 🌐 **Live demo:** https://hassanshajjat.github.io/uu-classbondhu/
 
@@ -17,6 +18,11 @@ discussion forum, class-note pictures, and teacher consultation hours — in
 
 ## ✨ Features
 
+- **Home front page** (first tab, default landing view) — everything
+  important at a glance: running/next class, any special notice and the
+  latest CR alert, a box with **today's classes and their times** (and room
+  when set), and below it the **assignment, lab-report and presentation
+  deadlines**. Notes and forum chat stay in their own tabs, off the front page
 - **Today's class board** — running class / next class with a live countdown,
   time and room, computed automatically from the weekly routine for each day
 - **Routine PDF import** — the CR uploads the university routine PDF once;
@@ -35,8 +41,13 @@ discussion forum, class-note pictures, and teacher consultation hours — in
   a notifications list with an unread indicator. These are in-app
   notifications only — true push notifications need a backend
 - **Deadline countdown** — assignments, **lab reports**, quizzes, exams and
-  presentations with days-left badges; students can add deadlines and mark
-  them done, the CR edits/deletes them in the panel
+  presentations with days-left badges, grouped by type on the Home page and
+  in the Deadlines tab. Each group has a **"+ Add …"** button with **no
+  limit** — e.g. three assignments from three subjects can all be added and
+  listed, and the same goes for lab reports. **Presentations** carry a
+  **topic and presentation date** (plus subject/course) and can also be
+  added without limit. Students can add deadlines and mark them done; the
+  CR edits/deletes them in the panel
 - **Section discussion forum** — students create an account with their
   **university ID** plus a separate app password (never the My UU password),
   select their section, and chat in that section's forum: post, reply, pin
@@ -46,10 +57,9 @@ discussion forum, class-note pictures, and teacher consultation hours — in
   students who missed the class, tagged by course and class date. Pictures
   are resized/compressed in the browser with a size guard before storage,
   and students can view them enlarged or download them
-- **Teacher consultation hours** — day, time and room for every teacher
 - **CR entry panel** — create a department–semester–section, import the
   routine PDF, and add/edit/delete routine classes, alerts, special notices,
-  deadlines, notes (with pictures) and teachers; clear all demo data in one
+  deadlines and notes (with pictures); clear all demo data in one
   click once real data is entered
 - **CR login verification** — the board is open for everyone to view, but the
   entry panel stays locked until the CR logs in (see the security note below)
@@ -125,6 +135,8 @@ app.js       Translations, demo seed, board/forum views, CR panel, PDF
       tomorrow/special notices
 - [ ] Server-side file storage for note pictures and previous questions
       (the static copy keeps resized pictures in `localStorage` only)
+- [ ] Teacher consultation hours (removed from the UI for now; the data
+      model is kept dormant so it can be re-added later)
 - [ ] Lost & found, club events and project-team finder
 - [ ] Official read-only integration with university systems (with permission)
 - [ ] Android app (PWA install prompt first)

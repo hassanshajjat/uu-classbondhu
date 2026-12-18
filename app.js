@@ -24,13 +24,13 @@ const STRINGS = {
       "UU ClassBondhu is a student-built prototype, not an official Uttara University service. " +
       "Data is stored only in this browser.",
     tabs: {
+      home: "Home",
       today: "Today",
       alerts: "CR alerts",
       notices: "Special notices",
       deadlines: "Deadlines",
       notes: "Notes",
       forum: "Discussion",
-      teachers: "Teachers",
       panel: "CR panel",
     },
     todayTitle: "Today's classes",
@@ -75,6 +75,27 @@ const STRINGS = {
     markUndone: "Mark not done",
     addDeadline: "Add a deadline",
     noDeadlines: "No deadlines for this section yet.",
+    assignments: "Assignments",
+    labReports: "Lab reports",
+    presentations: "Presentations",
+    otherDeadlines: "Other deadlines",
+    addDeadlineTypes: {
+      assignment: "+ Add assignment",
+      lab: "+ Add lab report",
+      quiz: "+ Add quiz",
+      exam: "+ Add exam",
+      presentation: "+ Add presentation",
+    },
+    noDeadlineTypes: {
+      assignment: "No assignments yet.",
+      lab: "No lab reports yet.",
+      quiz: "No quizzes yet.",
+      exam: "No exams yet.",
+      presentation: "No presentations yet.",
+    },
+    topic: "Presentation topic",
+    presentationDate: "Presentation date",
+    titleOrTopic: "Title / presentation topic",
     searchLabel: "Search by course code or title",
     searchPlaceholder: "e.g. CSE 317",
     noNotes: "No notes or previous questions match your search.",
@@ -112,7 +133,7 @@ const STRINGS = {
     panelTitle: "CR entry panel",
     panelIntro:
       "The board is open for everyone to view. Only the CR can change the routine, " +
-      "alerts, deadlines, notes and teacher hours from this panel.",
+      "alerts, deadlines and notes from this panel.",
     setupTitle: "Set the CR password",
     setupHelp:
       "No CR password exists yet. The CR should set one now; it will be required " +
@@ -144,7 +165,7 @@ const STRINGS = {
     create: "Create section",
     deleteSection: "Delete this section",
     confirmDeleteSection:
-      "Delete this section and all of its classes, alerts, deadlines, notes and teachers?",
+      "Delete this section and all of its classes, alerts, deadlines and notes?",
     manageClasses: "Routine classes",
     manageAlerts: "CR alerts",
     manageDeadlines: "Deadlines",
@@ -249,13 +270,13 @@ const STRINGS = {
       "ইউইউ ক্লাসবন্ধু শিক্ষার্থীর তৈরি একটি প্রোটোটাইপ, উত্তরা ইউনিভার্সিটির অফিসিয়াল সেবা নয়। " +
       "তথ্য শুধু এই ব্রাউজারেই সংরক্ষিত থাকে।",
     tabs: {
+      home: "হোম",
       today: "আজকে",
       alerts: "সিআর সতর্কবার্তা",
       notices: "বিশেষ বিজ্ঞপ্তি",
       deadlines: "সময়সীমা",
       notes: "নোট",
       forum: "আলোচনা",
-      teachers: "শিক্ষক",
       panel: "সিআর প্যানেল",
     },
     todayTitle: "আজকের ক্লাস",
@@ -300,6 +321,27 @@ const STRINGS = {
     markUndone: "সম্পন্ন নয় হিসেবে চিহ্নিত করুন",
     addDeadline: "সময়সীমা যোগ করুন",
     noDeadlines: "এই সেকশনের জন্য এখনো কোনো সময়সীমা নেই।",
+    assignments: "অ্যাসাইনমেন্ট",
+    labReports: "ল্যাব রিপোর্ট",
+    presentations: "উপস্থাপনা",
+    otherDeadlines: "অন্যান্য সময়সীমা",
+    addDeadlineTypes: {
+      assignment: "+ অ্যাসাইনমেন্ট যোগ করুন",
+      lab: "+ ল্যাব রিপোর্ট যোগ করুন",
+      quiz: "+ কুইজ যোগ করুন",
+      exam: "+ পরীক্ষা যোগ করুন",
+      presentation: "+ উপস্থাপনা যোগ করুন",
+    },
+    noDeadlineTypes: {
+      assignment: "এখনো কোনো অ্যাসাইনমেন্ট নেই।",
+      lab: "এখনো কোনো ল্যাব রিপোর্ট নেই।",
+      quiz: "এখনো কোনো কুইজ নেই।",
+      exam: "এখনো কোনো পরীক্ষা নেই।",
+      presentation: "এখনো কোনো উপস্থাপনা নেই।",
+    },
+    topic: "উপস্থাপনার বিষয়",
+    presentationDate: "উপস্থাপনার তারিখ",
+    titleOrTopic: "শিরোনাম / উপস্থাপনার বিষয়",
     searchLabel: "কোর্স কোড বা শিরোনাম দিয়ে খুঁজুন",
     searchPlaceholder: "যেমন CSE 317",
     noNotes: "আপনার খোঁজের সঙ্গে মিলে এমন কোনো নোট বা বিগত প্রশ্ন নেই।",
@@ -335,7 +377,7 @@ const STRINGS = {
     panelTitle: "সিআর তথ্য যোগের প্যানেল",
     panelIntro:
       "বোর্ডটি সবাই দেখতে পারবেন। শুধু সিআর এই প্যানেল থেকে রুটিন, সতর্কবার্তা, " +
-      "সময়সীমা, নোট ও শিক্ষকের পরামর্শের সময় পরিবর্তন করতে পারবেন।",
+      "সময়সীমা ও নোট পরিবর্তন করতে পারবেন।",
     setupTitle: "সিআরের পাসওয়ার্ড নির্ধারণ করুন",
     setupHelp:
       "এখনো কোনো সিআর পাসওয়ার্ড নেই। সিআরের এখনই একটি পাসওয়ার্ড নির্ধারণ করা উচিত; " +
@@ -367,7 +409,7 @@ const STRINGS = {
     create: "সেকশন তৈরি করুন",
     deleteSection: "এই সেকশন মুছুন",
     confirmDeleteSection:
-      "এই সেকশন এবং এর সব ক্লাস, সতর্কবার্তা, সময়সীমা, নোট ও শিক্ষকের তথ্য মুছে ফেলবেন?",
+      "এই সেকশন এবং এর সব ক্লাস, সতর্কবার্তা, সময়সীমা ও নোট মুছে ফেলবেন?",
     manageClasses: "রুটিনের ক্লাস",
     manageAlerts: "সিআর সতর্কবার্তা",
     manageDeadlines: "সময়সীমা",
@@ -478,7 +520,7 @@ const READ_NOTICES_KEY = "uu-classbondhu-read-notices-v1";
 const MAX_NOTE_IMAGE_CHARS = 750000; // ~0.75 MB data URL guard for localStorage
 
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "bn"; // Bangla default
-let view = "today";
+let view = "home";
 let flash = null; // { kind: "success" | "error", text }
 let searchQuery = "";
 const editing = { classes: null, alerts: null, deadlines: null, resources: null, teachers: null, notices: null };
@@ -486,6 +528,7 @@ let pdfReviewRows = null; // editable rows parsed from an uploaded routine PDF
 let pdfFileMeta = null; // { name } of the PDF being reviewed
 let replyToId = null;
 let lightboxResourceId = null;
+let addDeadlineState = null; // { view: "home" | "deadlines", type } — unlimited adds per type
 
 function uid() {
   if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -547,12 +590,20 @@ function seedDemoData() {
     deadlines: [
       { id: uid(), sectionId, type: "assignment", course: "CSE 315", due: daysFromNow(2), done: false, demo: true,
         titleEn: "Database design assignment", titleBn: "ডেটাবেস নকশার অ্যাসাইনমেন্ট" },
+      { id: uid(), sectionId, type: "assignment", course: "CSE 317", due: daysFromNow(5), done: false, demo: true,
+        titleEn: "Subnetting assignment", titleBn: "সাবনেটিংয়ের অ্যাসাইনমেন্ট" },
+      { id: uid(), sectionId, type: "assignment", course: "CSE 321", due: daysFromNow(6), done: false, demo: true,
+        titleEn: "Search algorithms assignment", titleBn: "সার্চ অ্যালগরিদমের অ্যাসাইনমেন্ট" },
       { id: uid(), sectionId, type: "lab", course: "CSE 316", due: daysFromNow(3), done: false, demo: true,
         titleEn: "Database lab report", titleBn: "ডেটাবেস ল্যাব রিপোর্ট" },
+      { id: uid(), sectionId, type: "lab", course: "CSE 318", due: daysFromNow(8), done: false, demo: true,
+        titleEn: "Socket programming lab report", titleBn: "সকেট প্রোগ্রামিংয়ের ল্যাব রিপোর্ট" },
       { id: uid(), sectionId, type: "quiz", course: "CSE 317", due: daysFromNow(4), done: false, demo: true,
         titleEn: "Quiz on routing protocols", titleBn: "রাউটিং প্রোটোকলের উপর কুইজ" },
       { id: uid(), sectionId, type: "presentation", course: "CSE 319", due: daysFromNow(7), done: false, demo: true,
         titleEn: "Project proposal presentation", titleBn: "প্রকল্প প্রস্তাবনার উপস্থাপনা" },
+      { id: uid(), sectionId, type: "presentation", course: "CSE 321", due: daysFromNow(10), done: false, demo: true,
+        titleEn: "Neural networks in everyday apps", titleBn: "দৈনন্দিন অ্যাপে নিউরাল নেটওয়ার্ক" },
       { id: uid(), sectionId, type: "exam", course: "CSE 313", due: daysFromNow(12), done: false, demo: true,
         titleEn: "Midterm examination", titleBn: "মধ্যবর্তী পরীক্ষা" },
     ],
@@ -1203,10 +1254,14 @@ function deadlineItemHtml(dl, withActions) {
       '<button type="button" class="btn btn-secondary btn-small" data-action="toggle-deadline" data-id="' +
       esc(dl.id) + '">' + esc(dl.done ? t("markUndone") : t("markDone")) + "</button></div>";
   }
+  const isPresentation = dl.type === "presentation";
+  const titleText = isPresentation
+    ? t("topic") + ": " + pick(dl, "title") : pick(dl, "title");
+  const dateLabel = isPresentation ? t("presentationDate") : t("due");
   return '<li class="list-item"><div class="grow">' +
-    '<div class="' + titleClass + '">' + esc(pick(dl, "title")) + "</div>" +
+    '<div class="' + titleClass + '">' + esc(titleText) + "</div>" +
     '<div class="meta"><span class="badge badge-type">' + esc(t("deadlineTypes")[dl.type] || dl.type) +
-    "</span> " + esc(num(dl.course)) + " · " + esc(t("due")) + ": " + esc(fmtDate(dl.due)) +
+    "</span> " + esc(num(dl.course)) + " · " + esc(dateLabel) + ": " + esc(fmtDate(dl.due)) +
     " " + deadlineStatus(dl) + "</div></div>" + actions + "</li>";
 }
 
@@ -1215,57 +1270,133 @@ function sortedDeadlines() {
     (a.done - b.done) || a.due.localeCompare(b.due));
 }
 
-function viewToday() {
-  const sec = currentSection();
-  if (!sec) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
-  const now = new Date();
+function deadlinesOfType(type) {
+  return sortedDeadlines().filter((d) => d.type === type);
+}
+
+function deadlineGroupTitle(type) {
+  const titles = {
+    assignment: t("assignments"), lab: t("labReports"),
+    presentation: t("presentations"),
+    quiz: t("deadlineTypes").quiz, exam: t("deadlineTypes").exam,
+  };
+  return titles[type] || t("deadlineTypes")[type] || type;
+}
+
+/* One deadline type (assignment / lab report / presentation / ...) with
+   its full list and a "+ Add ..." button. There is no limit: every add
+   appends another entry, e.g. three assignments from three subjects. */
+function deadlineGroupHtml(type, context, asCard) {
+  const items = deadlinesOfType(type);
+  const isOpen = addDeadlineState && addDeadlineState.view === context &&
+    addDeadlineState.type === type;
+  const prefix = "gd-" + context + "-" + type;
+  const form = isOpen
+    ? '<form id="groupedDeadlineForm" class="deadline-add-form">' +
+      '<input type="hidden" name="type" value="' + esc(type) + '">' +
+      '<div class="form-grid">' +
+      '<div class="field full"><label for="' + prefix + '-title">' +
+      esc(type === "presentation" ? t("topic") : t("title")) + "</label>" +
+      '<input id="' + prefix + '-title" name="title" required maxlength="160"></div>' +
+      '<div class="field"><label for="' + prefix + '-course">' + esc(t("courseCode")) +
+      '</label><input id="' + prefix + '-course" name="course" required maxlength="24" placeholder="CSE 317"></div>' +
+      '<div class="field"><label for="' + prefix + '-due">' +
+      esc(type === "presentation" ? t("presentationDate") : t("dueDate")) + "</label>" +
+      '<input id="' + prefix + '-due" name="due" type="date" required value="' +
+      esc(daysFromNow(3)) + '"></div>' +
+      "</div>" +
+      '<div class="row-actions"><button type="submit" class="btn">' + esc(t("add")) +
+      '</button><button type="button" class="btn btn-secondary" data-action="cancel-add-deadline">' +
+      esc(t("cancel")) + "</button></div></form>"
+    : "";
+  const inner = '<div class="toolbar deadline-group-head"><' + (asCard ? "h2" : "h3") +
+    ' style="margin:0">' + esc(deadlineGroupTitle(type)) + "</" + (asCard ? "h2" : "h3") + ">" +
+    '<span class="spacer"></span>' +
+    '<button type="button" class="btn btn-secondary btn-small" data-action="add-deadline" ' +
+    'data-context="' + esc(context) + '" data-type="' + esc(type) + '">' +
+    esc(t("addDeadlineTypes")[type]) + "</button></div>" +
+    (items.length
+      ? '<ul class="list">' + items.map((d) => deadlineItemHtml(d, true)).join("") + "</ul>"
+      : '<div class="empty">' + esc(t("noDeadlineTypes")[type]) + "</div>") + form;
+  return asCard
+    ? '<div class="card">' + inner + "</div>"
+    : '<div class="deadline-group">' + inner + "</div>";
+}
+
+function heroHtml(now) {
   const info = nextClassInfo(now);
-  let hero = "";
   if (info.running) {
     const cls = info.running.cls;
-    hero = '<div class="card hero-card"><div class="meta">' + esc(t("nowRunning")) +
+    return '<div class="card hero-card"><div class="meta">' + esc(t("nowRunning")) +
       " · " + esc(t("endsIn")) + " " + esc(fmtDuration((info.running.end - now) / 60000)) + "</div>" +
       '<div class="big">' + esc(num(cls.code)) + " — " + esc(pick(cls, "title")) + "</div>" +
       '<div class="meta">' + esc(fmtTime(cls.start)) + " – " + esc(fmtTime(cls.end)) +
       (effectiveRoom(cls) ? " · " + esc(t("room")) + " " + esc(num(effectiveRoom(cls))) : " · " + esc(t("roomTba"))) +
       " · " + esc(pick(cls, "teacher")) + "</div></div>";
-  } else if (info.upcoming) {
+  }
+  if (info.upcoming) {
     const cls = info.upcoming.cls;
     const dayLabel = info.upcoming.start.toDateString() === now.toDateString()
       ? "" : DAY_NAMES[lang][cls.day] + " · ";
-    hero = '<div class="card hero-card"><div class="meta">' + esc(t("nextClass")) +
+    return '<div class="card hero-card"><div class="meta">' + esc(t("nextClass")) +
       " · " + esc(t("startsIn")) + " " + esc(fmtDuration((info.upcoming.start - now) / 60000)) + "</div>" +
       '<div class="big">' + esc(num(cls.code)) + " — " + esc(pick(cls, "title")) + "</div>" +
       '<div class="meta">' + esc(dayLabel) + esc(fmtTime(cls.start)) + " – " + esc(fmtTime(cls.end)) +
       (effectiveRoom(cls) ? " · " + esc(t("room")) + " " + esc(num(effectiveRoom(cls))) : " · " + esc(t("roomTba"))) +
       " · " + esc(pick(cls, "teacher")) + "</div></div>";
-  } else {
-    hero = '<div class="card empty">' + esc(t("noUpcoming")) + "</div>";
   }
+  return '<div class="card empty">' + esc(t("noUpcoming")) + "</div>";
+}
 
+function todayClassesCardHtml(now) {
   const todays = itemsFor("classes")
     .filter((c) => c.day === now.getDay())
     .sort((a, b) => minutesOf(a.start) - minutesOf(b.start));
   const todayHtml = todays.length
     ? '<ul class="list">' + todays.map((c) => classItemHtml(c, false, true)).join("") + "</ul>"
     : '<div class="empty">' + esc(t("noClassToday")) + "</div>";
+  return '<div class="card"><h2>' + esc(t("todayTitle")) + " · " +
+    esc(now.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB",
+      { weekday: "long", day: "numeric", month: "long" })) + "</h2>" + todayHtml + "</div>";
+}
 
+function specialCardHtml() {
+  const special = tomorrowNotice();
+  if (!special) return "";
+  return '<div class="card special-card"><h2>🔔 ' + esc(t("tomorrowSpecial")) + "</h2>" +
+    '<ul class="list">' +
+    noticeItemHtml(special, unreadNotices().some((n) => n.id === special.id)) +
+    "</ul></div>";
+}
+
+/* Front page: everything important at a glance — today's classes in one
+   box, then assignment / lab-report / presentation deadlines below.
+   Notes and forum chat deliberately do not appear here. */
+function viewHome() {
+  if (!currentSection()) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
+  const now = new Date();
+  const other = sortedDeadlines().filter((d) => d.type === "quiz" || d.type === "exam");
+  const otherHtml = other.length
+    ? '<div class="deadline-group"><h3>' + esc(t("otherDeadlines")) + "</h3>" +
+      '<ul class="list">' + other.map((d) => deadlineItemHtml(d, true)).join("") + "</ul></div>"
+    : "";
+  return heroHtml(now) + specialCardHtml() + todayClassesCardHtml(now) +
+    '<div class="card"><h2>' + esc(t("tabs").deadlines) + "</h2>" +
+    deadlineGroupHtml("assignment", "home", false) +
+    deadlineGroupHtml("lab", "home", false) +
+    deadlineGroupHtml("presentation", "home", false) +
+    otherHtml + "</div>";
+}
+
+function viewToday() {
+  if (!currentSection()) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
+  const now = new Date();
   const upcoming = sortedDeadlines().filter((d) => !d.done).slice(0, 3);
   const deadlinesHtml = upcoming.length
     ? '<ul class="list">' + upcoming.map((d) => deadlineItemHtml(d, false)).join("") + "</ul>"
     : '<div class="empty">' + esc(t("noDeadlines")) + "</div>";
-
-  const special = tomorrowNotice();
-  const specialHtml = special
-    ? '<div class="card special-card"><h2>🔔 ' + esc(t("tomorrowSpecial")) + "</h2>" +
-      '<ul class="list">' + noticeItemHtml(special, unreadNotices().some((n) => n.id === special.id)) +
-      "</ul></div>"
-    : "";
-  return hero + specialHtml +
-    '<div class="grid grid-2">' +
-    '<div class="card"><h2>' + esc(t("todayTitle")) + " · " +
-    esc(now.toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB",
-      { weekday: "long", day: "numeric", month: "long" })) + "</h2>" + todayHtml + "</div>" +
+  return heroHtml(now) + specialCardHtml() +
+    '<div class="grid grid-2">' + todayClassesCardHtml(now) +
     '<div class="card"><h2>' + esc(t("upcomingDeadlines")) + "</h2>" + deadlinesHtml + "</div>" +
     "</div>";
 }
@@ -1300,23 +1431,8 @@ function typeOptions(types, selected) {
 
 function viewDeadlines() {
   if (!currentSection()) return '<div class="card empty">' + esc(t("noSection")) + "</div>";
-  const deadlines = sortedDeadlines();
-  return '<div class="card"><h2>' + esc(t("tabs").deadlines) + "</h2>" +
-    (deadlines.length
-      ? '<ul class="list">' + deadlines.map((d) => deadlineItemHtml(d, true)).join("") + "</ul>"
-      : '<div class="empty">' + esc(t("noDeadlines")) + "</div>") + "</div>" +
-    '<div class="card"><h2>' + esc(t("addDeadline")) + "</h2>" +
-    '<form id="publicDeadlineForm"><div class="form-grid">' +
-    '<div class="field full"><label for="pdTitle">' + esc(t("title")) + "</label>" +
-    '<input id="pdTitle" name="title" required maxlength="160"></div>' +
-    '<div class="field"><label for="pdCourse">' + esc(t("courseCode")) + "</label>" +
-    '<input id="pdCourse" name="course" required maxlength="24" placeholder="CSE 317"></div>' +
-    '<div class="field"><label for="pdType">' + esc(t("type")) + "</label>" +
-    '<select id="pdType" name="type">' + typeOptions(t("deadlineTypes"), "assignment") + "</select></div>" +
-    '<div class="field"><label for="pdDue">' + esc(t("dueDate")) + "</label>" +
-    '<input id="pdDue" name="due" type="date" required value="' + esc(daysFromNow(3)) + '"></div>' +
-    "</div>" +
-    '<button type="submit" class="btn">' + esc(t("add")) + "</button></form></div>";
+  return ["assignment", "lab", "presentation", "quiz", "exam"]
+    .map((type) => deadlineGroupHtml(type, "deadlines", true)).join("");
 }
 
 function notesListHtml() {
@@ -1524,7 +1640,7 @@ function alertFormHtml() {
 function deadlineFormHtml() {
   const item = editingItem("deadlines") || {};
   return '<form id="deadlineForm"><div class="form-grid">' +
-    fieldHtml("dfTitle", t("title"), textInput("dfTitle", "title", pick(item, "title"), 'required maxlength="160"'), true) +
+    fieldHtml("dfTitle", t("titleOrTopic"), textInput("dfTitle", "title", pick(item, "title"), 'required maxlength="160"'), true) +
     fieldHtml("dfCourse", t("courseCode"), textInput("dfCourse", "course", item.course, 'required maxlength="24" placeholder="CSE 317"')) +
     fieldHtml("dfType", t("type"),
       '<select id="dfType" name="type">' + typeOptions(t("deadlineTypes"), item.type || "assignment") + "</select>") +
@@ -1699,14 +1815,6 @@ function viewPanel() {
       meta: num(r.course) + " · " + (t("resourceTypes")[r.type] || r.type),
     })) + "</div>";
 
-  html += '<div class="panel-section card"><h2>' + esc(t("manageTeachers")) + "</h2>" +
-    "<h3>" + esc(t("addTeacher")) + "</h3>" + teacherFormHtml() +
-    panelListHtml("teachers", (teacher) => ({
-      title: pick(teacher, "name"),
-      meta: DAY_NAMES[lang][teacher.day] + " · " + fmtTime(teacher.start) + " – " +
-        fmtTime(teacher.end) + (teacher.room ? " · " + t("room") + " " + num(teacher.room) : ""),
-    })) + "</div>";
-
   if (data.demo) {
     html += '<div class="panel-section card"><h2>' + esc(t("clearDemo")) + "</h2>" +
       "<p>" + esc(t("clearDemoHelp")) + "</p>" +
@@ -1731,7 +1839,7 @@ function viewPanel() {
 /* Rendering                                                           */
 /* ------------------------------------------------------------------ */
 
-const TAB_KEYS = ["today", "notices", "alerts", "deadlines", "notes", "forum", "teachers", "panel"];
+const TAB_KEYS = ["home", "today", "notices", "alerts", "deadlines", "notes", "forum", "panel"];
 
 function render() {
   document.documentElement.lang = lang === "bn" ? "bn" : "en";
@@ -1772,7 +1880,7 @@ function render() {
     "</button>").join("");
 
   const banner = document.getElementById("alertBanner");
-  const latest = view === "today" ? sortedAlerts()[0] : null;
+  const latest = (view === "home" || view === "today") ? sortedAlerts()[0] : null;
   const special = view === "today" ? tomorrowNotice() : null;
   banner.innerHTML =
     (special
@@ -1795,13 +1903,13 @@ function render() {
   flash = null;
 
   const views = {
+    home: viewHome,
     today: viewToday,
     notices: viewNotices,
     alerts: viewAlerts,
     forum: viewForum,
     deadlines: viewDeadlines,
     notes: viewNotes,
-    teachers: viewTeachers,
     panel: viewPanel,
   };
   document.getElementById("view").innerHTML = flashHtml + views[view]();
@@ -1885,6 +1993,7 @@ function setLanguage(next) {
 document.getElementById("sectionSelect").addEventListener("change", (event) => {
   data.selectedSectionId = event.target.value;
   replyToId = null;
+  addDeadlineState = null;
   pdfReviewRows = null;
   const student = currentStudent();
   if (student) student.sectionId = data.selectedSectionId;
@@ -1913,6 +2022,14 @@ document.addEventListener("click", (event) => {
 
   if (action === "tab") {
     view = button.dataset.view;
+    render();
+  } else if (action === "add-deadline") {
+    addDeadlineState = { view: button.dataset.context, type: button.dataset.type };
+    render();
+    const input = document.querySelector("#groupedDeadlineForm input[name='title']");
+    if (input) input.focus();
+  } else if (action === "cancel-add-deadline") {
+    addDeadlineState = null;
     render();
   } else if (action === "toggle-deadline") {
     const dl = data.deadlines.find((d) => d.id === button.dataset.id);
@@ -2015,7 +2132,7 @@ document.addEventListener("submit", async (event) => {
   const values = formValues(form);
 
   try {
-    if (form.id === "publicDeadlineForm") {
+    if (form.id === "groupedDeadlineForm" || form.id === "publicDeadlineForm") {
       if (upsert("deadlines", {
         title: values.title, course: values.course, type: values.type,
         due: values.due, done: false,
@@ -2240,10 +2357,11 @@ if (typeof module !== "undefined" && module.exports) {
     parseRoutineText, extractPdfText, extractTextFromContentStream,
     normalizeUniversityId, validUniversityId, noteImageFits,
     effectiveRoom, MAX_NOTE_IMAGE_CHARS, STRINGS, hashPassword, randomSaltHex,
+    viewHome, viewDeadlines, deadlineGroupHtml, TAB_KEYS,
   };
 }
 
 /* Keep the "running now / next class" card fresh. */
-setInterval(() => { if (view === "today") render(); }, 60000);
+setInterval(() => { if (view === "home" || view === "today") render(); }, 60000);
 
 render();
