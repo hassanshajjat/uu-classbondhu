@@ -1,0 +1,98 @@
+# Build the UU ClassBondhu Android APK and publish it as a GitHub Release
+# download (uu-pwa-app-v1):
+#   https://github.com/hassanshajjat/uu-classbondhu/releases/download/app-latest/UU-ClassBondhu.apk
+# The APK is a tiny WebView shell around the live web app, so web updates
+# reach installed apps instantly; this workflow only needs to run when
+# the Android wrapper itself changes (or manually).
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "tools/make_icons.py"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # No Gradle wrapper jar is committed, so install Gradle 8.7
+      # (pairs with AGP 8.5.2) directly. The Android SDK is preinstalled
+      # on ubuntu-latest runners (ANDROID_HOME), compileSdk 34 included.
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      # Icon PNGs are generated, not committed (binary files cannot be
+      # pushed through the usual tooling), so build them here first.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate icons
+        run: |
+          pip install pillow
+          python tools/make_icons.py
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk UU-ClassBondhu.apk
+
+      - name: Upload APK as workflow artifact (backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: UU-ClassBondhu-apk
+          path: UU-ClassBondhu.apk
+
+      - name: Publish APK to the app-latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > release-notes.md <<'EOF'
+          ## 📲 UU ClassBondhu Android app
+
+          **Download `UU-ClassBondhu.apk` below and install it** — routine, CR alerts, deadlines, class notes, forum and polls, in English and বাংলা।
+
+          ইনস্টল: APK ডাউনলোড করে খুলো। Android জিজ্ঞেস করলে "unknown apps" থেকে ইনস্টলের অনুমতি দাও (ব্রাউজার/Files অ্যাপের জন্য)।
+
+          Install: download the APK and open it. If Android asks, allow installs from unknown apps (for your browser/Files app).
+
+          Notes:
+          - The app loads the live web version, so it always stays up to date.
+          - Debug-signed build. If updating over an older install fails with a signature error, uninstall the old app first, then install this one.
+          - Prefer no APK? Open https://hassanshajjat.github.io/uu-classbondhu/ in Chrome and tap ⋮ → "Install app".
+          EOF
+          if gh release view app-latest >/dev/null 2>&1; then
+            gh release upload app-latest UU-ClassBondhu.apk --clobber
+            gh release edit app-latest \
+              --title "UU ClassBondhu Android app (latest)" \
+              --notes-file release-notes.md
+          else
+            gh release create app-latest UU-ClassBondhu.apk \
+              --title "UU ClassBondhu Android app (latest)" \
+              --notes-file release-notes.md
+          fi
