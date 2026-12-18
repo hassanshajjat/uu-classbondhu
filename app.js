@@ -23,6 +23,7 @@ const SUPABASE_NOTES_BUCKET = "class-notes";
 const SUPABASE_PHOTOS_BUCKET = "profile-photos";
 const FEATURE_MARKER = "uu-students-polls-v1"; // student login + profile + polls
 const COUNTDOWN_MARKER = "uu-countdown-seconds-v1"; // live HH:MM:SS deadline countdowns
+const CHAT_CLEAR_MARKER = "uu-chat-clear-v2"; // sent forum text never stays in the box
 const SYNC_POLL_MS = 15000;
 
 /* ------------------------------------------------------------------ */
@@ -849,6 +850,13 @@ let forumPollTimer = null;
 let forumDraft = { name: "", message: "" };
 let forumSuppressDraftCapture = false; // set on send/failure so renderForum
 // does not resurrect the just-sent text from the old textarea into the draft
+/* uu-chat-clear-v2: remember the last sent message so a stale copy left
+   in the textarea/draft by any re-render path can be recognised and
+   cleared — unless the student has genuinely typed since sending. */
+let lastSentForumMessage = "";
+let lastSentForumAt = 0;
+let forumTypedSinceSend = false; // input event in the box after a send
+let forumSendSeq = 0; // guards overlapping sends from clearing each other
 let forumScrollForce = false;
 let authOpen = false;
 let authMode = "login"; // login | setup | profile
@@ -3468,6 +3476,27 @@ function forumListHtml() {
   return '<ul class="chat-list">' + rows + "</ul>";
 }
 
+/* uu-chat-clear-v2: is this text just a stale copy of the message that
+   was sent moments ago (left behind by a re-render), rather than new
+   typing? Only within 10s of sending and only if the student has not
+   typed in the box since — genuinely new typing is never erased, even
+   if it happens to be the same words typed again. */
+function forumTextIsStaleSent(text) {
+  return !!lastSentForumMessage && !forumTypedSinceSend &&
+    String(text || "").trim() === lastSentForumMessage &&
+    Date.now() - lastSentForumAt <= 10000;
+}
+
+/* uu-chat-clear-v2, final defence after a successful post: if the live
+   box (or the saved draft) still holds exactly the sent message and the
+   student has not typed anything new since, clear both. */
+function clearForumComposerAfterSend(sentMessage) {
+  if (forumTypedSinceSend) return;
+  const el = document.getElementById("forumMessage");
+  if (el && el.value.trim() === sentMessage) el.value = "";
+  if (forumDraft.message.trim() === sentMessage) forumDraft.message = "";
+}
+
 function renderForum() {
   const overlay = document.getElementById("forumOverlay");
   const sheet = document.getElementById("forumSheet");
@@ -3478,10 +3507,16 @@ function renderForum() {
   // Preserve draft, focus and scroll position across poll re-renders;
   // only auto-scroll when already near the bottom (Messenger-style).
   const msgInput = document.getElementById("forumMessage");
-  if (msgInput && !forumSuppressDraftCapture) forumDraft.message = msgInput.value;
+  const capturedStale = !!(msgInput && !forumSuppressDraftCapture &&
+    forumTextIsStaleSent(msgInput.value));
+  if (msgInput && !forumSuppressDraftCapture) {
+    // A stale copy of the just-sent message is not a draft (uu-chat-clear-v2).
+    forumDraft.message = capturedStale ? "" : msgInput.value;
+  }
   forumSuppressDraftCapture = false;
+  if (forumTextIsStaleSent(forumDraft.message)) forumDraft.message = "";
   const activeId = document.activeElement && document.activeElement.id;
-  const selStart = msgInput && activeId === "forumMessage"
+  const selStart = msgInput && activeId === "forumMessage" && !capturedStale
     ? msgInput.selectionStart : null;
   const oldScroll = document.getElementById("forumScroll");
   const nearBottom = !oldScroll ||
@@ -3630,6 +3665,12 @@ async function postForumMessage(message) {
   // Messenger/WhatsApp-style: the box clears the moment you hit send.
   // Clear the live textarea too and stop renderForum from capturing the
   // old text back into the draft (that was resurrecting sent messages).
+  // uu-chat-clear-v2: also remember what was sent, so any stale copy a
+  // later re-render tries to restore can be recognised and dropped.
+  const sendSeq = ++forumSendSeq;
+  lastSentForumMessage = cleanMessage;
+  lastSentForumAt = Date.now();
+  forumTypedSinceSend = false;
   forumDraft = { name: payload.name, message: "" };
   forumSuppressDraftCapture = true;
   const liveInput = document.getElementById("forumMessage");
@@ -3658,9 +3699,22 @@ async function postForumMessage(message) {
       m.id === temp.id ? Object.assign({}, temp, saved, { pending: false }) : m);
     markForumSeen();
     renderForum();
+    if (sendSeq === forumSendSeq) {
+      // uu-chat-clear-v2: restart the stale-copy window from success
+      // (the network may have been slow), then sweep the live box and
+      // draft one last time in case the sent text is still sitting there.
+      lastSentForumAt = Date.now();
+      clearForumComposerAfterSend(cleanMessage);
+    }
     return true;
   } catch (err) {
     forumMessagesServer = forumMessagesServer.filter((m) => m.id !== temp.id);
+    // The message was NOT sent, so it is no longer "last sent": the
+    // restored draft below must survive later re-renders (uu-chat-clear-v2).
+    if (sendSeq === forumSendSeq) {
+      lastSentForumMessage = "";
+      lastSentForumAt = 0;
+    }
     // Sending failed: put the message back in the box (unless the student
     // already typed something new while it was sending — keep that).
     const currentInput = document.getElementById("forumMessage");
@@ -3909,10 +3963,16 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Enter" && event.target.id === "forumMessage" &&
-      !event.shiftKey) {
+      !event.shiftKey && !event.isComposing) {
+    // Enter sends through the same submit path as the send button, so
+    // postForumMessage clears the box the same way (uu-chat-clear-v2).
     event.preventDefault();
     const form = document.getElementById("forumForm");
-    if (form) form.requestSubmit();
+    if (form) {
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event("submit",
+        { bubbles: true, cancelable: true }));
+    }
     return;
   }
   if (event.key !== "Escape") return;
@@ -3924,6 +3984,13 @@ document.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("input", (event) => {
+  if (event.target.id === "forumMessage") {
+    // Genuine typing after a send: whatever is in the box now is a new
+    // draft and must never be swept away as a stale sent copy, even if
+    // it is the same words again (uu-chat-clear-v2).
+    forumTypedSinceSend = true;
+    forumDraft.message = event.target.value;
+  }
   if (event.target.id === "studentsBulk") {
     studentsBulkCount = parseStudentList(event.target.value).length;
     const preview = document.getElementById("studentsPreview");
@@ -4534,7 +4601,7 @@ if (typeof module !== "undefined" && module.exports) {
     forumPollsHtml, avatarHtml, studentsPanelHtml, renderAuth, openAuth,
     openPollCreate, renderPollCreate,
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
-    COUNTDOWN_MARKER,
+    COUNTDOWN_MARKER, CHAT_CLEAR_MARKER,
   };
 }
 
