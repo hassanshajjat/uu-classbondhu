@@ -27,7 +27,14 @@ const CHAT_CLEAR_MARKER = "uu-chat-clear-v2"; // sent forum text never stays in 
 const POLL_FINAL_MARKER = "uu-poll-final-v1"; // a cast vote can never be changed
 const PWA_MARKER = "uu-pwa-app-v1"; // installable app + Android APK download
 const MOBILE_THEME_UPDATE_MARKER = "uu-mobile-theme-update-v1"; // phone fit + theme choice + update banner
-const APP_VERSION = "2026-12-18 · uu-mobile-theme-update-v1";
+const FORCE_UPDATE_MARKER = "uu-force-update-v1"; // installed apps self-detect new releases
+/* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
+   app, bump APP_VERSION here AND "version" in version.json to the same
+   new value, and bump the SW CACHE_NAME in sw.js to match. Installed
+   apps poll version.json (no-store) and show the update banner when it
+   differs from APP_VERSION, so a forgotten bump means no banner. */
+const APP_VERSION = "uu-force-update-v1";
+const APP_RELEASE_DATE = "2026-12-18";
 const SYNC_POLL_MS = 15000;
 
 /* ------------------------------------------------------------------ */
@@ -1027,11 +1034,16 @@ window.addEventListener("appinstalled", () => {
 let swRegistration = null;
 let updateBannerDismissed = false;
 let updateReloadPending = false;
+/* uu-force-update-v1: true when version.json on the server names a
+   different release than this running copy — the installed app is stale
+   even if no service worker is waiting (WebView/HTTP cache can pin an
+   old shell so the new worker is never even discovered). */
+let remoteVersionMismatch = false;
 
 function renderUpdateBanner() {
   let banner = document.getElementById("updateBanner");
   const waiting = swRegistration && swRegistration.waiting;
-  const show = !!waiting && !updateBannerDismissed;
+  const show = (!!waiting || remoteVersionMismatch) && !updateBannerDismissed;
   if (!show) { if (banner) banner.remove(); return; }
   if (!banner) {
     banner = document.createElement("div");
@@ -1048,7 +1060,38 @@ function renderUpdateBanner() {
     esc(t("updateDismiss")) + '">✕</button>';
 }
 
+/* uu-force-update-v1: nuclear refresh for a stale installed app —
+   delete every Cache Storage cache, drop the service worker, then
+   reload so the shell is fetched fresh from the network. Login/session
+   live in localStorage and are NOT touched. */
+async function forceRefreshApp() {
+  try {
+    if (window.caches && caches.keys) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+  } catch (err) { /* cache clear is best-effort; reload anyway */ }
+  try {
+    if ("serviceWorker" in navigator &&
+        navigator.serviceWorker.getRegistrations) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map(async (registration) => {
+        try { await registration.update(); } catch (err) { /* ignore */ }
+        try { await registration.unregister(); } catch (err) { /* ignore */ }
+      }));
+    }
+  } catch (err) { /* ignore */ }
+  window.location.reload();
+  return true;
+}
+
 function applyWaitingUpdate() {
+  /* A version mismatch means this copy is stale regardless of worker
+     state: clear everything and reload fresh (uu-force-update-v1). */
+  if (remoteVersionMismatch) {
+    forceRefreshApp();
+    return true;
+  }
   const waiting = swRegistration && swRegistration.waiting;
   if (!waiting) return false;
   updateReloadPending = true;
@@ -1056,8 +1099,41 @@ function applyWaitingUpdate() {
   return true;
 }
 
+/* uu-force-update-v1: ask the server which release is current.
+   version.json is fetched no-store with a timestamp so no cache layer
+   (HTTP, service worker, WebView) can answer with a stale copy.
+   Offline/errors stay silent — the banner only appears on a definite
+   mismatch. Returns "update-ready" | "up-to-date" | null (unknown). */
+async function checkRemoteVersion() {
+  try {
+    if (typeof fetch !== "function") return null;
+    const response = await fetch(
+      "version.json?t=" + Date.now(), { cache: "no-store" });
+    if (!response || !response.ok) return null;
+    const data = await response.json();
+    if (!data || typeof data.version !== "string" || !data.version) {
+      return null;
+    }
+    if (data.version !== APP_VERSION) {
+      if (!remoteVersionMismatch) updateBannerDismissed = false;
+      remoteVersionMismatch = true;
+      renderUpdateBanner();
+      return "update-ready";
+    }
+    remoteVersionMismatch = false;
+    renderUpdateBanner();
+    return "up-to-date";
+  } catch (err) {
+    return null; // offline or file:// preview: never nag
+  }
+}
+
 async function checkForUpdates() {
-  if (!swRegistration) return "unsupported";
+  /* Version check first: it works even where service workers don't
+     (Android WebView shell, plain browser tab). */
+  const remote = await checkRemoteVersion();
+  if (remote === "update-ready") return "update-ready";
+  if (!swRegistration) return remote === "up-to-date" ? "up-to-date" : "unsupported";
   try { await swRegistration.update(); } catch (err) { return "unsupported"; }
   if (swRegistration.waiting) {
     updateBannerDismissed = false;
@@ -1067,6 +1143,14 @@ async function checkForUpdates() {
   if (swRegistration.installing) return "installing";
   return "up-to-date";
 }
+
+/* Self-detect new releases: on load, every 5 minutes, and whenever the
+   app comes back to the foreground (uu-force-update-v1). */
+checkRemoteVersion();
+setInterval(checkRemoteVersion, 5 * 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) checkRemoteVersion();
+});
 
 function watchServiceWorker(registration) {
   swRegistration = registration;
@@ -3682,7 +3766,7 @@ function renderAbout() {
     '<p>' + esc(t("installHelp")) + "</p>" +
     '<p>' + esc(t("updateHelp")) + "</p>" +
     '<p class="about-version">' + esc(t("appVersion")) + ": " +
-    esc(APP_VERSION) + "</p>";
+    esc(APP_RELEASE_DATE + " · " + APP_VERSION) + "</p>";
 }
 
 function forumSavedName() {
@@ -4935,11 +5019,13 @@ if (typeof module !== "undefined" && module.exports) {
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
     COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
     PWA_MARKER, isStandaloneApp, renderInstallBanner,
-    MOBILE_THEME_UPDATE_MARKER, APP_VERSION,
+    MOBILE_THEME_UPDATE_MARKER, FORCE_UPDATE_MARKER, APP_VERSION,
     applyTheme, effectiveTheme, checkForUpdates, applyWaitingUpdate,
+    checkRemoteVersion, forceRefreshApp,
     renderUpdateBanner,
     getThemeChoice: () => themeChoice,
     setSwRegistrationForTest: (reg) => { swRegistration = reg; },
+    getRemoteVersionMismatch: () => remoteVersionMismatch,
   };
 }
 

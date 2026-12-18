@@ -16,7 +16,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 /**
- * UU ClassBondhu Android shell (uu-pwa-app-v1).
+ * UU ClassBondhu Android shell (uu-pwa-app-v1, uu-force-update-v1).
  *
  * A deliberately tiny native wrapper around the live web app: the board,
  * forum, polls and every future update ship through GitHub Pages, while
@@ -54,6 +54,11 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        // uu-force-update-v1: never let the WebView HTTP cache pin an
+        // old app shell — revalidate with the server like a browser.
+        // (The web app also self-detects new releases via version.json
+        // and offers a Refresh banner that clears caches.)
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setUserAgentString(settings.getUserAgentString()
                 + " UUClassBondhuApp/1.0");
 
@@ -118,6 +123,12 @@ public class MainActivity extends Activity {
                 // Nothing can open it; ignore.
             }
         });
+
+        // uu-force-update-v1: start every cold launch from a clean HTTP
+        // cache so a newly published web version is picked up at once.
+        // DOM storage / localStorage (login session, language, theme)
+        // are untouched — clearCache only drops cached resources.
+        webView.clearCache(true);
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState);

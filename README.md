@@ -35,11 +35,20 @@ notices and receives a notification whenever the CR makes a change — in
   it lands on the home screen and opens fullscreen like a real app, with
   automatic updates. On iPhone/iPad: **Share → Add to Home Screen**.
 - **🔄 Updates:** the APK always loads the live version, so it updates
-  itself — no need to download again. In the installed web app (PWA), a
+  itself — no need to download again. Installed apps (APK and PWA) also
+  check `version.json` on the server when opened, every 5 minutes, and
+  when brought back to the foreground; if a newer release exists, a
   "নতুন আপডেট এসেছে — রিফ্রেশ করো / Update available — Refresh" banner
-  appears when a new version is ready; you can also check any time from
-  the app's **⋮ → Check for updates**. The app version is shown in
+  appears and tapping Refresh clears the app caches and reloads the new
+  version. You can also check any time from the app's
+  **⋮ → Check for updates**. The app version is shown in
   **⋮ → About & help**.
+  - *Maintainers (uu-force-update-v1):* on **every push** that changes
+    the app, bump `APP_VERSION` in `app.js`, `"version"` in
+    `version.json`, and `CACHE_NAME` in `sw.js` to the same new value —
+    installed apps only show the update banner when `version.json`
+    differs from their built-in `APP_VERSION`, so a forgotten bump
+    means no banner.
 - **🌙 Theme:** Light / Dark / Auto (follows the phone) from the app's
   **⋮ menu**; the choice is remembered on the device.
 

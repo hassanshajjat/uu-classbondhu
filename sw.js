@@ -1,4 +1,5 @@
-/* UU ClassBondhu service worker (uu-pwa-app-v1, uu-mobile-theme-update-v1).
+/* UU ClassBondhu service worker (uu-pwa-app-v1, uu-mobile-theme-update-v1,
+   uu-force-update-v1).
    Makes the app installable and usable offline for the app shell.
    Strategy: network-first for the shell (HTML/CSS/JS/manifest) so new
    versions arrive immediately, cache fallback when offline; cache-first
@@ -9,8 +10,10 @@
 
 /* Cache version = release marker: bumping it makes browsers install a
    new worker, which then WAITS until the student taps Refresh on the
-   update banner (or the ⋮ menu check finds it). */
-const CACHE_NAME = "uu-mobile-theme-update-v1";
+   update banner (or the ⋮ menu check finds it).
+   RELEASE CHECKLIST (uu-force-update-v1): bump this together with
+   APP_VERSION in app.js and "version" in version.json on every push. */
+const CACHE_NAME = "uu-force-update-v1";
 const SHELL = [
   "./",
   "./index.html",
@@ -29,7 +32,10 @@ self.addEventListener("install", (event) => {
      swapping versions silently mid-use. First-ever install has no old
      worker to wait behind, so it activates immediately as before. */
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL))
+    caches.open(CACHE_NAME).then((cache) =>
+      /* cache:"reload" so precaching can never store a stale shell
+         served from the HTTP cache (uu-force-update-v1). */
+      cache.addAll(SHELL.map((path) => new Request(path, { cache: "reload" }))))
   );
 });
 
@@ -59,6 +65,14 @@ self.addEventListener("fetch", (event) => {
      other cross-origin request — live data must stay live. */
   if (url.origin !== self.location.origin) return;
 
+  /* version.json must always come straight from the network, never
+     from any cache — installed apps compare it against their own
+     APP_VERSION to self-detect updates (uu-force-update-v1). */
+  if (url.pathname.endsWith("/version.json")) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+
   const isIcon = url.pathname.includes("/icons/");
   if (isIcon) {
     /* Icons rarely change: cache-first, refresh in the background. */
@@ -79,9 +93,16 @@ self.addEventListener("fetch", (event) => {
 
   /* App shell: network-first so updates land at once (the ?v= cache-bust
      in index.html also helps), falling back to the cached shell offline.
-     Navigations fall back to the cached index page. */
+     Navigations fall back to the cached index page.
+     uu-force-update-v1: cache:"no-cache" revalidates with the server so
+     a stale HTTP cache can never pin an old shell in an installed app.
+     Navigations are re-fetched by URL because some browsers reject a
+     non-default cache mode on navigate-mode requests. */
+  const networkRequest = request.mode === "navigate"
+    ? fetch(request.url, { cache: "no-cache", credentials: "same-origin" })
+    : fetch(request, { cache: "no-cache" });
   event.respondWith(
-    fetch(request)
+    networkRequest
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
