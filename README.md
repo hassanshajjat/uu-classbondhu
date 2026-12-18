@@ -29,16 +29,20 @@ notices and receives a notification whenever the CR makes a change — in
   discussion forum (removed; code/data kept dormant in case it is ever
   re-added). Notes are view-only too; the CR uploads note pictures from the
   panel
-- **One generated CR credential** — at first CR-panel setup the app
-  **randomly generates one CR user ID + password** and shows it **once**
-  (with a copy button). Whoever enters them unlocks the CR/admin panel, so
-  they are **given only to the CR, nobody else**. The panel can regenerate
-  a new credential at any time, which immediately cancels the old one
-- **Change notifications** — every CR change (routine import/edit, room set,
+- **One CR account in Supabase** — exactly one authenticated user exists
+  (`cr@uu-classbondhu.app`, user ID `cr`), created in the Supabase
+  dashboard and **given only to the CR, nobody else**. Public sign-ups are
+  disabled, so nobody else can become a writer. The CR logs in from the
+  panel with that user ID + password (Supabase Auth); students never log in
+- **Shared board + change notifications (Supabase)** — the board lives in
+  Supabase (`board_state`), so every student on every device sees the same
+  notices. Every CR change (routine import/edit, room set,
   assignment/lab-report/presentation/quiz/exam add-edit-delete, special
-  notice, CR alert, note-picture upload, section changes) creates a
-  notification entry saying what changed and when, shown to all viewers in
-  the **Notifications** tab with an unread badge count and mark-all-read
+  notice, CR alert, note-picture upload, section changes) also inserts a
+  notification row saying what changed and when; students see it in the
+  **Notifications** tab with an unread badge and mark-all-read. The app
+  polls Supabase every ~15 seconds and on tab focus, so changes arrive
+  without refreshing. These are in-app notifications, not phone push
 - **Today's class board** — running class / next class with a live countdown,
   time and room, computed automatically from the weekly routine for each day
 - **Routine PDF import** — the CR uploads the university routine PDF once;
@@ -54,8 +58,7 @@ notices and receives a notification whenever the CR makes a change — in
   the latest alert is pinned as a banner on the board
 - **Tomorrow / special notices** — the CR posts a dated special announcement
   (defaults to tomorrow); it appears on the Home notice board and in its own
-  tab with an unread indicator. These are in-app notifications only — true
-  push notifications to phones need a backend/database
+  tab with an unread indicator
 - **Deadline notices with countdown** — assignments, **lab reports**,
   quizzes, exams and presentations are shown like notices with days-left
   countdown badges, grouped by type on the Home page and in the Deadlines
@@ -70,19 +73,24 @@ notices and receives a notification whenever the CR makes a change — in
   code (e.g. `CSE 317`); the CR can upload a picture of the class notes for
   students who missed the class, tagged by course and class date. Pictures
   are resized/compressed in the browser with a size guard before storage,
-  and students can view them enlarged or download them
+  and students can view them enlarged or download them. New pictures are
+  uploaded to the Supabase Storage bucket `class-notes` (public read,
+  CR-only write) and the board stores the public URL; older pictures kept
+  as data URLs still render
 - **CR entry panel** — create a department–semester–section, import the
   routine PDF, and add/edit/delete routine classes, alerts, special notices,
   deadlines and notes (with pictures); clear all demo data in one
   click once real data is entered
 - **CR login** — the board is open for everyone to view, but the entry panel
-  stays locked until the generated CR user ID + password are entered (see
-  the security note below)
+  stays locked until the CR user ID + password are entered (Supabase Auth;
+  see the security note below)
 - **English / বাংলা toggle** — every screen, form and demo label is translated;
   Bangla is the default, the choice is remembered, and the Bangla version uses
   Bengali numerals and day names
 - **Mobile-first** — bottom navigation on small screens, accessible labels and
-  focus states, works fully offline (no CDNs, no web fonts)
+  focus states, no CDNs or web fonts; the last fetched board is cached in
+  `localStorage` for instant first paint and offline viewing (clearly
+  labelled, and superseded by the shared board when reachable)
 
 ## 🚀 Run it locally
 
@@ -97,44 +105,60 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-On first run the app seeds **clearly labelled demo data** so every feature can
-be tried immediately. Data is stored in the browser's `localStorage`.
+Until the CR saves for the first time, the app shows **clearly labelled
+demo data** so every feature can be tried immediately; that first CR save
+seeds the shared Supabase board. Anonymous visitors can never write.
 
 ## 🌐 GitHub Pages
 
 This repository is ready for GitHub Pages as-is: enable **Settings → Pages →
 Deploy from a branch → `main` / root**, and `index.html` will be served.
-HTTPS on Pages also means the CR password hashing (WebCrypto) works.
+The app talks to Supabase over HTTPS from the browser; the publishable
+(anon) key in `app.js` is public by design and Row Level Security does
+the real enforcement (see below).
 
 ## 🔐 Security note (please read)
 
-The CR login is **prototype-grade, client-side protection only**:
+- **Students are read-only, enforced by the database.** Supabase Row Level
+  Security (`supabase/schema.sql`) allows public `SELECT` on the board,
+  notifications and note pictures, and allows `UPDATE`/`INSERT`/uploads
+  only to an **authenticated** user. There is exactly one such user — the
+  CR account (`cr@uu-classbondhu.app`) — and **public sign-ups are
+  disabled** in the dashboard, so nobody else can register and write.
+- **Give the CR user ID and password only to the CR.** To rotate the
+  password, change it in Supabase (**Authentication → Users**) and give
+  the new one only to the CR. Never commit a secret/service key or any
+  password to this repository; the publishable key in `app.js` is public
+  by design and cannot write on its own.
+- A failed save is never shown as saved: the change stays on the CR's
+  device with a retry banner until it really reaches Supabase.
+- University data should only ever be integrated with official permission
+  from the university IT office — never by sharing My UU credentials or
+  scraping the portal.
 
-- There is **no default or hardcoded credential**. At first setup the app
-  **randomly generates** one CR user ID (e.g. `CR-XXXXXX`) and password and
-  shows them **once**; give them **only to the CR**. Regenerating from the
-  panel immediately invalidates the old credential. (Upgrading from the old
-  self-chosen-password version: log in once with the old password, then the
-  panel requires generating the random credential, which replaces it.)
-- The password is **never stored in plain text**. Only the user ID, a random
-  salt and the SHA-256 hash of `salt:userId:password` (via WebCrypto) are
-  kept in `localStorage`. The unlocked session lives in `sessionStorage`
-  and can be locked manually.
-- However, all data lives in one browser's `localStorage`. Anyone with full
-  access to that device/browser profile could tamper with local data, and
-  different students on different devices do **not** share the same board,
-  credential, notifications or note pictures yet — in this static copy the
-  credential, data and notifications are **per-browser** until a
-  backend/database is connected, and true phone push notifications need
-  that backend.
-- A real deployment needs a **backend server** with proper accounts,
-  authentication, per-section CR roles and a shared database. University data
-  should only ever be integrated with official permission from the university
-  IT office — never by sharing My UU credentials or scraping the portal.
-- Lost the generated CR credential? In this prototype, clearing the site's
-  browser data resets the app (including all entered data) and a new
-  credential can be generated. Another reason the backend version needs
-  proper account recovery.
+## 🗄 Supabase setup
+
+The live project is the free-tier `uu-classbondhu` project (Singapore
+region). To recreate it from scratch:
+
+1. Create a free Supabase project.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) in the SQL Editor
+   (board + notifications tables, RLS policies, realtime publication,
+   `class-notes` storage bucket).
+3. In **Authentication → Users**, create the single CR user
+   `cr@uu-classbondhu.app` with a strong password, and give the user ID
+   (`cr`) and password **only to the CR**.
+4. In **Authentication → Providers → Email**, turn **off** "Allow new
+   users to sign up".
+5. Put the project URL and publishable (anon) key in the config block at
+   the top of `app.js`.
+
+Free-tier note: a free project **pauses after about a week of
+inactivity** (e.g. a semester break) and has no automatic backups.
+Resuming from the dashboard restores it without data loss; while paused,
+the app shows the last cached board with an offline notice. For 40
+students the free limits (500 MB database, 1 GB storage, 5 GB egress)
+are far more than this notice board needs.
 
 ## 🗂 Project structure
 
@@ -142,18 +166,17 @@ The CR login is **prototype-grade, client-side protection only**:
 index.html   Page skeleton and header
 styles.css   Mobile-first styles, bottom navigation on small screens
 app.js       Translations, demo seed, notice-board views, notifications,
-             CR panel, PDF routine import, generated CR credential, storage
+             CR panel, PDF routine import, Supabase sync/auth/storage
+supabase/    schema.sql — tables, RLS policies, storage bucket
 ```
 
 ## 🛣 Roadmap
 
-- [ ] Backend/database: shared data and one real CR credential per section,
-      so notices, notifications and note pictures are the same for every
-      student on every device
+- [x] Backend/database (Supabase): shared board, one CR account, change
+      notifications and note-picture storage for every student
 - [ ] True push notifications to students' phones whenever the CR changes
       anything (routine, room, deadlines, special notices, alerts)
-- [ ] Server-side file storage for note pictures and previous questions
-      (the static copy keeps resized pictures in `localStorage` only)
+- [ ] Per-section CR accounts if more sections join (today: one CR account)
 - [ ] Teacher consultation hours (removed from the UI for now; the data
       model is kept dormant so it can be re-added later)
 - [ ] Lost & found, club events and project-team finder
