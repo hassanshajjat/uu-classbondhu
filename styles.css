@@ -177,6 +177,8 @@ body {
 .badge-cancel { background: var(--red-soft); color: var(--red); }
 .badge-room, .badge-time { background: var(--amber-soft); color: var(--amber); }
 .badge-done { background: var(--surface-muted); color: var(--muted); }
+/* uu-countdown-seconds-v1: ticking HH:MM:SS chips keep a steady width */
+.countdown-chip { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 .lang-toggle {
   display: inline-flex;

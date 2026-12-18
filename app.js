@@ -22,6 +22,7 @@ const SUPABASE_CR_EMAIL_DOMAIN = "uu-classbondhu.app"; // CR user ID "cr" -> cr@
 const SUPABASE_NOTES_BUCKET = "class-notes";
 const SUPABASE_PHOTOS_BUCKET = "profile-photos";
 const FEATURE_MARKER = "uu-students-polls-v1"; // student login + profile + polls
+const COUNTDOWN_MARKER = "uu-countdown-seconds-v1"; // live HH:MM:SS deadline countdowns
 const SYNC_POLL_MS = 15000;
 
 /* ------------------------------------------------------------------ */
@@ -88,6 +89,8 @@ const STRINGS = {
     due: "Due",
     daysLeft: "days left",
     dayLeft: "day left",
+    dayWord: "day",
+    timeLeft: "left",
     dueToday: "Due today",
     overdue: "overdue",
     done: "Done",
@@ -471,6 +474,8 @@ const STRINGS = {
     due: "জমা দেওয়ার তারিখ",
     daysLeft: "দিন বাকি",
     dayLeft: "দিন বাকি",
+    dayWord: "দিন",
+    timeLeft: "বাকি",
     dueToday: "আজকেই জমা দিতে হবে",
     overdue: "সময় পেরিয়ে গেছে",
     done: "সম্পন্ন",
@@ -842,6 +847,8 @@ let forumLoadError = false;
 let forumNotice = null; // { kind, text } shown inside the forum sheet
 let forumPollTimer = null;
 let forumDraft = { name: "", message: "" };
+let forumSuppressDraftCapture = false; // set on send/failure so renderForum
+// does not resurrect the just-sent text from the old textarea into the draft
 let forumScrollForce = false;
 let authOpen = false;
 let authMode = "login"; // login | setup | profile
@@ -1951,14 +1958,77 @@ function nextClassInfo(now) {
   return { running, upcoming };
 }
 
+/* Live countdown (uu-countdown-seconds-v1): more than 24 hours left
+   shows whole days ("৩ দিন বাকি" / "3 days left"); under 24 hours it
+   switches to HH:MM:SS ticking down every second. Deadlines are dates,
+   so the target is the end of the due day (23:59:59 local). Overdue
+   mirrors the same rule counting up. One shared 1s interval updates
+   only the [data-countdown-target] chips — no full re-render. */
+function deadlineTargetMs(iso) {
+  const d = new Date(iso + "T23:59:59");
+  return isNaN(d.getTime()) ? NaN : d.getTime();
+}
+
+function formatCountdown(targetMs, nowMs) {
+  const pad = (n) => String(n).padStart(2, "0");
+  const hms = (totalSec) => num(
+    pad(Math.floor(totalSec / 3600)) + ":" +
+    pad(Math.floor((totalSec % 3600) / 60)) + ":" +
+    pad(totalSec % 60));
+  const diff = targetMs - (nowMs === undefined ? Date.now() : nowMs);
+  if (diff >= 86400000) {
+    const days = Math.floor(diff / 86400000);
+    return {
+      state: "days",
+      text: num(days) + " " + (days === 1 ? t("dayLeft") : t("daysLeft")),
+    };
+  }
+  if (diff > 0) {
+    return {
+      state: "ticking",
+      text: hms(Math.floor(diff / 1000)) + " " + t("timeLeft"),
+    };
+  }
+  const elapsed = -diff;
+  if (elapsed >= 86400000) {
+    const days = Math.floor(elapsed / 86400000);
+    return {
+      state: "overdue",
+      text: num(days) + " " + (days === 1 ? t("dayWord") : t("daysWord")) +
+        " " + t("overdue"),
+    };
+  }
+  return {
+    state: "overdue",
+    text: hms(Math.floor(elapsed / 1000)) + " " + t("overdue"),
+  };
+}
+
+function countdownBadgeClass(state) {
+  return "badge countdown-chip " + (state === "overdue" ? "badge-cancel"
+    : state === "ticking" ? "badge-room" : "badge-type");
+}
+
+function updateCountdowns(nowMs) {
+  if (typeof document === "undefined" || !document.querySelectorAll) return;
+  document.querySelectorAll("[data-countdown-target]").forEach((el) => {
+    const target = Number(el.getAttribute("data-countdown-target"));
+    if (!target) return;
+    const formatted = formatCountdown(target, nowMs);
+    if (el.textContent !== formatted.text) el.textContent = formatted.text;
+    const cls = countdownBadgeClass(formatted.state);
+    if (el.className !== cls) el.className = cls;
+  });
+}
+
 function deadlineStatus(dl) {
   if (dl.done) return '<span class="badge badge-done">' + esc(t("done")) + "</span>";
-  const days = daysUntil(dl.due);
-  if (days < 0) return '<span class="badge badge-cancel">' + esc(num(-days)) + " " +
-    esc(days === -1 ? t("dayLeft") : t("daysLeft")) + " " + esc(t("overdue")) + "</span>";
-  if (days === 0) return '<span class="badge badge-room">' + esc(t("dueToday")) + "</span>";
-  return '<span class="badge badge-type">' + esc(num(days)) + " " +
-    esc(days === 1 ? t("dayLeft") : t("daysLeft")) + "</span>";
+  const target = deadlineTargetMs(dl.due);
+  if (!target) return "";
+  const formatted = formatCountdown(target);
+  return '<span class="' + countdownBadgeClass(formatted.state) +
+    '" data-countdown-target="' + target + '">' +
+    esc(formatted.text) + "</span>";
 }
 
 /* Notice-style deadline card: title/topic, subject, date and countdown.
@@ -3408,7 +3478,8 @@ function renderForum() {
   // Preserve draft, focus and scroll position across poll re-renders;
   // only auto-scroll when already near the bottom (Messenger-style).
   const msgInput = document.getElementById("forumMessage");
-  if (msgInput) forumDraft.message = msgInput.value;
+  if (msgInput && !forumSuppressDraftCapture) forumDraft.message = msgInput.value;
+  forumSuppressDraftCapture = false;
   const activeId = document.activeElement && document.activeElement.id;
   const selStart = msgInput && activeId === "forumMessage"
     ? msgInput.selectionStart : null;
@@ -3556,7 +3627,13 @@ async function postForumMessage(message) {
     id: "tmp-" + uid(), created_at: new Date().toISOString(), pending: true,
   });
   forumMessagesServer = (forumMessagesServer || []).concat([temp]);
+  // Messenger/WhatsApp-style: the box clears the moment you hit send.
+  // Clear the live textarea too and stop renderForum from capturing the
+  // old text back into the draft (that was resurrecting sent messages).
   forumDraft = { name: payload.name, message: "" };
+  forumSuppressDraftCapture = true;
+  const liveInput = document.getElementById("forumMessage");
+  if (liveInput) liveInput.value = "";
   forumNotice = null;
   forumScrollForce = true;
   renderForum();
@@ -3584,7 +3661,16 @@ async function postForumMessage(message) {
     return true;
   } catch (err) {
     forumMessagesServer = forumMessagesServer.filter((m) => m.id !== temp.id);
-    forumDraft = { name: payload.name, message: cleanMessage };
+    // Sending failed: put the message back in the box (unless the student
+    // already typed something new while it was sending — keep that).
+    const currentInput = document.getElementById("forumMessage");
+    const currentText = currentInput ? currentInput.value : "";
+    forumDraft = {
+      name: payload.name,
+      message: currentText.trim() && currentText.trim() !== cleanMessage
+        ? currentText : cleanMessage,
+    };
+    forumSuppressDraftCapture = true;
     forumNotice = { kind: "error", text: t("forumSendFailed") };
     renderForum();
     return false;
@@ -4447,11 +4533,17 @@ if (typeof module !== "undefined" && module.exports) {
     createPoll, votePoll, pollResults, pollCardHtml, homePollsHtml,
     forumPollsHtml, avatarHtml, studentsPanelHtml, renderAuth, openAuth,
     openPollCreate, renderPollCreate,
+    formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
+    COUNTDOWN_MARKER,
   };
 }
 
 /* Keep the "running now / next class" card fresh. */
 setInterval(() => { if (view === "home" || view === "today") render(); }, 60000);
+
+/* Tick deadline countdowns every second (uu-countdown-seconds-v1):
+   updates only the countdown chips, paused while the tab is hidden. */
+setInterval(() => { if (!document.hidden) updateCountdowns(); }, 1000);
 
 /* Shared-board sync: fetch on load, then poll (dependency-free instead
    of a Realtime websocket) and refresh when the tab regains focus, so
