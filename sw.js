@@ -1,5 +1,5 @@
 /* UU ClassBondhu service worker (uu-pwa-app-v1, uu-mobile-theme-update-v1,
-   uu-force-update-v1).
+   uu-force-update-v1, uu-professional-polish-v1).
    Makes the app installable and usable offline for the app shell.
    Strategy: network-first for the shell (HTML/CSS/JS/manifest) so new
    versions arrive immediately, cache fallback when offline; cache-first
@@ -13,7 +13,7 @@
    update banner (or the ⋮ menu check finds it).
    RELEASE CHECKLIST (uu-force-update-v1): bump this together with
    APP_VERSION in app.js and "version" in version.json on every push. */
-const CACHE_NAME = "uu-force-update-v1";
+const CACHE_NAME = "uu-professional-polish-v1";
 const SHELL = [
   "./",
   "./index.html",

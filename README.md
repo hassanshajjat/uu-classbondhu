@@ -1,15 +1,15 @@
 # UU ClassBondhu 🎓
 
-**উত্তরা ইউনিভার্সিটির শিক্ষার্থীদের জন্য বিজ্ঞপ্তি বোর্ড — হোম পেজে সবকিছু বিজ্ঞপ্তির মতো: ক্লাস রুটিন, অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনা, কাউন্টডাউনসহ। শুধু সিআরই কিছু পরিবর্তন করতে পারবেন; বাকিরা শুধু দেখবেন ও বিজ্ঞপ্তি পাবেন। ইংরেজি ও বাংলা দুই ভাষাতেই।**
+**উত্তরা ইউনিভার্সিটির শিক্ষার্থীদের জন্য বিজ্ঞপ্তি বোর্ড — হোম পেজে সবকিছু বিজ্ঞপ্তির মতো: ক্লাস রুটিন, অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনা, কাউন্টডাউনসহ। বিজ্ঞপ্তিসমূহ সেকশনের CR দ্বারা প্রকাশিত; শিক্ষার্থীরা প্রতিটি হালনাগাদের বিজ্ঞপ্তি পাবেন। ইংরেজি ও বাংলা দুই ভাষাতেই।**
 
 A notice board for **Uttara University** students: the **Home** page shows
 everything as notices — today's class routine, assignment, lab-report and
 presentation deadline notices with countdowns, special notices and CR
-alerts. **Only the CR can change anything**; everyone else only views the
-notices and receives a notification whenever the CR makes a change — in
+alerts. **Notices are published by the section CR**, and students receive
+a notification whenever an update is published — in
 **English and বাংলা**, with a language switch. No Banglish in the UI.
 
-🌐 **Live demo:** https://hassanshajjat.github.io/uu-classbondhu/
+🌐 **Live app:** https://hassanshajjat.github.io/uu-classbondhu/
 
 <p align="center">
   <a href="https://github.com/hassanshajjat/uu-classbondhu/releases/download/app-latest/UU-ClassBondhu.apk">
@@ -17,7 +17,7 @@ notices and receives a notification whenever the CR makes a change — in
   </a>
 </p>
 
-<p align="center"><b>📲 ফোনে অ্যাপটা ইনস্টল করতে উপরের বাটনে চাপ দাও — Tap the button above to download the Android app</b></p>
+<p align="center"><b>📲 ফোনে অ্যাপটি ইনস্টল করতে উপরের বোতামটি নির্বাচন করুন — Tap the button above to download the Android app</b></p>
 
 ## 📲 Download the app
 
@@ -28,17 +28,17 @@ notices and receives a notification whenever the CR makes a change — in
   native shell around the live web app, so it always stays up to date.
   It is debug-signed: if updating over an older install fails with a
   signature error, uninstall the old app first, then install the new one.
-  (APK ডাউনলোড করে খুলো; Android জিজ্ঞেস করলে "unknown apps" থেকে
-  ইনস্টলের অনুমতি দাও।)
+  (APK ডাউনলোড করে খুলুন; Android জিজ্ঞেস করলে "unknown apps" থেকে
+  ইনস্টলের অনুমতি দিন।)
 - **Install from the browser (PWA, no APK):** open the live link in
   Chrome on Android and tap **⋮ → Install app** (or the install banner) —
-  it lands on the home screen and opens fullscreen like a real app, with
+  it is added to the home screen and opens fullscreen, with
   automatic updates. On iPhone/iPad: **Share → Add to Home Screen**.
 - **🔄 Updates:** the APK always loads the live version, so it updates
   itself — no need to download again. Installed apps (APK and PWA) also
   check `version.json` on the server when opened, every 5 minutes, and
   when brought back to the foreground; if a newer release exists, a
-  "নতুন আপডেট এসেছে — রিফ্রেশ করো / Update available — Refresh" banner
+  "নতুন আপডেট উপলব্ধ — রিফ্রেশ করুন / Update available — Refresh" banner
   appears and tapping Refresh clears the app caches and reloads the new
   version. You can also check any time from the app's
   **⋮ → Check for updates**. The app version is shown in
@@ -52,7 +52,7 @@ notices and receives a notification whenever the CR makes a change — in
 - **🌙 Theme:** Light / Dark / Auto (follows the phone) from the app's
   **⋮ menu**; the choice is remembered on the device.
 
-> Student-built prototype. Not an official Uttara University service.
+> Student-developed application. Not an official Uttara University service.
 > It complements (does not replace) the university's My UU portal and LMS:
 > the gap it fills is the *live, section-level* information that usually gets
 > lost in Messenger/Facebook groups — class cancellations, room changes,
@@ -134,7 +134,7 @@ notices and receives a notification whenever the CR makes a change — in
 - **Deadline notices with countdown** — assignments, **lab reports**,
   quizzes, exams and presentations are shown like notices with days-left
   countdown badges, grouped by type on the Home page and in the Deadlines
-  tab. **Only the CR adds them**, from the unlocked CR panel, with **no
+  tab. They are **published by the CR** from the CR panel, with **no
   limit** — e.g. three assignments from three subjects can all be added one
   after another (the form stays ready for the next entry), and the same
   goes for lab reports. **Presentations** carry a **topic and presentation
@@ -151,12 +151,12 @@ notices and receives a notification whenever the CR makes a change — in
   as data URLs still render
 - **CR entry panel** — create a department–semester–section, import the
   routine PDF, and add/edit/delete routine classes, alerts, special notices,
-  deadlines and notes (with pictures); clear all demo data in one
-  click once real data is entered
+  deadlines and notes (with pictures); remove all sample content in one
+  click once official data is entered
 - **CR login** — the board is open for everyone to view, but the entry panel
   stays locked until the CR user ID + password are entered (Supabase Auth;
   see the security note below)
-- **English / বাংলা toggle** — every screen, form and demo label is translated;
+- **English / বাংলা toggle** — every screen, form and label is translated;
   Bangla is the default, the choice is remembered, and the Bangla version uses
   Bengali numerals and day names
 - **Mobile-first** — bottom navigation and floating forum button on small
@@ -178,7 +178,7 @@ python3 -m http.server 8000
 ```
 
 Until the CR saves for the first time, the app shows **clearly labelled
-demo data** so every feature can be tried immediately; that first CR save
+sample content** for illustration; that first CR save
 seeds the shared Supabase board. Anonymous visitors can never write.
 
 ## 🌐 GitHub Pages

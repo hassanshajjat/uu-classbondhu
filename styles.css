@@ -157,20 +157,32 @@ img { height: auto; }
   padding: calc(1rem + env(safe-area-inset-top)) 0 0.85rem;
   box-shadow: var(--shadow);
   position: relative;
-  /* Clip the decorative glow sideways; vertical overflow stays visible
-     so the ⋮ dropdown is never cut off. */
-  overflow-x: clip;
+  /* uu-professional-polish-v1 layering scale: page content < bottom nav
+     (50) < install banner (54) < forum FAB (55) < update banner (56)
+     < header + ⋮ menu (60) < sheets (65) < lightbox (66). The header
+     must NOT clip (overflow) or the dropdown is cut/under section row;
+     the glow is contained by .header-glow instead. */
+  z-index: 60;
 }
-.app-header::after {
+.header-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.header-glow::after {
   content: "";
   position: absolute;
   inset: auto -120px -70% auto;
   width: 340px; height: 340px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255,255,255,0.16), transparent 65%);
-  pointer-events: none;
 }
 
+/* The row holding the ⋮ button must paint above the section row below
+   it, or the open dropdown slides underneath that row
+   (uu-professional-polish-v1). */
+.header-main { z-index: 3; }
 .header-inner {
   max-width: 960px;
   margin: 0 auto;
@@ -290,6 +302,9 @@ img { height: auto; }
   z-index: 70;
   min-width: min(232px, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--surface-raised);
   color: var(--text);
   border: 1px solid var(--border);

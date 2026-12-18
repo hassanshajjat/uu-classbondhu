@@ -28,12 +28,13 @@ const POLL_FINAL_MARKER = "uu-poll-final-v1"; // a cast vote can never be change
 const PWA_MARKER = "uu-pwa-app-v1"; // installable app + Android APK download
 const MOBILE_THEME_UPDATE_MARKER = "uu-mobile-theme-update-v1"; // phone fit + theme choice + update banner
 const FORCE_UPDATE_MARKER = "uu-force-update-v1"; // installed apps self-detect new releases
+const PROFESSIONAL_POLISH_MARKER = "uu-professional-polish-v1"; // menu layering + professional copy
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and show the update banner when it
    differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-force-update-v1";
+const APP_VERSION = "uu-professional-polish-v1";
 const APP_RELEASE_DATE = "2026-12-18";
 const SYNC_POLL_MS = 15000;
 
@@ -49,13 +50,13 @@ const STRINGS = {
     semester: "Semester",
     sectionWord: "Section",
     panel: "CR panel",
-    demoBadge: "Prototype · demo data",
+    demoBadge: "Sample content",
     demoNotice:
-      "This board is showing clearly labelled demo data so you can try every feature. " +
-      "When the CR enters the real routine, all demo data can be cleared from the CR panel.",
+      "The board is currently displaying sample content for illustration. " +
+      "Once the section CR publishes the official routine, the sample content can be removed from the CR panel.",
     footer:
-      "UU ClassBondhu is a student-built app, not an official Uttara University service. " +
-      "The notice board is shared through Supabase; only the CR can change it.",
+      "UU ClassBondhu is a student-developed application and is not an official Uttara University service. " +
+      "Notices are published by the section CR.",
     tabs: {
       home: "Home",
       today: "Today",
@@ -69,7 +70,7 @@ const STRINGS = {
     todayTitle: "Today's classes",
     nowRunning: "Running now",
     nextClass: "Next class",
-    noClassToday: "No classes today. Enjoy the break!",
+    noClassToday: "No classes are scheduled for today.",
     noUpcoming: "No upcoming classes in the routine yet.",
     upcomingDeadlines: "Upcoming deadlines",
     room: "Room",
@@ -108,13 +109,13 @@ const STRINGS = {
     done: "Done",
     addDeadline: "Add a deadline",
     deadlineNoticeNote:
-      "Posted by the CR as notices with a countdown. Students can only view them.",
+      "Published by the section CR. Countdowns update in real time.",
     deadlinePanelHelp:
-      "Only the CR adds assignments, lab reports and presentations here. " +
-      "Students see them on the Home page and in the Deadlines tab as notices " +
-      "with a countdown — there is no add button for students. Add as many as " +
-      "needed, one after another; the form stays ready for the next entry. " +
-      "For a presentation, write the topic as the title.",
+      "Assignments, lab reports and presentations are published here by the CR " +
+      "and appear on the Home page and in the Deadlines tab with a live " +
+      "countdown. Multiple entries can be added in sequence; the form " +
+      "remains ready for the next entry. For a presentation, enter the " +
+      "topic as the title.",
     noDeadlines: "No deadlines for this section yet.",
     assignments: "Assignments",
     labReports: "Lab reports",
@@ -166,12 +167,12 @@ const STRINGS = {
     // CR panel + login
     panelTitle: "CR entry panel",
     panelIntro:
-      "The board is open for everyone to view. Only the CR can change the routine, " +
-      "alerts, deadlines and notes from this panel.",
+      "The notice board is publicly viewable. Content is published and " +
+      "maintained by the section CR through this panel.",
     loginTitle: "CR login",
     loginHelp:
-      "Enter the CR user ID and password. They were created in Supabase and " +
-      "given only to the CR — nobody else can open this panel.",
+      "Sign in with the CR credentials issued for this section. " +
+      "Access to this panel is restricted to the CR.",
     password: "Password",
     confirmPassword: "Confirm password",
     currentPassword: "Current password",
@@ -189,10 +190,9 @@ const STRINGS = {
       "Secure password hashing is not available in this browser context. " +
       "Open the app over HTTPS or on localhost and try again.",
     securityNote:
-      "Students read the board without logging in. Writing is enforced by " +
-      "Supabase Row Level Security: only the authenticated CR account can " +
-      "change anything, and public sign-ups are disabled, so nobody else " +
-      "can become a writer. Give the CR user ID and password only to the CR.",
+      "Students can view the board without signing in. Publishing access is " +
+      "restricted to the authenticated CR account, and public registration " +
+      "is disabled. CR credentials must not be shared.",
     createSection: "Create a section",
     create: "Create section",
     deleteSection: "Delete this section",
@@ -207,12 +207,12 @@ const STRINGS = {
     addAlert: "Post an alert",
     addResource: "Add notes / question",
     addTeacher: "Add a teacher",
-    clearDemo: "Clear all demo data",
+    clearDemo: "Remove sample content",
     clearDemoHelp:
-      "Removes every demo entry and the prototype label. Data you entered yourself is kept, " +
-      "and demo data will not come back.",
-    confirmClearDemo: "Clear all demo data now?",
-    demoCleared: "Demo data cleared. This board now shows only real entries.",
+      "Removes all sample entries and the sample-content label. Entries you " +
+      "published yourself are kept, and sample content will not return.",
+    confirmClearDemo: "Remove all sample content now?",
+    demoCleared: "Sample content removed. The board now shows published entries only.",
     // Routine PDF, special notices, forum, student login, note pictures
     tomorrowSpecial: "Tomorrow / special notice",
     noSpecial: "No special notice for tomorrow or later yet.",
@@ -220,9 +220,8 @@ const STRINGS = {
     unread: "unread",
     markAllRead: "Mark all as read",
     notificationsNote:
-      "Whenever the CR changes anything, a notification appears here for every " +
-      "student (the app checks for updates automatically). These are in-app " +
-      "notifications, not phone push notifications.",
+      "Updates published by the CR appear here automatically for all " +
+      "students. Notifications are delivered within the app.",
     manageNotices: "Tomorrow / special notices",
     addNotice: "Post a special notice",
     noticeDateHelp: "Defaults to tomorrow. It appears as a banner and in the notifications list.",
@@ -249,7 +248,7 @@ const STRINGS = {
     roomTba: "Room to be announced by the CR",
     forumTitle: "Section discussion forum",
     forumIntro:
-      "Log in with your university ID, select your section, and chat with your section. In this static GitHub copy messages are stored only in this browser, so they are not shared across devices yet — the shared forum needs the backend version.",
+      "Sign in with your university ID to participate in your section discussion.",
     studentLogin: "Student login",
     studentRegister: "Create student account",
     universityId: "University ID",
@@ -270,7 +269,7 @@ const STRINGS = {
     reply: "Reply",
     replyingTo: "Replying to",
     cancelReply: "Cancel reply",
-    noMessages: "No messages in this section forum yet. Start the discussion!",
+    noMessages: "No messages yet. Start the discussion.",
     pinned: "Pinned",
     pin: "Pin",
     unpin: "Unpin",
@@ -289,28 +288,28 @@ const STRINGS = {
     classDate: "Class date",
     noticeBoard: "Notice board",
     viewOnlyNote:
-      "Everything here is posted by the CR as notices. Students can only view — " +
-      "only the CR can change anything in this app.",
+      "Notices are published by the section CR.",
     notificationsTitle: "Notifications",
-    noNotifications: "No notifications yet. When the CR changes anything, it will appear here.",
+    noNotifications: "No notifications yet. New updates from the CR will appear here.",
     crCredential: "CR account",
     crUserId: "CR user ID",
     loginHelpNew: "Enter the CR user ID and password to unlock the panel.",
     wrongCredential: "Wrong CR user ID or password. Please try again.",
     crLoggedInAs: "Logged in to Supabase as",
     crAccountNote:
-      "There is one CR account, created in the Supabase dashboard and given " +
-      "only to the CR. To change the password, update it in Supabase " +
-      "(Authentication → Users) and give the new one only to the CR.",
+      "A single CR account is issued for this section. To change the " +
+      "password, update it in Supabase (Authentication → Users) and share " +
+      "the new credentials with the CR only.",
     offlineBanner:
-      "Cannot reach the shared board right now. Showing the last saved copy " +
-      "on this device — changes cannot be made until the connection returns.",
+      "The notice board cannot be reached at the moment. The last saved " +
+      "copy on this device is shown; publishing is unavailable until the " +
+      "connection returns.",
     retryConnection: "Try again",
     saveFailed:
-      "Could not save to the shared board. Your change is kept on this device " +
-      "but is NOT shared yet — check the connection and retry.",
+      "The update could not be published. It is saved on this device only — " +
+      "please check the connection and try again.",
     retrySave: "Retry saving",
-    savedShared: "Saved to the shared board. Students have been notified.",
+    savedShared: "Published successfully. Students have been notified.",
     sessionExpired: "The CR session expired. Please log in again.",
     loginNetworkError:
       "Could not reach Supabase to log in. Check the connection and try again.",
@@ -320,11 +319,11 @@ const STRINGS = {
     menu: "More options",
     menuLanguage: "Language",
     installApp: "Install app",
-    installBannerText: "Install UU ClassBondhu on your home screen — it opens like a real app.",
+    installBannerText: "Install UU ClassBondhu on your home screen for quick access.",
     installBannerButton: "Install",
     installDismiss: "Dismiss",
     installHelp:
-      "📲 Use it as an app: on Android/Chrome tap ⋮ → “Install app” (or the " +
+      "📲 Install the app: on Android/Chrome tap ⋮ → “Install app” (or the " +
       "install banner). On iPhone/iPad tap Share → “Add to Home Screen”. " +
       "You can also download the Android APK from the GitHub release: " +
       "github.com/hassanshajjat/uu-classbondhu/releases",
@@ -338,32 +337,31 @@ const STRINGS = {
     updateDismiss: "Later",
     upToDate: "You already have the latest version.",
     updateHelp:
-      "🔄 Updates: the Android APK always loads the live version, so it " +
-      "updates itself — no need to download again. In the installed web " +
-      "app (PWA) a banner appears when a new version is ready; tap " +
-      "Refresh to get it. You can also check any time from ⋮ → " +
-      "“Check for updates”.",
+      "🔄 Updates: the Android app always loads the latest version, so no " +
+      "re-download is required. In the installed web app, a banner appears " +
+      "when an update is available; tap Refresh to apply it. Updates can " +
+      "also be checked at any time from ⋮ → “Check for updates”.",
     appVersion: "App version",
     discussionForum: "Discussion forum",
     about: "About & help",
     aboutTitle: "About UU ClassBondhu",
     aboutBody:
-      "UU ClassBondhu is your section notice board: class routine, CR alerts, " +
-      "assignment, lab-report and presentation deadlines, special notices and " +
-      "class-note pictures — all in one place. Only the CR can change notices; " +
-      "every change sends students an in-app notification. Use the chat button " +
-      "at the bottom to talk with your section in the discussion forum. " +
-      "Switch English / বাংলা any time from the top bar or the ⋮ menu. " +
-      "This is a student-built app, not an official Uttara University service.",
+      "UU ClassBondhu is the notice board for your section: class routine, " +
+      "CR alerts, assignment, lab-report and presentation deadlines, special " +
+      "notices and class notes — all in one place. Notices are published by " +
+      "the section CR, and every update notifies students within the app. " +
+      "Use the chat button to join the section discussion. Language can be " +
+      "switched between English and বাংলা at any time. This is a " +
+      "student-developed application, not an official Uttara University service.",
     close: "Close",
     forumOpen: "Open discussion forum",
-    forumHint: "Chat with your section. Be kind — the CR can remove messages.",
+    forumHint: "Discussion space for your section. Please keep messages respectful; the CR may remove inappropriate content.",
     forumName: "Your name",
     forumNamePlaceholder: "e.g. Rafi",
     forumMessage: "Message",
     forumMessagePlaceholder: "Write a message…",
     forumSend: "Send",
-    forumEmpty: "No messages yet. Say hello to your section!",
+    forumEmpty: "No messages yet. Start the discussion.",
     forumLoading: "Loading messages…",
     forumError: "Could not load the discussion. Check the connection and try again.",
     forumSendFailed: "Message could not be sent. Check the connection and try again.",
@@ -450,7 +448,7 @@ const STRINGS = {
     pollVoteFinal: "You've voted — votes can't be changed",
     forumPollsTitle: "Forum polls",
     noPolls: "No polls yet.",
-    homePollsHelp: "Vote with your university ID. You can change your vote.",
+    homePollsHelp: "Sign in with your university ID to vote. Each vote is final.",
     pollNotification: "New poll on the home page",
   },
   bn: {
@@ -460,13 +458,13 @@ const STRINGS = {
     semester: "সেমিস্টার",
     sectionWord: "সেকশন",
     panel: "সিআর প্যানেল",
-    demoBadge: "প্রোটোটাইপ · ডেমো তথ্য",
+    demoBadge: "নমুনা তথ্য",
     demoNotice:
-      "সব ফিচার পরীক্ষা করে দেখার জন্য এই বোর্ডে স্পষ্টভাবে চিহ্নিত ডেমো তথ্য দেখানো হচ্ছে। " +
-      "সিআর আসল রুটিন যোগ করার পর সিআর প্যানেল থেকে সব ডেমো তথ্য মুছে ফেলা যাবে।",
+      "বোর্ডে বর্তমানে উদাহরণ হিসেবে নমুনা তথ্য প্রদর্শিত হচ্ছে। সেকশনের CR " +
+      "আনুষ্ঠানিক রুটিন প্রকাশের পর সিআর প্যানেল থেকে নমুনা তথ্য সরিয়ে ফেলা যাবে।",
     footer:
-      "ইউইউ ক্লাসবন্ধু শিক্ষার্থীর তৈরি অ্যাপ, উত্তরা ইউনিভার্সিটির অফিসিয়াল সেবা নয়। " +
-      "বিজ্ঞপ্তি বোর্ডটি Supabase-এর মাধ্যমে সবার জন্য একই; শুধু সিআরই এটি পরিবর্তন করতে পারবেন।",
+      "ইউইউ ক্লাসবন্ধু শিক্ষার্থীদের তৈরি একটি অ্যাপ্লিকেশন; এটি উত্তরা ইউনিভার্সিটির " +
+      "অফিসিয়াল সেবা নয়। বিজ্ঞপ্তিসমূহ সেকশনের CR দ্বারা প্রকাশিত।",
     tabs: {
       home: "হোম",
       today: "আজকে",
@@ -480,7 +478,7 @@ const STRINGS = {
     todayTitle: "আজকের ক্লাস",
     nowRunning: "এখন চলছে",
     nextClass: "পরের ক্লাস",
-    noClassToday: "আজকে কোনো ক্লাস নেই। ছুটি উপভোগ করুন!",
+    noClassToday: "আজ কোনো ক্লাস নির্ধারিত নেই।",
     noUpcoming: "রুটিনে এখনো কোনো আসন্ন ক্লাস নেই।",
     upcomingDeadlines: "আসন্ন সময়সীমা",
     room: "কক্ষ",
@@ -519,13 +517,12 @@ const STRINGS = {
     done: "সম্পন্ন",
     addDeadline: "সময়সীমা যোগ করুন",
     deadlineNoticeNote:
-      "সিআরের দেওয়া বিজ্ঞপ্তি, কাউন্টডাউনসহ। শিক্ষার্থীরা শুধু দেখতে পারবেন।",
+      "সেকশনের CR দ্বারা প্রকাশিত। কাউন্টডাউন সরাসরি হালনাগাদ হয়।",
     deadlinePanelHelp:
-      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনা শুধু সিআর এখানে যোগ করবেন। " +
-      "শিক্ষার্থীরা হোম পেজে ও সময়সীমা ট্যাবে এগুলো কাউন্টডাউনসহ বিজ্ঞপ্তির মতো " +
-      "দেখতে পারবেন — শিক্ষার্থীদের জন্য কোনো যোগ করার বোতাম নেই। যতগুলো দরকার " +
-      "পরপর যোগ করুন; ফর্মটি পরেরটির জন্য তৈরি থাকবে। উপস্থাপনার ক্ষেত্রে " +
-      "শিরোনামে উপস্থাপনার বিষয় লিখুন।",
+      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনার সময়সীমা এখান থেকে প্রকাশ করা হয় " +
+      "এবং হোম পেজ ও সময়সীমা ট্যাবে সরাসরি কাউন্টডাউনসহ প্রদর্শিত হয়। একাধিক " +
+      "তথ্য পরপর যোগ করা যাবে; ফর্মটি পরবর্তী তথ্যের জন্য প্রস্তুত থাকবে। " +
+      "উপস্থাপনার ক্ষেত্রে শিরোনামে উপস্থাপনার বিষয় উল্লেখ করুন।",
     noDeadlines: "এই সেকশনের জন্য এখনো কোনো সময়সীমা নেই।",
     assignments: "অ্যাসাইনমেন্ট",
     labReports: "ল্যাব রিপোর্ট",
@@ -575,12 +572,12 @@ const STRINGS = {
     sectionExists: "এই বিভাগ, সেমিস্টার ও সেকশন ইতিমধ্যে আছে।",
     panelTitle: "সিআর তথ্য যোগের প্যানেল",
     panelIntro:
-      "বোর্ডটি সবাই দেখতে পারবেন। শুধু সিআর এই প্যানেল থেকে রুটিন, সতর্কবার্তা, " +
-      "সময়সীমা ও নোট পরিবর্তন করতে পারবেন।",
+      "বিজ্ঞপ্তি বোর্ডটি সবার জন্য উন্মুক্ত। বিষয়বস্তু এই প্যানেলের মাধ্যমে " +
+      "সেকশনের CR দ্বারা প্রকাশ ও পরিচালিত হয়।",
     loginTitle: "সিআর লগইন",
     loginHelp:
-      "সিআরের ইউজার আইডি ও পাসওয়ার্ড দিন। এগুলো Supabase-এ তৈরি করে শুধু " +
-      "সিআরকেই দেওয়া হয়েছে — আর কেউ এই প্যানেল খুলতে পারবেন না।",
+      "এই সেকশনের জন্য প্রদত্ত CR লগইন তথ্য দিয়ে প্রবেশ করুন। এই প্যানেলে " +
+      "প্রবেশাধিকার শুধু CR-এর জন্য সংরক্ষিত।",
     password: "পাসওয়ার্ড",
     confirmPassword: "পাসওয়ার্ড আবার দিন",
     currentPassword: "বর্তমান পাসওয়ার্ড",
@@ -598,10 +595,9 @@ const STRINGS = {
       "এই ব্রাউজার পরিবেশে নিরাপদ পাসওয়ার্ড হ্যাশিং পাওয়া যাচ্ছে না। " +
       "HTTPS অথবা localhost-এ অ্যাপটি খুলে আবার চেষ্টা করুন।",
     securityNote:
-      "শিক্ষার্থীরা লগইন ছাড়াই বোর্ড দেখতে পারবেন। লেখার অধিকার Supabase-এর " +
-      "Row Level Security দিয়ে নিয়ন্ত্রিত: শুধু প্রমাণিত সিআর অ্যাকাউন্টই কিছু " +
-      "পরিবর্তন করতে পারবে, আর সবার জন্য অ্যাকাউন্ট খোলা বন্ধ রাখা হয়েছে, তাই " +
-      "আর কেউ লেখক হতে পারবেন না। সিআরের ইউজার আইডি ও পাসওয়ার্ড শুধু সিআরকেই দিন।",
+      "শিক্ষার্থীরা লগইন ছাড়াই বোর্ড দেখতে পারবেন। প্রকাশের অধিকার শুধু প্রমাণিত " +
+      "CR অ্যাকাউন্টের জন্য সংরক্ষিত এবং সাধারণ নিবন্ধন বন্ধ রয়েছে। CR-এর লগইন " +
+      "তথ্য কারো সঙ্গে ভাগ করা যাবে না।",
     createSection: "সেকশন তৈরি করুন",
     create: "সেকশন তৈরি করুন",
     deleteSection: "এই সেকশন মুছুন",
@@ -616,21 +612,20 @@ const STRINGS = {
     addAlert: "সতর্কবার্তা প্রকাশ করুন",
     addResource: "নোট / প্রশ্ন যোগ করুন",
     addTeacher: "শিক্ষক যোগ করুন",
-    clearDemo: "সব ডেমো তথ্য মুছুন",
+    clearDemo: "নমুনা তথ্য সরিয়ে ফেলুন",
     clearDemoHelp:
-      "সব ডেমো তথ্য ও প্রোটোটাইপ চিহ্ন সরিয়ে ফেলে। নিজের যোগ করা তথ্য থেকে যাবে, " +
-      "এবং ডেমো তথ্য আর ফিরে আসবে না।",
-    confirmClearDemo: "এখনই সব ডেমো তথ্য মুছে ফেলবেন?",
-    demoCleared: "ডেমো তথ্য মুছে ফেলা হয়েছে। এই বোর্ডে এখন শুধু আসল তথ্য দেখা যাবে।",
+      "সব নমুনা তথ্য ও নমুনা-তথ্যের চিহ্ন সরিয়ে ফেলা হবে। নিজের প্রকাশিত তথ্য " +
+      "থেকে যাবে এবং নমুনা তথ্য আর ফিরে আসবে না।",
+    confirmClearDemo: "এখনই সব নমুনা তথ্য সরিয়ে ফেলবেন?",
+    demoCleared: "নমুনা তথ্য সরিয়ে ফেলা হয়েছে। বোর্ডে এখন শুধু প্রকাশিত তথ্য প্রদর্শিত হবে।",
     tomorrowSpecial: "আগামীকাল / বিশেষ বিজ্ঞপ্তি",
     noSpecial: "আগামীকাল বা পরের জন্য এখনো কোনো বিশেষ বিজ্ঞপ্তি নেই।",
     specialFor: "তারিখ",
     unread: "অপঠিত",
     markAllRead: "সব পঠিত হিসেবে চিহ্নিত করুন",
     notificationsNote:
-      "সিআর কিছু পরিবর্তন করলেই সব শিক্ষার্থীর জন্য এখানে বিজ্ঞপ্তি আসবে " +
-      "(অ্যাপটি নিজে থেকেই নতুন তথ্য খুঁজে দেখে)। এগুলো অ্যাপের ভেতরের বিজ্ঞপ্তি, " +
-      "ফোনের পুশ বিজ্ঞপ্তি নয়।",
+      "CR-এর প্রকাশিত প্রতিটি হালনাগাদ স্বয়ংক্রিয়ভাবে এখানে সব শিক্ষার্থীর " +
+      "জন্য প্রদর্শিত হয়। বিজ্ঞপ্তিসমূহ অ্যাপের ভেতরেই পৌঁছে দেওয়া হয়।",
     manageNotices: "আগামীকাল / বিশেষ বিজ্ঞপ্তি",
     addNotice: "বিশেষ বিজ্ঞপ্তি প্রকাশ করুন",
     noticeDateHelp: "তারিখ হিসেবে আগামীকাল ধরা হয়েছে। এটি ব্যানার ও বিজ্ঞপ্তির তালিকায় দেখা যাবে।",
@@ -657,7 +652,7 @@ const STRINGS = {
     roomTba: "কক্ষ সিআর জানিয়ে দেবেন",
     forumTitle: "সেকশনের আলোচনা ফোরাম",
     forumIntro:
-      "বিশ্ববিদ্যালয়ের আইডি দিয়ে লগইন করুন, নিজের সেকশন বেছে নিন এবং সেকশনের সবার সঙ্গে আলোচনা করুন। এই স্থির GitHub সংস্করণে বার্তা শুধু এই ব্রাউজারেই থাকে, তাই এখনো বিভিন্ন ডিভাইসে ভাগ হয় না — সবার জন্য একই ফোরামের জন্য ব্যাকএন্ড সংস্করণ প্রয়োজন।",
+      "সেকশনের আলোচনায় অংশ নিতে বিশ্ববিদ্যালয়ের আইডি দিয়ে লগইন করুন।",
     studentLogin: "শিক্ষার্থী লগইন",
     studentRegister: "শিক্ষার্থীর অ্যাকাউন্ট তৈরি করুন",
     universityId: "বিশ্ববিদ্যালয়ের আইডি",
@@ -678,7 +673,7 @@ const STRINGS = {
     reply: "উত্তর দিন",
     replyingTo: "উত্তর দিচ্ছেন",
     cancelReply: "উত্তর বাতিল করুন",
-    noMessages: "এই সেকশনের ফোরামে এখনো কোনো বার্তা নেই। আলোচনা শুরু করুন!",
+    noMessages: "এখনো কোনো বার্তা নেই। আলোচনা শুরু করুন।",
     pinned: "পিন করা",
     pin: "পিন করুন",
     unpin: "পিন সরান",
@@ -697,19 +692,18 @@ const STRINGS = {
     classDate: "ক্লাসের তারিখ",
     noticeBoard: "বিজ্ঞপ্তি বোর্ড",
     viewOnlyNote:
-      "এখানে সবকিছু সিআর বিজ্ঞপ্তি হিসেবে দেন। শিক্ষার্থীরা শুধু দেখতে পারবেন — " +
-      "এই অ্যাপে শুধু সিআরই কিছু পরিবর্তন করতে পারবেন।",
+      "বিজ্ঞপ্তিসমূহ সেকশনের CR দ্বারা প্রকাশিত।",
     notificationsTitle: "বিজ্ঞপ্তি",
-    noNotifications: "এখনো কোনো বিজ্ঞপ্তি নেই। সিআর কিছু পরিবর্তন করলেই এখানে দেখা যাবে।",
+    noNotifications: "এখনো কোনো বিজ্ঞপ্তি নেই। CR-এর নতুন হালনাগাদ এখানে প্রদর্শিত হবে।",
     crCredential: "সিআর অ্যাকাউন্ট",
     crUserId: "সিআরের ইউজার আইডি",
     loginHelpNew: "প্যানেল খুলতে সিআরের ইউজার আইডি ও পাসওয়ার্ড দিন।",
     wrongCredential: "ভুল সিআর ইউজার আইডি অথবা পাসওয়ার্ড। আবার চেষ্টা করুন।",
     crLoggedInAs: "Supabase-এ লগইন করেছেন",
     crAccountNote:
-      "একটিই সিআর অ্যাকাউন্ট আছে, যা Supabase ড্যাশবোর্ডে তৈরি করে শুধু সিআরকেই " +
-      "দেওয়া হয়েছে। পাসওয়ার্ড বদলাতে Supabase-এ (Authentication → Users) হালনাগাদ " +
-      "করে নতুনটি শুধু সিআরকেই দিন।",
+      "এই সেকশনের জন্য একটি মাত্র CR অ্যাকাউন্ট প্রদান করা হয়েছে। পাসওয়ার্ড " +
+      "পরিবর্তন করতে Supabase-এ (Authentication → Users) হালনাগাদ করে নতুন তথ্য " +
+      "শুধু CR-কেই জানান।",
     offlineBanner:
       "এখন সবার বোর্ডের সঙ্গে যোগাযোগ করা যাচ্ছে না। এই ডিভাইসে সংরক্ষিত সর্বশেষ " +
       "কপি দেখানো হচ্ছে — সংযোগ ফিরে না আসা পর্যন্ত কিছু পরিবর্তন করা যাবে না।",
@@ -726,137 +720,138 @@ const STRINGS = {
       "নোটের ছবি আপলোড করা যায়নি, তাই কিছুই সংরক্ষিত হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     menu: "আরও অপশন",
     menuLanguage: "ভাষা",
-    installApp: "অ্যাপ ইনস্টল করো",
-    installBannerText: "UU ClassBondhu হোম স্ক্রিনে ইনস্টল করো — আসল অ্যাপের মতো খুলবে।",
-    installBannerButton: "ইনস্টল করো",
+    installApp: "অ্যাপ ইনস্টল করুন",
+    installBannerText: "দ্রুত প্রবেশের জন্য UU ClassBondhu হোম স্ক্রিনে ইনস্টল করুন।",
+    installBannerButton: "ইনস্টল করুন",
     installDismiss: "বন্ধ করুন",
     installHelp:
-      "📲 অ্যাপ হিসেবে ব্যবহার করো: Android/Chrome-এ ⋮ → “অ্যাপ ইনস্টল করো” " +
-      "চাপ দাও (বা ইনস্টল ব্যানার)। iPhone/iPad-এ Share → “Add to Home Screen”। " +
-      "Android APK-ও ডাউনলোড করা যাবে GitHub release থেকে: " +
+      "📲 অ্যাপটি ইনস্টল করুন: Android/Chrome-এ ⋮ → “অ্যাপ ইনস্টল করুন” " +
+      "নির্বাচন করুন (অথবা ইনস্টল ব্যানার ব্যবহার করুন)। iPhone/iPad-এ Share → " +
+      "“Add to Home Screen” নির্বাচন করুন। Android APK GitHub release থেকেও " +
+      "ডাউনলোড করা যাবে: " +
       "github.com/hassanshajjat/uu-classbondhu/releases",
     menuTheme: "🌙 থিম",
     themeLight: "হালকা",
     themeDark: "গাঢ়",
     themeAuto: "অটো",
-    checkUpdates: "আপডেট চেক করো",
-    updateAvailable: "নতুন আপডেট এসেছে।",
-    updateRefresh: "রিফ্রেশ করো",
+    checkUpdates: "আপডেট যাচাই করুন",
+    updateAvailable: "নতুন আপডেট উপলব্ধ।",
+    updateRefresh: "রিফ্রেশ করুন",
     updateDismiss: "পরে",
-    upToDate: "তুমি সর্বশেষ সংস্করণটাই ব্যবহার করছ।",
+    upToDate: "আপনি সর্বশেষ সংস্করণ ব্যবহার করছেন।",
     updateHelp:
-      "🔄 আপডেট: Android APK সবসময় লাইভ সংস্করণটাই চালায়, তাই নিজে " +
-      "নিজেই আপডেট হয় — আবার ডাউনলোড লাগে না। ইনস্টল করা ওয়েব অ্যাপে " +
-      "(PWA) নতুন সংস্করণ এলে ব্যানার দেখাবে; রিফ্রেশ চাপলেই পেয়ে যাবে। " +
-      "যেকোনো সময় ⋮ → “আপডেট চেক করো” থেকেও দেখতে পারো।",
+      "🔄 আপডেট: Android অ্যাপ সবসময় সর্বশেষ সংস্করণ লোড করে, তাই পুনরায় " +
+      "ডাউনলোডের প্রয়োজন হয় না। ইনস্টল করা ওয়েব অ্যাপে আপডেট উপলব্ধ হলে " +
+      "ব্যানার প্রদর্শিত হবে; রিফ্রেশ নির্বাচন করলেই আপডেট প্রয়োগ হবে। যেকোনো " +
+      "সময় ⋮ → “আপডেট যাচাই করুন” থেকেও যাচাই করা যাবে।",
     appVersion: "অ্যাপের সংস্করণ",
     discussionForum: "আলোচনা ফোরাম",
     about: "সম্পর্কে ও সাহায্য",
     aboutTitle: "ইউইউ ক্লাসবন্ধু সম্পর্কে",
     aboutBody:
-      "ইউইউ ক্লাসবন্ধু তোমাদের সেকশনের বিজ্ঞপ্তি বোর্ড: ক্লাস রুটিন, সিআর সতর্কবার্তা, " +
-      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও প্রেজেন্টেশনের সময়সীমা, বিশেষ বিজ্ঞপ্তি আর " +
-      "ক্লাস নোটের ছবি — সব এক জায়গায়। বিজ্ঞপ্তি শুধু সিআরই বদলাতে পারেন; " +
-      "প্রতিটি বদলে শিক্ষার্থীরা অ্যাপে বিজ্ঞপ্তি পান। নিচের চ্যাট বাটনে চাপ দিয়ে " +
-      "আলোচনা ফোরামে সেকশনের সবার সঙ্গে কথা বলো। ওপরের বার বা ⋮ মেনু থেকে " +
-      "যেকোনো সময় English / বাংলা বদলাতে পারো। এটি শিক্ষার্থীদের বানানো অ্যাপ, " +
-      "উত্তরা ইউনিভার্সিটির অফিসিয়াল সেবা নয়।",
+      "ইউইউ ক্লাসবন্ধু আপনার সেকশনের বিজ্ঞপ্তি বোর্ড: ক্লাস রুটিন, CR সতর্কবার্তা, " +
+      "অ্যাসাইনমেন্ট, ল্যাব রিপোর্ট ও উপস্থাপনার সময়সীমা, বিশেষ বিজ্ঞপ্তি এবং " +
+      "ক্লাস নোট — সব এক জায়গায়। বিজ্ঞপ্তিসমূহ সেকশনের CR দ্বারা প্রকাশিত এবং " +
+      "প্রতিটি হালনাগাদে শিক্ষার্থীরা অ্যাপের ভেতরে বিজ্ঞপ্তি পান। চ্যাট বোতামের " +
+      "মাধ্যমে সেকশনের আলোচনায় অংশ নিন। যেকোনো সময় English ও বাংলা ভাষার " +
+      "মধ্যে পরিবর্তন করা যাবে। এটি শিক্ষার্থীদের তৈরি একটি অ্যাপ্লিকেশন; উত্তরা " +
+      "ইউনিভার্সিটির অফিসিয়াল সেবা নয়।",
     close: "বন্ধ করুন",
     forumOpen: "আলোচনা ফোরাম খুলুন",
-    forumHint: "সেকশনের সবার সঙ্গে কথা বলো। ভদ্রভাবে লিখো — সিআর বার্তা মুছে ফেলতে পারেন।",
-    forumName: "তোমার নাম",
+    forumHint: "এটি আপনার সেকশনের আলোচনার স্থান। অনুগ্রহ করে শালীন ভাষা ব্যবহার করুন; অনুপযুক্ত বার্তা CR সরিয়ে ফেলতে পারেন।",
+    forumName: "আপনার নাম",
     forumNamePlaceholder: "যেমন: রাফি",
     forumMessage: "বার্তা",
-    forumMessagePlaceholder: "বার্তা লিখো…",
-    forumSend: "পাঠাও",
-    forumEmpty: "এখনো কোনো বার্তা নেই। সেকশনকে হ্যালো বলো!",
+    forumMessagePlaceholder: "বার্তা লিখুন…",
+    forumSend: "পাঠান",
+    forumEmpty: "এখনো কোনো বার্তা নেই। আলোচনা শুরু করুন।",
     forumLoading: "বার্তা আসছে…",
     forumError: "আলোচনা আনা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     forumSendFailed: "বার্তা পাঠানো যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
-    forumNameRequired: "আগে তোমার নাম লিখো।",
-    forumMessageRequired: "আগে বার্তা লিখো।",
+    forumNameRequired: "অনুগ্রহ করে আপনার নাম লিখুন।",
+    forumMessageRequired: "অনুগ্রহ করে একটি বার্তা লিখুন।",
     forumTooLong: "নাম সর্বোচ্চ ৪০ অক্ষর ও বার্তা সর্বোচ্চ ৫০০ অক্ষর হতে পারবে।",
     forumDeleteMessage: "বার্তা মুছুন",
     emptyList: "এখানে এখনো কিছু নেই।",
     // Student login, profile, polls (uu-students-polls-v1)
     studentLoginTitle: "শিক্ষার্থী লগইন",
     studentLoginHelp:
-      "তোমার বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করো। আইডিটি সিআরের আপলোড করা " +
-      "সেকশনের তালিকায় থাকতে হবে। পিন শুধু এই অ্যাপের জন্য — এখানে কখনোই " +
-      "My UU / বিশ্ববিদ্যালয়ের পাসওয়ার্ড ব্যবহার করো না।",
+      "আপনার বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন। আইডিটি CR-এর আপলোড করা " +
+      "সেকশনের তালিকায় থাকতে হবে। PIN শুধু এই অ্যাপের জন্য — এখানে কখনোই " +
+      "My UU / বিশ্ববিদ্যালয়ের পাসওয়ার্ড ব্যবহার করবেন না।",
     studentPin: "অ্যাপের পিন (৪–৮ সংখ্যা)",
-    studentPinSetupTitle: "প্রথম লগইন — পিন ঠিক করো",
+    studentPinSetupTitle: "প্রথম লগইন — PIN নির্ধারণ করুন",
     studentPinSetupHelp:
-      "এটি তোমার প্রথম লগইন। তোমার নাম লিখো আর শুধু এই অ্যাপের জন্য একটি " +
-      "পিন ঠিক করো। পিন হিসেবে কখনোই My UU / বিশ্ববিদ্যালয়ের পাসওয়ার্ড দিও না।",
-    confirmPin: "পিন আবার লিখো",
-    setPinAndLogin: "পিন ঠিক করে লগইন করো",
+      "এটি আপনার প্রথম লগইন। আপনার নাম লিখুন এবং শুধু এই অ্যাপের জন্য একটি " +
+      "PIN নির্ধারণ করুন। PIN হিসেবে কখনোই My UU / বিশ্ববিদ্যালয়ের পাসওয়ার্ড ব্যবহার করবেন না।",
+    confirmPin: "PIN পুনরায় লিখুন",
+    setPinAndLogin: "PIN নির্ধারণ করে লগইন করুন",
     idNotInList:
-      "এই আইডি সেকশনের তালিকায় নেই। সিআরকে তোমার বিশ্ববিদ্যালয় আইডি যোগ করতে বলো।",
-    wrongPin: "ভুল পিন। আবার চেষ্টা করো, অথবা সিআরকে পিন রিসেট করতে বলো।",
+      "এই আইডি সেকশনের তালিকায় নেই। আপনার বিশ্ববিদ্যালয় আইডি যোগ করতে CR-এর সঙ্গে যোগাযোগ করুন।",
+    wrongPin: "ভুল PIN। আবার চেষ্টা করুন, অথবা PIN রিসেটের জন্য CR-এর সঙ্গে যোগাযোগ করুন।",
     pinInvalid: "পিন ৪–৮টি সংখ্যার হতে হবে।",
     pinMismatch: "দুটি পিন মিলছে না।",
-    nameRequired: "তোমার নাম লিখো।",
-    loginFailed: "লগইন করা যায়নি। সংযোগ দেখে আবার চেষ্টা করো।",
-    welcomeStudent: "স্বাগতম! তুমি লগইন করেছ।",
+    nameRequired: "অনুগ্রহ করে আপনার নাম লিখুন।",
+    loginFailed: "লগইন করা যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন।",
+    welcomeStudent: "স্বাগতম! আপনি সফলভাবে লগইন করেছেন।",
     profile: "আমার প্রোফাইল",
     profilePhoto: "প্রোফাইলের ছবি",
-    changePhoto: "ছবি বদলাও",
+    changePhoto: "ছবি পরিবর্তন করুন",
     photoUpdated: "প্রোফাইলের ছবি হালনাগাদ হয়েছে।",
-    photoUploadFailed: "ছবি আপলোড করা যায়নি। সংযোগ দেখে আবার চেষ্টা করো।",
+    photoUploadFailed: "ছবি আপলোড করা যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন।",
     nameUpdated: "নাম হালনাগাদ হয়েছে।",
-    saveName: "নাম সংরক্ষণ করো",
+    saveName: "নাম সংরক্ষণ করুন",
     studentIdLabel: "বিশ্ববিদ্যালয় আইডি",
-    loginToPost: "আলোচনায় যোগ দিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করো।",
-    loginToVote: "ভোট দিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করো।",
+    loginToPost: "আলোচনায় অংশ নিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন।",
+    loginToVote: "ভোট দিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন।",
     manageStudents: "সেকশনের শিক্ষার্থী",
     studentsHelp:
-      "তোমার সেকশনের বিশ্ববিদ্যালয় আইডিগুলো আপলোড করো (৪০–৪৫ জন)। প্রতি " +
-      "লাইনে একটি আইডি, অথবা “আইডি, নাম” করে বসাও, অথবা .txt/.csv ফাইল " +
-      "বেছে নাও। এরপর শিক্ষার্থীরা নিজের আইডি দিয়ে লগইন করে অ্যাপের পিন ঠিক করবে।",
+      "আপনার সেকশনের বিশ্ববিদ্যালয় আইডিগুলো আপলোড করুন (৪০–৪৫ জন)। প্রতি " +
+      "লাইনে একটি আইডি, অথবা “আইডি, নাম” আকারে লিখুন, অথবা .txt/.csv ফাইল " +
+      "নির্বাচন করুন। এরপর শিক্ষার্থীরা নিজের আইডি দিয়ে লগইন করে অ্যাপের PIN নির্ধারণ করবেন।",
     studentsBulkLabel: "বিশ্ববিদ্যালয় আইডি (প্রতি লাইনে একটি)",
     studentsBulkPlaceholder: "221-15-0001, শিক্ষার্থীর নাম\n221-15-0002",
-    studentsFile: "অথবা .txt / .csv ফাইল বেছে নাও",
+    studentsFile: "অথবা .txt / .csv ফাইল নির্বাচন করুন",
     studentsPreview: "জন শিক্ষার্থী আপলোডের জন্য তৈরি",
-    uploadStudents: "আইডি আপলোড করো",
+    uploadStudents: "আইডি আপলোড করুন",
     studentsUploaded: "টি শিক্ষার্থীর আইডি আপলোড হয়েছে।",
-    studentsUploadFailed: "আইডি আপলোড করা যায়নি। সংযোগ দেখে আবার চেষ্টা করো।",
+    studentsUploadFailed: "আইডি আপলোড করা যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন।",
     studentsEmpty: "এখনো কোনো শিক্ষার্থীর আইডি আপলোড হয়নি।",
     studentsLoading: "শিক্ষার্থীদের তালিকা আসছে…",
     pinSet: "পিন ঠিক করা আছে",
     pinNotSet: "এখনো পিন নেই",
-    resetPin: "পিন রিসেট করো",
-    confirmResetPin: "এই শিক্ষার্থীর পিন রিসেট করবে? পরের লগইনে সে নতুন পিন ঠিক করবে।",
-    pinResetDone: "পিন রিসেট হয়েছে। পরের লগইনে শিক্ষার্থী নতুন পিন ঠিক করতে পারবে।",
-    confirmDeleteStudent: "সেকশনের তালিকা থেকে এই শিক্ষার্থীর আইডি সরিয়ে ফেলবে?",
+    resetPin: "PIN রিসেট করুন",
+    confirmResetPin: "এই শিক্ষার্থীর PIN রিসেট করবেন? পরবর্তী লগইনে তিনি নতুন PIN নির্ধারণ করবেন।",
+    pinResetDone: "PIN রিসেট হয়েছে। পরবর্তী লগইনে শিক্ষার্থী নতুন PIN নির্ধারণ করতে পারবেন।",
+    confirmDeleteStudent: "সেকশনের তালিকা থেকে এই শিক্ষার্থীর আইডি সরিয়ে ফেলবেন?",
     pollsTitle: "পোল",
-    createPoll: "পোল তৈরি করো",
+    createPoll: "পোল তৈরি করুন",
     pollQuestion: "পোলের প্রশ্ন",
     pollQuestionPlaceholder: "যেমন: অতিরিক্ত ক্লাস কখন হবে?",
     pollOption: "অপশন",
-    addOption: "অপশন যোগ করো",
-    removeOption: "অপশন সরাও",
+    addOption: "অপশন যোগ করুন",
+    removeOption: "অপশন সরান",
     pollVisibility: "কে কোথায় ভোট দিল",
-    pollShowVoters: "ভোটারদের দেখাও",
-    pollHideVoters: "ভোটারদের লুকাও (শুধু সংখ্যা)",
-    pollShowVotersHelp: "সবাই দেখতে পাবে কে কোন অপশন বেছে নিয়েছে।",
+    pollShowVoters: "ভোটারদের প্রদর্শন করুন",
+    pollHideVoters: "ভোটারদের গোপন রাখুন (শুধু সংখ্যা)",
+    pollShowVotersHelp: "কে কোন অপশন নির্বাচন করেছেন তা সবাই দেখতে পাবেন।",
     pollHideVotersHelp: "শুধু ভোটের সংখ্যা দেখা যাবে, কে ভোট দিল তা নয়।",
-    publishPoll: "পোল প্রকাশ করো",
+    publishPoll: "পোল প্রকাশ করুন",
     pollCreated: "পোল প্রকাশিত হয়েছে।",
-    pollCreateFailed: "পোল প্রকাশ করা যায়নি। সংযোগ দেখে আবার চেষ্টা করো।",
-    pollInvalid: "একটি প্রশ্ন ও অন্তত দুটি অপশন লিখো।",
+    pollCreateFailed: "পোল প্রকাশ করা যায়নি। সংযোগ যাচাই করে আবার চেষ্টা করুন।",
+    pollInvalid: "একটি প্রশ্ন ও অন্তত দুটি অপশন লিখুন।",
     pollVotesWord: "ভোট",
     pollVoteWord: "ভোট",
     pollClosed: "বন্ধ",
-    closePoll: "পোল বন্ধ করো",
-    confirmClosePoll: "এই পোল বন্ধ করবে? ভোট দেওয়া থেমে যাবে।",
-    confirmDeletePoll: "এই পোল ও এর ভোট মুছে ফেলবে?",
+    closePoll: "পোল বন্ধ করুন",
+    confirmClosePoll: "এই পোল বন্ধ করবেন? এরপর আর ভোট দেওয়া যাবে না।",
+    confirmDeletePoll: "এই পোল ও এর সব ভোট মুছে ফেলবেন?",
     pollBy: "দিয়েছেন",
-    pollYourVote: "তোমার ভোট",
-    pollVoteFinal: "ভোট দেওয়া হয়ে গেছে — বদলানো যাবে না",
+    pollYourVote: "আপনার ভোট",
+    pollVoteFinal: "আপনার ভোট গৃহীত হয়েছে — এটি পরিবর্তন করা যাবে না",
     forumPollsTitle: "ফোরামের পোল",
     noPolls: "এখনো কোনো পোল নেই।",
-    homePollsHelp: "বিশ্ববিদ্যালয় আইডি দিয়ে ভোট দাও। ভোট বদলাতেও পারবে।",
+    homePollsHelp: "ভোট দিতে বিশ্ববিদ্যালয় আইডি দিয়ে লগইন করুন। প্রতিটি ভোট চূড়ান্ত।",
     pollNotification: "হোম পেজে নতুন পোল",
   },
 };
@@ -1807,7 +1802,7 @@ const NOTIFY_KINDS = {
   routine: ["class routine", "ক্লাস রুটিন"],
   room: ["classroom", "ক্লাসের কক্ষ"],
   section: ["section", "সেকশন"],
-  demo: ["demo data", "ডেমো তথ্য"],
+  demo: ["sample content", "নমুনা তথ্য"],
   poll: ["poll", "পোল"],
 };
 
@@ -5019,7 +5014,8 @@ if (typeof module !== "undefined" && module.exports) {
     formatCountdown, deadlineTargetMs, deadlineStatus, updateCountdowns,
     COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
     PWA_MARKER, isStandaloneApp, renderInstallBanner,
-    MOBILE_THEME_UPDATE_MARKER, FORCE_UPDATE_MARKER, APP_VERSION,
+    MOBILE_THEME_UPDATE_MARKER, FORCE_UPDATE_MARKER,
+    PROFESSIONAL_POLISH_MARKER, APP_VERSION,
     applyTheme, effectiveTheme, checkForUpdates, applyWaitingUpdate,
     checkRemoteVersion, forceRefreshApp,
     renderUpdateBanner,
