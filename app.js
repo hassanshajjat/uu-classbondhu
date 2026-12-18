@@ -31,12 +31,13 @@ const FORCE_UPDATE_MARKER = "uu-force-update-v1"; // installed apps self-detect 
 const PROFESSIONAL_POLISH_MARKER = "uu-professional-polish-v1"; // menu layering + professional copy
 const MENU_NAV_UPDATE_MARKER = "uu-menu-nav-update-v1"; // fixed menu + nav icons + update notification
 const COLOR_COPY_MARKER = "uu-color-copy-v1"; // per-section colors + natural Bangla + calm info banner
+const APK_NOTIFICATION_MARKER = "uu-apk-notification-v1"; // native APK update notification bridge
 /* RELEASE CHECKLIST (uu-force-update-v1): on EVERY push that changes the
    app, bump APP_VERSION here AND "version" in version.json to the same
    new value, and bump the SW CACHE_NAME in sw.js to match. Installed
    apps poll version.json (no-store) and show the update banner when it
    differs from APP_VERSION, so a forgotten bump means no banner. */
-const APP_VERSION = "uu-color-copy-v1";
+const APP_VERSION = "uu-apk-notification-v1";
 const APP_RELEASE_DATE = "2026-12-18";
 const SYNC_POLL_MS = 15000;
 
@@ -373,9 +374,8 @@ const STRINGS = {
       "can also be checked at any time from ⋮ → “Check for updates”. " +
       "Turn on ⋮ → “Update notifications” to also receive a notification " +
       "on this device when a new version is available. Phone notifications " +
-      "work in the installed web app and supported browsers; the Android " +
-      "APK shell may not support web notifications, in which case the " +
-      "in-app update banner is shown instead.",
+      "work in the Android app, the installed web app and supported " +
+      "browsers; tapping the notification opens the app to update.",
     appVersion: "App version",
     discussionForum: "Discussion forum",
     about: "About & help",
@@ -808,10 +808,9 @@ const STRINGS = {
       "ব্যানার দেখাবে; “আপডেট করুন” নির্বাচন করলেই আপডেট প্রয়োগ হবে। " +
       "যেকোনো সময় ⋮ → “আপডেট যাচাই করুন” থেকেও যাচাই করা যাবে। নতুন " +
       "সংস্করণ উপলব্ধ হলে এই ডিভাইসে নোটিফিকেশন পেতে ⋮ → “আপডেটের " +
-      "নোটিফিকেশন” চালু করুন। ফোন নোটিফিকেশন ইনস্টল করা ওয়েব অ্যাপ ও " +
-      "সমর্থিত ব্রাউজারে কাজ করে; Android APK শেলে ওয়েব নোটিফিকেশন " +
-      "সমর্থিত না-ও হতে পারে, সেক্ষেত্রে অ্যাপের ভেতরে আপডেট ব্যানার " +
-      "দেখাবে।",
+      "নোটিফিকেশন” চালু করুন। ফোন নোটিফিকেশন Android অ্যাপ, ইনস্টল করা " +
+      "ওয়েব অ্যাপ ও সমর্থিত ব্রাউজারে কাজ করে; নোটিফিকেশনে চাপ দিলে " +
+      "অ্যাপ খুলবে আপডেট করার জন্য।",
     appVersion: "অ্যাপের সংস্করণ",
     discussionForum: "ডিসকাশন ফোরাম",
     about: "সম্পর্কে ও সাহায্য",
@@ -1125,6 +1124,21 @@ function pendingUpdateVersion() {
   return null;
 }
 
+/* uu-apk-notification-v1: inside the Android APK, the native shell
+   exposes window.UUAndroidNotifications (the WebView has no web
+   Notification API). It owns the permission, the opt-in preference
+   and a periodic background check of version.json, so APK students
+   get a real phone notification when a new version is published. */
+function androidNotificationBridge() {
+  try {
+    if (typeof window !== "undefined" && window.UUAndroidNotifications &&
+        typeof window.UUAndroidNotifications.getState === "function") {
+      return window.UUAndroidNotifications;
+    }
+  } catch (err) { /* fall through to the web API */ }
+  return null;
+}
+
 function notificationApi() {
   try {
     if (typeof window !== "undefined" && window.Notification) {
@@ -1147,6 +1161,15 @@ function setUpdateNotificationsPreference(on) {
 
 /* "unsupported" | "denied" | "on" | "off" — what the ⋮ menu shows. */
 function updateNotificationsState() {
+  const bridge = androidNotificationBridge();
+  if (bridge) {
+    try {
+      const state = bridge.getState();
+      if (state === "on" || state === "off" || state === "denied") {
+        return state;
+      }
+    } catch (err) { /* fall through to the web API */ }
+  }
   const api = notificationApi();
   if (!api || typeof api.requestPermission !== "function") {
     return "unsupported";
@@ -1159,9 +1182,9 @@ function updateNotificationsState() {
 /* Show one system notification for this release, if the student opted
    in and permission is granted. Prefers the service-worker registration
    (works in the installed PWA; click handled in sw.js), falls back to
-   the Notification constructor. The Android WebView APK shell may have
-   neither — then this quietly does nothing and the banner is the
-   notification. Returns true only when a notification was shown. */
+   the Notification constructor. In the Android APK the native bridge
+   posts it instead (uu-apk-notification-v1). Returns true only when a
+   notification was shown. */
 async function maybeNotifyUpdateAvailable(version) {
   const release = version || pendingUpdateVersion();
   if (!release) return false;
@@ -1172,6 +1195,16 @@ async function maybeNotifyUpdateAvailable(version) {
     }
   } catch (err) { /* storage unavailable: in-flight guard still applies */ }
   if (updateNotificationInFlight.has(release)) return false;
+  const bridge = androidNotificationBridge();
+  if (bridge && typeof bridge.notifyUpdate === "function") {
+    try {
+      bridge.notifyUpdate(release);
+      try {
+        localStorage.setItem(UPDATE_NOTIFIED_VERSION_KEY, release);
+      } catch (err) { /* ignore */ }
+      return true;
+    } catch (err) { /* fall through to the web API */ }
+  }
   updateNotificationInFlight.add(release);
   const title = t("updateNotificationTitle");
   const options = {
@@ -1207,6 +1240,20 @@ async function maybeNotifyUpdateAvailable(version) {
    tap — never on load. Turning off only clears our preference (the
    browser permission itself can be revoked in device settings). */
 async function toggleUpdateNotifications() {
+  const bridge = androidNotificationBridge();
+  if (bridge && typeof bridge.setEnabled === "function") {
+    if (updateNotificationsState() === "on") {
+      try { bridge.setEnabled(false); } catch (err) { /* ignore */ }
+      setUpdateNotificationsPreference(false);
+      return "off";
+    }
+    try { bridge.setEnabled(true); } catch (err) { return "denied"; }
+    setUpdateNotificationsPreference(true);
+    /* Android may still be showing the permission dialog; the native
+       shell calls __uuUpdateNotificationPermissionResult with the
+       outcome, which flashes the result and re-renders the menu. */
+    return updateNotificationsState() === "on" ? "on" : "pending";
+  }
   const api = notificationApi();
   if (!api || typeof api.requestPermission !== "function") {
     return "unsupported";
@@ -1229,6 +1276,21 @@ async function toggleUpdateNotifications() {
   /* If an update is already waiting, tell them about it right away. */
   maybeNotifyUpdateAvailable();
   return "on";
+}
+
+/* Called by the Android shell after the POST_NOTIFICATIONS dialog. */
+if (typeof window !== "undefined") {
+  window.__uuUpdateNotificationPermissionResult = (granted) => {
+    if (granted) {
+      setUpdateNotificationsPreference(true);
+      setFlash("success", t("updateNotificationsEnabled"));
+      maybeNotifyUpdateAvailable();
+    } else {
+      setUpdateNotificationsPreference(false);
+      setFlash("info", t("updateNotificationsBlocked"));
+    }
+    render();
+  };
 }
 
 function renderUpdateBanner() {
@@ -1314,6 +1376,10 @@ async function checkRemoteVersion() {
     const data = await response.json();
     if (!data || typeof data.version !== "string" || !data.version) {
       return null;
+    }
+    const bridge = androidNotificationBridge();
+    if (bridge && typeof bridge.setCurrentVersion === "function") {
+      try { bridge.setCurrentVersion(APP_VERSION); } catch (err) { /* ignore */ }
     }
     if (data.version !== APP_VERSION) {
       if (!remoteVersionMismatch) updateBannerDismissed = false;
@@ -4739,7 +4805,11 @@ document.addEventListener("click", async (event) => {
     applyWaitingUpdate();
   } else if (action === "menu-update-notifications") {
     const result = await toggleUpdateNotifications();
-    if (result === "on") setFlash("success", t("updateNotificationsEnabled"));
+    if (result === "pending") {
+      /* Android permission dialog is showing; result flashes after. */
+    } else if (result === "on") {
+      setFlash("success", t("updateNotificationsEnabled"));
+    }
     else if (result === "off") {
       setFlash("success", t("updateNotificationsDisabled"));
     } else if (result === "denied") {
@@ -5339,7 +5409,8 @@ if (typeof module !== "undefined" && module.exports) {
     COUNTDOWN_MARKER, CHAT_CLEAR_MARKER, POLL_FINAL_MARKER,
     PWA_MARKER, isStandaloneApp, renderInstallBanner,
     MOBILE_THEME_UPDATE_MARKER, FORCE_UPDATE_MARKER,
-    PROFESSIONAL_POLISH_MARKER, MENU_NAV_UPDATE_MARKER, COLOR_COPY_MARKER, APP_VERSION,
+    PROFESSIONAL_POLISH_MARKER, MENU_NAV_UPDATE_MARKER, COLOR_COPY_MARKER,
+    APK_NOTIFICATION_MARKER, androidNotificationBridge, APP_VERSION,
     TAB_ICONS, tabNavHtml, positionMenu,
     updateNotificationsState, toggleUpdateNotifications,
     maybeNotifyUpdateAvailable, pendingUpdateVersion,

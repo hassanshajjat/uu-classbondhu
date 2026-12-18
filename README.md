@@ -47,10 +47,11 @@ a notification whenever an update is published — in
     **⋮ → আপডেটের নোটিফিকেশন / Update notifications** and allow the
     permission to also receive a **phone notification** when a new
     version is available (at most once per release; tapping it opens
-    the app). This works in the installed web app (PWA) and supported
-    browsers. The Android APK shell may not support web notifications —
-    there the in-app update card is shown instead. Permission is only
-    ever requested when the toggle is tapped, never on load.
+    the app). This works in the Android app (uu-apk-notification-v1:
+    the native shell checks for new releases in the background about
+    every 6 hours), the installed web app (PWA) and supported browsers.
+    Permission is only ever requested when the toggle is tapped, never
+    on load.
   - *Maintainers (uu-force-update-v1):* on **every push** that changes
     the app, bump `APP_VERSION` in `app.js`, `"version"` in
     `version.json`, and `CACHE_NAME` in `sw.js` to the same new value —
